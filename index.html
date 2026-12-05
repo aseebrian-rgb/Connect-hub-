@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#123b78" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="description" content="ConnectHub — a connected learning space for university students and lecturers." />
   <title>ConnectHub — Learn together</title>
   <style>
@@ -112,6 +113,7 @@
   const lecturePanel=document.querySelector('#lectures .panel');
   const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
   setRole(document.getElementById('roleSelect').value);refresh();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
 </html>
