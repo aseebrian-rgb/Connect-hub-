@@ -77,6 +77,7 @@
   const keys={lectures:'ch_lectures',materials:'ch_materials',timetable:'ch_timetable',assignments:'ch_assignments',exams:'ch_exams'};
   const read=k=>{try{return JSON.parse(localStorage.getItem(keys[k])||'[]')}catch{return []}};
   const save=(k,v)=>localStorage.setItem(keys[k],JSON.stringify(v));
+  const cloudKinds={lectures:"lectures",materials:"materials",timetable:"timetable",assignments:"assignments",exams:"exams"};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const empty='No items have been added yet.';
   function list(id,items,render){const el=document.getElementById(id);el.className=items.length?'':'empty';el.innerHTML=items.length?items.map(render).join(''):empty;}
@@ -104,7 +105,7 @@
     document.getElementById('quickAction').onclick=()=>go(role==='Student'?'learning':'lectures');
   }
   document.getElementById('roleSelect').addEventListener('change',e=>setRole(e.target.value));
-  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',e=>{e.preventDefault();const data=read(key);data.unshift(make());save(key,data);e.target.reset();refresh();alert('Saved on this device.');});
+  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',async e=>{e.preventDefault();const item=make();const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();if(window.ConnectHubBackend){try{await window.ConnectHubBackend.create(cloudKinds[key],item);alert('Saved to ConnectHub cloud database.');}catch(error){alert('Saved on this device, but cloud saving failed: '+(error.message||'Check that the Appwrite collection exists and permissions are enabled.'));}}else{alert('Saved on this device. Cloud service is still starting.');}});
   bind('lectureForm','lectures',()=>({title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),date:lectureDate.value,time:lectureTime.value}));
   bind('materialForm','materials',()=>({title:materialTitle.value.trim(),course:materialCourse.value.trim(),url:materialUrl.value.trim()}));
   bind('timetableForm','timetable',()=>({title:eventTitle.value.trim(),day:eventDay.value,start:eventStart.value,end:eventEnd.value,venue:eventVenue.value.trim()}));
