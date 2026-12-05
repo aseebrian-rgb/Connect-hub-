@@ -62,29 +62,56 @@
           </div></div><div class="panel"><h2>Stay connected</h2><p class="muted" style="font-size:13px;margin-bottom:0">Check this dashboard for course updates, lecture announcements and academic activities.</p></div></div>
         </div>
       </section>
-      <section class="page" id="learning"><div class="page-title"><h1>Learning materials</h1><p>Access notes, presentations and resources shared for your courses.</p></div><div class="panel"><div class="empty">No learning materials have been published yet.</div></div></section>
+      <section class="page" id="learning"><div class="page-title"><h1>Learning materials</h1><p>Lecturers can add course resources. Students can open the saved resource list on this device.</p></div><div class="panel" id="materialCreate" style="display:none"><h2>Add learning material</h2><form id="materialForm"><div class="form-row"><div class="field"><label>Title</label><input id="materialTitle" required placeholder="Lecture notes"></div><div class="field"><label>Course / unit</label><input id="materialCourse" required placeholder="PHY 101"></div></div><div class="field"><label>Resource link (optional)</label><input id="materialUrl" type="url" placeholder="https://..."></div><button class="primary">Add material</button></form></div><div class="panel"><div class="panel-head"><h2>Published resources</h2></div><div id="materialList" class="empty">No learning materials have been added.</div></div></section>
       <section class="page" id="lectures"><div class="page-title"><h1>Live lectures</h1><p>Find scheduled classes and connect with your lecturers.</p></div><div class="panel"><div class="panel-head"><h2>Lecture room</h2><span class="pill soon">No sessions yet</span></div><div class="empty">There are no live lectures scheduled right now.</div><div id="lectureFormWrap" style="display:none;margin-top:20px"><h2 style="font-size:16px;margin-bottom:14px">Schedule a lecture</h2><form id="lectureForm"><div class="form-row"><div class="field"><label for="lectureTitle">Lecture title</label><input id="lectureTitle" required placeholder="e.g. Introduction to Physics"></div><div class="field"><label for="lectureCourse">Course / unit</label><input id="lectureCourse" required placeholder="e.g. PHY 101"></div></div><div class="form-row"><div class="field"><label for="lectureDate">Date</label><input id="lectureDate" type="date" required></div><div class="field"><label for="lectureTime">Time</label><input id="lectureTime" type="time" required></div></div><button class="primary" type="submit">Save lecture locally</button><p class="notice">This starter version demonstrates the scheduling form. Connecting accounts, saving sessions online and live video requires the backend integration.</p></form></div></div></section>
-      <section class="page" id="timetable"><div class="page-title"><h1>Academic timetable</h1><p>Keep track of classes and important academic activities.</p></div><div class="panel"><div class="empty">Your timetable will appear here when your university or lecturers publish it.</div></div></section>
-      <section class="page" id="assignments"><div class="page-title"><h1>Assignments</h1><p>View coursework and keep track of submission deadlines.</p></div><div class="panel"><div class="empty">No assignments have been posted yet.</div></div></section>
-      <section class="page" id="exams"><div class="page-title"><h1>Examinations</h1><p>Find online assessments and examination announcements.</p></div><div class="panel"><div class="empty">No examinations are currently listed.</div></div></section>
+      <section class="page" id="timetable"><div class="page-title"><h1>Academic timetable</h1><p>Add and view class sessions in this browser.</p></div><div class="panel" id="timetableCreate" style="display:none"><h2>Add timetable event</h2><form id="timetableForm"><div class="form-row"><div class="field"><label>Unit / event</label><input id="eventTitle" required placeholder="PHY 101 Lecture"></div><div class="field"><label>Day</label><select id="eventDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div></div><div class="form-row"><div class="field"><label>Start time</label><input id="eventStart" type="time" required></div><div class="field"><label>End time</label><input id="eventEnd" type="time" required></div></div><div class="field"><label>Venue</label><input id="eventVenue" placeholder="Lecture room"></div><button class="primary">Save timetable event</button></form></div><div class="panel"><h2>Weekly schedule</h2><div id="timetableList" class="empty">No timetable events have been added.</div></div></section>
+      <section class="page" id="assignments"><div class="page-title"><h1>Assignments</h1><p>Lecturers can publish tasks; students can track deadlines.</p></div><div class="panel" id="assignmentCreate" style="display:none"><h2>Post assignment</h2><form id="assignmentForm"><div class="form-row"><div class="field"><label>Assignment title</label><input id="assignmentTitle" required></div><div class="field"><label>Course / unit</label><input id="assignmentCourse" required></div></div><div class="field"><label>Due date</label><input id="assignmentDue" type="date" required></div><button class="primary">Publish assignment</button></form></div><div class="panel"><h2>Coursework</h2><div id="assignmentList" class="empty">No assignments have been posted.</div></div></section>
+      <section class="page" id="exams"><div class="page-title"><h1>Examinations</h1><p>Publish and view examination announcements.</p></div><div class="panel" id="examCreate" style="display:none"><h2>Create examination notice</h2><form id="examForm"><div class="form-row"><div class="field"><label>Examination title</label><input id="examTitle" required></div><div class="field"><label>Course / unit</label><input id="examCourse" required></div></div><div class="form-row"><div class="field"><label>Date</label><input id="examDate" type="date" required></div><div class="field"><label>Time</label><input id="examTime" type="time" required></div></div><button class="primary">Publish examination</button></form></div><div class="panel"><h2>Examination notices</h2><div id="examList" class="empty">No examinations are currently listed.</div></div></section>
       <section class="page" id="settings"><div class="page-title"><h1>Settings</h1><p>Basic workspace preferences.</p></div><div class="panel"><h2>Dashboard role</h2><p class="muted">Switch between student, lecturer and administrator preview using the selector at the top.</p><label class="field"><span>Display name</span><input value="Brian" disabled></label><div class="notice">Account registration, profile editing, language preferences and saved settings will be enabled with the authentication backend.</div></div></section>
     </main>
   </div>
 </div>
 <script>
   const pages=[...document.querySelectorAll('.page')], nav=[...document.querySelectorAll('[data-page]')];
+  const keys={lectures:'ch_lectures',materials:'ch_materials',timetable:'ch_timetable',assignments:'ch_assignments',exams:'ch_exams'};
+  const read=k=>{try{return JSON.parse(localStorage.getItem(keys[k])||'[]')}catch{return []}};
+  const save=(k,v)=>localStorage.setItem(keys[k],JSON.stringify(v));
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const empty='No items have been added yet.';
+  function list(id,items,render){const el=document.getElementById(id);el.className=items.length?'':'empty';el.innerHTML=items.length?items.map(render).join(''):empty;}
+  function refresh(){
+    const lectures=read('lectures'),materials=read('materials'),events=read('timetable'),assignments=read('assignments'),exams=read('exams');
+    list('lectureList',lectures,x=>'<div class="lecture"><div class="lecture-icon">🎥</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+' · '+esc(x.date)+' · '+esc(x.time)+'</small></div><span class="pill soon">Scheduled</span></div>');
+    list('materialList',materials,x=>'<div class="lecture"><div class="lecture-icon">📚</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+'</small></div>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open</a>':'')+'</div>');
+    list('timetableList',events,x=>'<div class="lecture"><div class="lecture-info"><strong>'+esc(x.day)+' · '+esc(x.title)+'</strong><small>'+esc(x.start)+'–'+esc(x.end)+' · '+esc(x.venue||'Venue not set')+'</small></div></div>');
+    list('assignmentList',assignments,x=>'<div class="lecture"><div class="lecture-icon">📝</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+' · Due '+esc(x.due)+'</small></div></div>');
+    list('examList',exams,x=>'<div class="lecture"><div class="lecture-icon">✓</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+' · '+esc(x.date)+' at '+esc(x.time)+'</small></div></div>');
+    document.querySelectorAll('.stat strong').forEach((el,i)=>el.textContent=[materials.length,lectures.length,assignments.length,exams.length][i]);
+    const first=document.querySelector('#dashboard .content-grid > div:first-child .panel:first-child .empty');
+    if(first){first.className=lectures.length?'':'empty';first.innerHTML=lectures.length?lectures.slice(0,4).map(x=>'<div class="lecture"><div class="lecture-icon">🎥</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+' · '+esc(x.date)+' · '+esc(x.time)+'</small></div></div>').join(''):'No lectures scheduled yet.<br><small>When a lecturer schedules a session, it will appear here.</small>';}
+  }
   function go(name){pages.forEach(p=>p.classList.toggle('active',p.id===name));nav.forEach(n=>n.classList.toggle('active',n.dataset.page===name));document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   nav.forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
   document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
   document.getElementById('quickAction').addEventListener('click',()=>go('learning'));
   document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
-  document.getElementById('roleSelect').addEventListener('change',e=>{
-    const role=e.target.value;document.getElementById('roleGreeting').textContent=role.toUpperCase()+' WORKSPACE';
-    document.getElementById('lectureFormWrap').style.display=(role==='Lecturer'||role==='Administrator')?'block':'none';
+  function setRole(role){
+    document.getElementById('roleGreeting').textContent=role.toUpperCase()+' WORKSPACE';
+    const staff=role==='Lecturer'||role==='Administrator';
+    ['lectureFormWrap','materialCreate','timetableCreate','assignmentCreate','examCreate'].forEach(id=>document.getElementById(id).style.display=staff?'block':'none');
     document.getElementById('quickAction').textContent=role==='Student'?'Explore learning →':'Open live lectures →';
     document.getElementById('quickAction').onclick=()=>go(role==='Student'?'learning':'lectures');
-  });
-  document.getElementById('lectureForm').addEventListener('submit',e=>{e.preventDefault();alert('Lecture details captured in this demo. Online saving will be added when the backend is connected.');e.target.reset();});
+  }
+  document.getElementById('roleSelect').addEventListener('change',e=>setRole(e.target.value));
+  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',e=>{e.preventDefault();const data=read(key);data.unshift(make());save(key,data);e.target.reset();refresh();alert('Saved on this device.');});
+  bind('lectureForm','lectures',()=>({title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),date:lectureDate.value,time:lectureTime.value}));
+  bind('materialForm','materials',()=>({title:materialTitle.value.trim(),course:materialCourse.value.trim(),url:materialUrl.value.trim()}));
+  bind('timetableForm','timetable',()=>({title:eventTitle.value.trim(),day:eventDay.value,start:eventStart.value,end:eventEnd.value,venue:eventVenue.value.trim()}));
+  bind('assignmentForm','assignments',()=>({title:assignmentTitle.value.trim(),course:assignmentCourse.value.trim(),due:assignmentDue.value}));
+  bind('examForm','exams',()=>({title:examTitle.value.trim(),course:examCourse.value.trim(),date:examDate.value,time:examTime.value}));
+  const lecturePanel=document.querySelector('#lectures .panel');
+  const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
+  setRole(document.getElementById('roleSelect').value);refresh();
 </script>
 </body>
 </html>
