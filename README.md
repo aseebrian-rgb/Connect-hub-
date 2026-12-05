@@ -1,20 +1,36 @@
 # ConnectHub
 
-A responsive university learning workspace.
+A responsive university learning workspace for students and lecturers.
 
-## Current functionality
-- Student, lecturer and administrator dashboard previews.
-- Learning material, lecture, timetable, assignment and examination forms.
-- Entries are saved in the current browser with localStorage.
+## Connected in this version
+- Appwrite email/password account registration and sign-in.
+- Existing sessions are restored when the app is reopened.
+- Sign-out.
+- Student and lecturer account registration; lecturer access is explicitly pending verification.
+- Responsive dashboard and academic workspace pages.
 - Installable/offline app shell.
 
-## Important
-The current role selector is a preview only; it is not secure authentication or authorization. Browser-stored demo data is not shared across devices or accounts. Do not enter private student records or real examination content yet. Live video, chat, verified accounts, file storage, online examinations and shared university data still require backend integration and testing.
+## Appwrite project setup
 
-## Appwrite setup
-The intended endpoint is https://fra.cloud.appwrite.io/v1. To connect the existing Appwrite project, we still need its Project ID and Database ID, plus collection IDs and permissions for profiles, courses, materials, lectures, timetable events, assignments, submissions and examinations. Add the deployed GitHub Pages hostname as a Web Platform in Appwrite.
+The frontend is configured with:
+- Endpoint: `https://fra.cloud.appwrite.io/v1`
+- Project ID: `6b05a6e5002eaec84fb3`
 
-Never put an Appwrite API key in browser code. Privileged operations must run in a trusted server/function.
+In the Appwrite Console, open this project and add a **Web platform** with the exact GitHub Pages hostname:
+- `aseebrian-rgb.github.io`
+
+If you publish the site on a different hostname or custom domain, add that hostname as another Web platform.
+
+## Important limitations
+
+Authentication is connected, but this does **not** mean the academic backend is complete yet. Learning materials, lectures, timetable events, assignments, submissions, examinations, file storage, live video, chat, and verified staff permissions still need Appwrite database/storage configuration and server-side authorization.
+
+The current academic forms are still a local browser prototype. Do not use them for official student records, private information, or real examinations until the database collections, permissions, and authorization rules have been implemented and tested.
+
+A role label or account preference stored in a browser is not proof that someone is an approved lecturer or administrator. Lecturer and administrator privileges must be granted by a trusted backend after institutional verification. Never trust a client-side role selector for access control.
+
+Never put an Appwrite API key or other server secret in frontend code. Privileged operations must run in a trusted Appwrite Function or server.
 
 ## GitHub Pages
-Open repository Settings → Pages → Deploy from a branch → select main and /(root) → Save. Wait for deployment to complete.
+
+In repository Settings → Pages, choose **Deploy from a branch**, select `main` and `/(root)`, then save. Wait for the deployment to finish before testing the live site.
