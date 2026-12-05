@@ -1,0 +1,11 @@
+{
+  "name": "ConnectHub — Learn together",
+  "short_name": "ConnectHub",
+  "description": "A connected learning space for university students and lecturers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#123b78",
+  "icons": []
+}
