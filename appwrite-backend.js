@@ -34,18 +34,17 @@ export const ConnectHubBackend = {
 
   // Confirms that the browser can reach this Appwrite database and read its table list.
   async checkConnection() {
-    const result = await tablesDB.listTables({ databaseId: DATABASE_ID });
-    const returnedIds = new Set((result.tables || []).map(table => table.$id));
-    const configured = Object.entries(CONNECTHUB_TABLES).map(([name, id]) => ({
-      name,
-      id,
-      found: returnedIds.has(id)
-    }));
+    const result = await tablesDB.listRows({
+      databaseId: DATABASE_ID,
+      tableId: CONNECTHUB_TABLES.users,
+      queries: [Query.limit(1)]
+    });
     return {
       connected: true,
       databaseId: DATABASE_ID,
-      totalTables: result.total ?? (result.tables || []).length,
-      configured
+      checkedTable: CONNECTHUB_TABLES.users,
+      totalTables: Object.keys(CONNECTHUB_TABLES).length,
+      sampleRows: (result.rows || []).length
     };
   },
 
