@@ -1,67 +1,73 @@
-import { Client, Databases, ID, Query } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
+import { Client, TablesDB, ID, Query } from "https://cdn.jsdelivr.net/npm/appwrite@29.5.0/+esm";
 
 const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
 const PROJECT_ID = "6b05a6e5002eaec84fb3";
-// Database ID supplied by the project owner.
-const DATABASE_ID = "6bo5a6e5OO2eaec84fb3";
+const DATABASE_ID = "6b05a6e5002eaec84fb3";
 
-const COLLECTIONS = {
-  lectures: "lectures",
-  materials: "learning_materials",
-  timetable: "timetables",
-  assignments: "assignments",
-  exams: "examinations"
-};
+// IDs supplied from the ConnectHub Appwrite console.
+export const CONNECTHUB_TABLES = Object.freeze({
+  users: "6b1450e5000f3f50c5cd",
+  lectures: "6b145bc1003ce5fc619e",
+  lecturerSessions: "6b1550a7001cae3b73cd",
+  lectureAttendance: "6b1555ad002ee79d89ae",
+  examinations: "6b15489000390729d534",
+  examQuestions: "6b154b86003917945fe7",
+  enrollments: "6b1546970014fb2a97ef",
+  discussionReplies: "6b154ff3002a0bc7b3d0",
+  discussions: "6b154eb20023c1edd89d",
+  courses: "6b14563100003f09a6ad",
+  academicCalendar: "6b15612a003555296e31",
+  attendance: "6b1465840022bd93265c",
+  assignments: "6b145e2a0030c5dbe220",
+  announcements: "6b155fbe002be2965d74"
+});
 
 const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
-const databases = new Databases(client);
-
-const fields = {
-  lectures: ["title", "course", "date", "time"],
-  materials: ["title", "course", "url"],
-  timetable: ["title", "day", "start", "end", "venue"],
-  assignments: ["title", "course", "due"],
-  exams: ["title", "course", "date", "time"]
-};
-
-function documentData(kind, item) {
-  const data = {};
-  for (const field of fields[kind]) {
-    const value = item[field];
-    if (value !== undefined && value !== null) data[field] = String(value);
-  }
-  return data;
-}
+const tablesDB = new TablesDB(client);
 
 export const ConnectHubBackend = {
+  endpoint: ENDPOINT,
+  projectId: PROJECT_ID,
   databaseId: DATABASE_ID,
-  collectionIds: COLLECTIONS,
+  tableIds: CONNECTHUB_TABLES,
 
-  async list(kind) {
-    const collectionId = COLLECTIONS[kind];
-    if (!collectionId) throw new Error("Unknown ConnectHub record type.");
-    const result = await databases.listDocuments(DATABASE_ID, collectionId, [
-      Query.orderDesc("$createdAt"),
-      Query.limit(100)
-    ]);
-    return result.documents.map(({ $id, ...doc }) => ({ id: $id, ...doc }));
+  // Confirms that the browser can reach this Appwrite database and read its table list.
+  async checkConnection() {
+    const result = await tablesDB.listTables({ databaseId: DATABASE_ID });
+    const returnedIds = new Set((result.tables || []).map(table => table.$id));
+    const configured = Object.entries(CONNECTHUB_TABLES).map(([name, id]) => ({
+      name,
+      id,
+      found: returnedIds.has(id)
+    }));
+    return {
+      connected: true,
+      databaseId: DATABASE_ID,
+      totalTables: result.total ?? (result.tables || []).length,
+      configured
+    };
   },
 
-  async create(kind, item) {
-    const collectionId = COLLECTIONS[kind];
-    if (!collectionId) throw new Error("Unknown ConnectHub record type.");
-    return databases.createDocument(
-      DATABASE_ID,
-      collectionId,
-      ID.unique(),
-      documentData(kind, item)
-    );
+  async list(tableName, queries = [Query.orderDesc("$createdAt"), Query.limit(100)]) {
+    const tableId = CONNECTHUB_TABLES[tableName];
+    if (!tableId) throw new Error("No Appwrite table ID has been configured for: " + tableName);
+    const result = await tablesDB.listRows({ databaseId: DATABASE_ID, tableId, queries });
+    return result.rows || [];
   },
 
-  async loadAll() {
-    const kinds = Object.keys(COLLECTIONS);
-    const results = await Promise.all(kinds.map(async kind => [kind, await this.list(kind)]));
-    return Object.fromEntries(results);
+  // Accepts a row object whose property names exactly match the Appwrite table columns.
+  async create(tableName, rowData) {
+    const tableId = CONNECTHUB_TABLES[tableName];
+    if (!tableId) throw new Error("No Appwrite table ID has been configured for: " + tableName);
+    if (!rowData || typeof rowData !== "object" || Array.isArray(rowData)) {
+      throw new Error("Row data must be an object keyed by the exact Appwrite column names.");
+    }
+    return tablesDB.createRow({
+      databaseId: DATABASE_ID,
+      tableId,
+      rowId: ID.unique(),
+      data: rowData
+    });
   }
 };
 
