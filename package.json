@@ -1,0 +1,8 @@
+{
+  "name": "connecthub",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p dist && cp index.html appwrite-backend.js manifest.json sw.js dist/"
+  }
+}
