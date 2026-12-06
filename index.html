@@ -147,6 +147,23 @@
   import { Client, Account, ID } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
   import "./appwrite-backend.js";
 
+  // Show the real Appwrite database connectivity result in the header.
+  const backendStatus = document.createElement("span");
+  backendStatus.style.cssText = "font-size:11px;color:#68758b;max-width:150px;text-align:right";
+  backendStatus.textContent = "Checking database…";
+  document.querySelector(".top-actions")?.prepend(backendStatus);
+  try {
+    const dbStatus = await window.ConnectHubBackend.checkConnection();
+    backendStatus.textContent = dbStatus.connected
+      ? "Database reachable · " + dbStatus.totalTables + " tables"
+      : "Database not connected";
+    backendStatus.style.color = dbStatus.connected ? "#16845b" : "#a33";
+  } catch (error) {
+    backendStatus.textContent = "Database connection failed";
+    backendStatus.style.color = "#a33";
+    console.error("ConnectHub Appwrite database check:", error);
+  }
+
   const client = new Client()
     .setEndpoint("https://fra.cloud.appwrite.io/v1")
     .setProject("6b05a6e5002eaec84fb3");
