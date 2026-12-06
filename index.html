@@ -155,7 +155,7 @@
   try {
     const dbStatus = await window.ConnectHubBackend.checkConnection();
     backendStatus.textContent = dbStatus.connected
-      ? "Database reachable · " + dbStatus.totalTables + " tables"
+      ? "Database connected · Users table checked"
       : "Database not connected";
     backendStatus.style.color = dbStatus.connected ? "#16845b" : "#a33";
   } catch (error) {
