@@ -11,6 +11,7 @@ export const CONNECTHUB_TABLES = Object.freeze({
   lecturerSessions: "6b1550a7001cae3b73cd",
   lectureAttendance: "6b1555ad002ee79d89ae",
   examinations: "6b15489000390729d534",
+  exams: "6b15489000390729d534",
   examQuestions: "6b154b86003917945fe7",
   enrollments: "6b1546970014fb2a97ef",
   discussionReplies: "6b154ff3002a0bc7b3d0",
@@ -73,3 +74,8 @@ export const ConnectHubBackend = {
 
 window.ConnectHubBackend = ConnectHubBackend;
 window.dispatchEvent(new CustomEvent("connecthub-backend-ready"));
+ConnectHubBackend.checkConnection()
+  .then(status => window.dispatchEvent(new CustomEvent("connecthub-backend-status", { detail: status })))
+  .catch(error => window.dispatchEvent(new CustomEvent("connecthub-backend-status", {
+    detail: { connected: false, message: error.message || "Appwrite connection failed." }
+  })));
