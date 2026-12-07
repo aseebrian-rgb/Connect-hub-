@@ -502,10 +502,14 @@ body.large-text{font-size:18px}
   const status = document.getElementById("backendStatus");
   const showStatus = detail => {
     if (!status) return;
-    if (detail?.connected && detail?.authenticated) {
-      status.textContent = "Appwrite connection successful. Account authentication is active.";
+    if (detail?.connected && detail?.authenticated && detail?.databaseVerified) {
+      status.textContent = "Appwrite connection and database read test successful.";
       status.style.background = "#eaf8f1";
       status.style.color = "#176344";
+    } else if (detail?.connected && detail?.authenticated) {
+      status.textContent = detail?.message || "Signed in, but the database read test failed.";
+      status.style.background = "#fff5df";
+      status.style.color = "#805900";
     } else if (detail?.connected) {
       status.textContent = "Appwrite is reachable. Sign in to test your database permissions.";
       status.style.background = "#eaf8f1";
