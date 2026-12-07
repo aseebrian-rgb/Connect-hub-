@@ -148,6 +148,7 @@
       <button class="primary" style="width:100%">Create account</button>
     </form>
     <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+    <div class="notice" id="backendStatus" role="status" aria-live="polite">Checking ConnectHub cloud connection…</div>
     <p style="font-size:12px;margin:14px 0 0">By continuing, you agree to use ConnectHub responsibly. Never share your password.</p>
   </div>
 </div>
@@ -350,6 +351,27 @@ body.large-text{font-size:18px}
 
 <script>
 (()=>{let n=0;document.querySelectorAll('.field').forEach(field=>{const label=field.querySelector('label'),control=field.querySelector('input,select,textarea');if(!label||!control||label.contains(control))return;if(!control.id){do{control.id='ch-field-control-'+(++n)}while(document.getElementById(control.id))}label.htmlFor=control.id});document.querySelectorAll('input,textarea,select').forEach(el=>{if(el.labels?.length||el.getAttribute('aria-label'))return;const field=el.closest('.field'),label=field?.querySelector('label');if(label){if(!el.id)el.id='ch-field-control-'+(++n);label.htmlFor=el.id}})})();
+</script>
+<script type="module">
+  const status = document.getElementById("backendStatus");
+  const showStatus = detail => {
+    if (!status) return;
+    if (detail?.connected) {
+      status.textContent = "Appwrite database connection successful. Cloud service is reachable.";
+      status.style.background = "#eaf8f1";
+      status.style.color = "#176344";
+    } else {
+      status.textContent = "Appwrite connection not confirmed: " + (detail?.message || "Please check the Appwrite project and database settings.");
+      status.style.background = "#fff5df";
+      status.style.color = "#805900";
+    }
+  };
+  window.addEventListener("connecthub-backend-status", event => showStatus(event.detail));
+  try {
+    await import("./appwrite-backend.js");
+  } catch (error) {
+    showStatus({ connected: false, message: error?.message || "Could not load the Appwrite SDK." });
+  }
 </script>
 </body>
 </html>
