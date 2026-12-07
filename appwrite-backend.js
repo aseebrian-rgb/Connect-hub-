@@ -216,7 +216,8 @@ export const ConnectHubBackend = {
       questions: "examQuestions", discussions: "discussions", discussionReplies: "discussionReplies",
       notifications: "announcements", announcements: "announcements", messages: "messages",
       enrollments: "enrollments", lecturerSessions: "lecturerSessions",
-      lectureAttendance: "lectureAttendance"
+      lectureAttendance: "lectureAttendance", support: "support",
+      profiles: "users", verification: "users"
     };
     const tableName = map[feature];
     if (!tableName) throw new Error("Unknown ConnectHub feature: " + feature);
