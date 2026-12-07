@@ -208,7 +208,7 @@
     }catch(error){say(authError(error));}
     finally{submit.disabled=false;submit.textContent="Create account";}
   });
-  document.addEventListener("connecthub-backend-ready",async()=>{
+  window.addEventListener("connecthub-backend-ready",async()=>{
     backend=window.ConnectHubBackend;
     try{
       const user=await backend.currentUser();
