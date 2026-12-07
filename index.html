@@ -446,6 +446,15 @@ body.large-text{font-size:18px}
   afterSubmit("discussionForm", "discussions", "discussions");
   afterSubmit("supportForm", "support", "support");
   afterSubmit("profileForm", "profiles", "profile", true);
+  // Persist course enrolments and lecturer feedback after their local UI handlers finish.
+  document.addEventListener("click", event => {
+    if (event.target?.closest("[data-enrol]")) {
+      setTimeout(() => { const rows = read("enrolled_courses"); if (rows.length) sync("enrollments", rows[rows.length - 1]); }, 0);
+    }
+    if (event.target?.closest("[data-save-feedback]")) {
+      setTimeout(() => { const rows = read("submissions"); const index = Number(event.target.closest("[data-save-feedback]")?.dataset.saveFeedback); if (rows[index]) sync("submissions", rows[index]); }, 0);
+    }
+  });
   document.addEventListener("submit", event => {
     if (event.target?.id === "attemptForm") {
       setTimeout(() => { const rows = read("exam_attempts"); if (rows[0]) sync("submissions", { title: "Examination attempt", text: JSON.stringify(rows[0].answers || []), date: rows[0].date || new Date().toISOString() }); }, 0);
@@ -454,12 +463,21 @@ body.large-text{font-size:18px}
   window.addEventListener("connecthub-backend-ready", async () => {
     if (sessionStorage.getItem("ch_cloud_hydrated") === "1") return;
     sessionStorage.setItem("ch_cloud_hydrated", "1");
-    const features = ["lectures","materials","timetable","assignments","exams","courses","attendance","discussions","messages"];
+    const features = [
+      "lectures","materials","timetable","assignments","exams","courses","attendance",
+      "discussions","messages","enrollments","announcements","lecturerSessions",
+      "lectureAttendance","discussionReplies"
+    ];
     let changed = false;
     for (const feature of features) {
       try {
         const rows = await window.ConnectHubBackend.listFeature(feature);
-        if (rows.length) { localStorage.setItem("ch_" + feature, JSON.stringify(rows)); changed = true; }
+        if (rows.length) {
+          localStorage.setItem("ch_" + feature, JSON.stringify(rows));
+          if (feature === "enrollments") localStorage.setItem("ch_enrolled_courses", JSON.stringify(rows));
+          if (feature === "announcements") localStorage.setItem("ch_notifications", JSON.stringify(rows));
+          changed = true;
+        }
       } catch (error) {
         console.warn("ConnectHub cloud read skipped for " + feature + ":", error?.message || error);
       }
