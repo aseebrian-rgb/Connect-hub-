@@ -198,6 +198,30 @@ export const ConnectHubBackend = {
     });
   },
 
+
+  async listFeature(feature) {
+    const map = {
+      lectures: "lectures", materials: "materials", timetable: "timetable",
+      assignments: "assignments", exams: "exams", courses: "courses",
+      attendance: "attendance", submissions: "submissions", questions: "examQuestions",
+      discussions: "discussions", notifications: "notifications", messages: "messages"
+    };
+    const tableName = map[feature];
+    if (!tableName) throw new Error("Unknown ConnectHub feature: " + feature);
+    const rows = await this.list(tableName);
+    return rows.map(row => {
+      const normalized = Object.fromEntries(Object.entries(row).map(([key, value]) => [normalize(key), value]));
+      const shaped = { ...row };
+      for (const [canonical, aliases] of Object.entries(FIELD_ALIASES)) {
+        for (const alias of [canonical, ...aliases]) {
+          const key = normalize(alias);
+          if (normalized[key] !== undefined) { shaped[canonical] = normalized[key]; break; }
+        }
+      }
+      return shaped;
+    });
+  },
+
   async saveFeature(feature, data) {
     const map = {
       lectures: "lectures", materials: "materials", timetable: "timetable",
