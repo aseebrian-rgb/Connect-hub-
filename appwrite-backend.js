@@ -210,10 +210,13 @@ export const ConnectHubBackend = {
 
   async listFeature(feature) {
     const map = {
-      lectures: "lectures", materials: "materials", timetable: "timetable",
-      assignments: "assignments", exams: "exams", courses: "courses",
-      attendance: "attendance", submissions: "submissions", questions: "examQuestions",
-      discussions: "discussions", notifications: "notifications", messages: "messages"
+      lectures: "lectures", materials: "materials", timetable: "academicCalendar",
+      academicCalendar: "academicCalendar", assignments: "assignments", exams: "examinations",
+      courses: "courses", attendance: "attendance", submissions: "submissions",
+      questions: "examQuestions", discussions: "discussions", discussionReplies: "discussionReplies",
+      notifications: "announcements", announcements: "announcements", messages: "messages",
+      enrollments: "enrollments", lecturerSessions: "lecturerSessions",
+      lectureAttendance: "lectureAttendance"
     };
     const tableName = map[feature];
     if (!tableName) throw new Error("Unknown ConnectHub feature: " + feature);
@@ -233,11 +236,14 @@ export const ConnectHubBackend = {
 
   async saveFeature(feature, data) {
     const map = {
-      lectures: "lectures", materials: "materials", timetable: "timetable",
-      assignments: "assignments", exams: "exams", courses: "courses",
-      attendance: "attendance", submissions: "submissions", questions: "examQuestions",
-      discussions: "discussions", notifications: "notifications", messages: "messages",
-      support: "support", profiles: "users", verification: "users"
+      lectures: "lectures", materials: "materials", timetable: "academicCalendar",
+      academicCalendar: "academicCalendar", assignments: "assignments", exams: "examinations",
+      courses: "courses", attendance: "attendance", submissions: "submissions",
+      questions: "examQuestions", discussions: "discussions", discussionReplies: "discussionReplies",
+      notifications: "announcements", announcements: "announcements", messages: "messages",
+      enrollments: "enrollments", lecturerSessions: "lecturerSessions",
+      lectureAttendance: "lectureAttendance", support: "support",
+      profiles: "users", verification: "users"
     };
     const tableName = map[feature];
     if (!tableName) throw new Error("Unknown ConnectHub feature: " + feature);
