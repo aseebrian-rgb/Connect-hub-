@@ -39,6 +39,10 @@ Appwrite integration, authentication, database persistence, file storage, role a
 
 The existing Appwrite project configuration and backend helper are retained for the later integration phase. No Appwrite connection is required to preview the frontend.
 
+## Automated checks
+
+GitHub Actions runs `npm test` and `npm run build` on pushes and pull requests. The validation checks static ID uniqueness, navigation targets (including JavaScript-created screens), inline JavaScript syntax, the PWA icon, and offline precache assets.
+
 ## Deployment
 
 - Install command: `npm install`
