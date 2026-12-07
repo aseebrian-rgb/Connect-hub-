@@ -53,7 +53,22 @@ const FIELD_ALIASES = {
   identifier: ["identifier", "registrationnumber", "registrationno", "staffid", "studentid"],
   file: ["file", "filename", "attachment", "filepath"],
   feedback: ["feedback", "comments", "lecturerfeedback"],
-  recipient: ["recipient", "to", "email"]
+  recipient: ["recipient", "to", "email"],
+  examId: ["examid", "examinationid"],
+  studentId: ["studentid", "userid"],
+  score: ["score", "marks"],
+  totalMarks: ["totalmarks", "maxmarks"],
+  submittedAt: ["submittedat", "datecreated"],
+  notificationType: ["notificationtype", "type"],
+  isRead: ["isread", "read"],
+  priority: ["priority", "urgency"],
+  description: ["description", "details", "body"],
+  updatedAt: ["updatedat", "modifiedat"],
+  currency: ["currency"],
+  paymentMethod: ["paymentmethod", "method"],
+  transactionReference: ["transactionreference", "transactionid", "reference"],
+  paymentStatus: ["paymentstatus", "status"],
+  amount: ["amount", "total"]
 };
 
 const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
