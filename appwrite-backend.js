@@ -97,17 +97,21 @@ async function getTables() {
 }
 
 async function resolveTable(tableName) {
+  // Browser sessions should not need permission to enumerate database tables.
+  // Use the explicitly configured table IDs first; only attempt discovery for
+  // features whose table ID has not yet been configured.
   const knownId = CONNECTHUB_TABLES[tableName];
+  if (knownId) return { id: knownId, name: tableName };
+
   const aliases = TABLE_ALIASES[tableName] || [normalize(tableName)];
   try {
     const tables = await getTables();
     const found = tables.find(table => aliases.includes(normalize(table.name)) || aliases.includes(normalize(table.$id)));
     if (found) return { id: found.$id, name: found.name || tableName };
   } catch (error) {
-    if (!knownId) throw error;
+    throw new Error("Appwrite table lookup failed for " + tableName + ": " + (error.message || String(error)));
   }
-  if (knownId) return { id: knownId, name: tableName };
-  throw new Error("Could not find the Appwrite table for " + tableName + ". Check that the table exists and that the signed-in user can access it.");
+  throw new Error("No configured Appwrite table ID exists for " + tableName + ". Add its exact table ID to CONNECTHUB_TABLES.");
 }
 
 async function getSchema(tableId) {
