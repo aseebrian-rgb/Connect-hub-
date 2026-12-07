@@ -21,14 +21,14 @@ export const CONNECTHUB_TABLES = Object.freeze({
   assignments: "6b145e2a0030c5dbe220",
   announcements: "6b155fbe002be2965d74",
   // Exact IDs still need to be copied from the existing Appwrite tables.
-  learningMaterials: "",
-  timetables: "",
-  submissions: "",
-  messages: "",
-  notifications: "",
-  universities: "",
-  examResults: "",
-  payments: "",
+  learningMaterials: "6b1466940017c48c75b2",
+  timetables: "6b14623300133c0bcccd",
+  submissions: "6b14602e000ec70e2fb5",
+  messages: "6b1469aa00364019447d",
+  notifications: "6b1467d6002b24e6c81f",
+  universities: "6b1453ff002b0d6d2fc0",
+  examResults: "6b154d8a0033df031f9d",
+  payments: "6b15575b0029e325282e",
   supportTickets: ""
 });
 
