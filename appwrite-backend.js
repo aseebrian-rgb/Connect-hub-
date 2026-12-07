@@ -91,41 +91,19 @@ async function resolveTable(tableName) {
   throw new Error("Missing Appwrite table ID for " + tableName + ". Add the exact table ID to CONNECTHUB_TABLES; browser table discovery is disabled.");
 }
 
-async function getSchema(tableId) {
-  const table = await tablesDB.getTable({ databaseId: DATABASE_ID, tableId });
-  return table.columns || [];
-}
-
-function adaptRow(input, columns, user) {
-  const output = {};
-  const source = { ...input, email: input.email || user?.email, name: input.name || user?.name, userId: user?.$id, user_id: user?.$id, ownerId: user?.$id, createdBy: user?.$id, created_by: user?.$id };
-  const normalizedSource = new Map(Object.entries(source).map(([key, value]) => [normalize(key), value]));
-  for (const column of columns) {
-    const key = normalize(column.key);
-    let value;
-    if (normalizedSource.has(key)) value = normalizedSource.get(key);
-    else {
-      const alias = Object.entries(FIELD_ALIASES).find(([, names]) => names.includes(key));
-      if (alias) {
-        for (const candidate of [alias[0], ...alias[1]]) {
-          if (normalizedSource.has(normalize(candidate))) { value = normalizedSource.get(normalize(candidate)); break; }
-        }
-      }
-    }
-    if (value === undefined || value === null || value === "") {
-      if (!column.required) continue;
-      if (column.default !== undefined && column.default !== null) continue;
-      if (column.type === "string" || column.type === "email" || column.type === "url" || column.type === "enum") {
-        value = column.type === "enum" && column.elements?.length ? column.elements[0] : "";
-      } else if (column.type === "integer" || column.type === "float") value = 0;
-      else if (column.type === "boolean") value = false;
-      else if (column.type === "datetime") value = new Date().toISOString();
-      else continue;
-    }
-    if (column.array && !Array.isArray(value)) value = [value];
-    output[column.key] = value;
+function prepareRow(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new Error("Row data must be an object.");
   }
-  return output;
+  const data = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (!key || value === undefined || value === null || value === "") continue;
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean" || Array.isArray(value)) {
+      data[key] = value;
+    }
+  }
+  if (!Object.keys(data).length) throw new Error("No valid row fields were supplied.");
+  return data;
 }
 
 export const ConnectHubBackend = {
@@ -169,13 +147,8 @@ export const ConnectHubBackend = {
   },
 
   async create(tableName, rowData) {
-    if (!rowData || typeof rowData !== "object" || Array.isArray(rowData)) {
-      throw new Error("Row data must be an object.");
-    }
     const table = await resolveTable(tableName);
-    const [columns, user] = await Promise.all([getSchema(table.id), account.get()]);
-    const data = adaptRow(rowData, columns, user);
-    if (!Object.keys(data).length) throw new Error("No matching columns were found in " + table.name + ".");
+    const data = prepareRow(rowData);
     return tablesDB.createRow({
       databaseId: DATABASE_ID,
       tableId: table.id,
