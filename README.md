@@ -1,31 +1,41 @@
 # ConnectHub
 
-A responsive university learning platform frontend for students, lecturers and administrators.
+A responsive university learning platform frontend for students, lecturers and university administrators.
 
 ## Current development phase: frontend first
 
-The current site is a **frontend preview**. Its purpose is to complete and review the user experience before connecting any backend services.
+The current site is a **frontend preview**. Its purpose is to complete and review the user experience before connecting backend services.
 
-### Frontend areas
-- Responsive student, lecturer and administrator dashboard previews.
-- Navigation for learning materials, live lectures, timetable, assignments and examinations.
-- University discussions, notifications, profile and help/support pages.
-- Local preview forms for adding academic content.
-- Basic appearance and language preference controls.
-- Installable/offline app shell.
+### Frontend areas currently represented
 
-### Preview-mode limitations
-- Preview sign-in and registration do not create real accounts and are not secure authentication.
-- Academic records, profile edits, discussions and support requests are stored only in the current browser where implemented.
-- No real-time video, messaging, cloud storage, institutional verification, or online submissions are active.
-- Role selection is for interface preview only and does not grant trusted privileges.
+- Student, lecturer and administrator dashboard previews with role-specific navigation.
+- Course catalogue and local course-enrolment preview.
+- Learning materials, lecture scheduling and weekly timetable forms.
+- Assignment publishing, student submission metadata and lecturer feedback preview.
+- Examination notice publishing, question builder and student attempt preview.
+- Attendance recording and review preview.
+- University discussions, direct-message preview, notifications, profile and support.
+- University registration details and a local verification review queue.
+- Search, appearance preferences, compact layout and accessibility controls.
+- Responsive mobile navigation and an offline app shell.
+
+## Preview-mode limitations
+
+- Sign-in and registration do not create real accounts and are not secure authentication.
+- Academic records, course enrolments, profile edits, discussions, submissions and support requests are stored only in the current browser where implemented.
+- File selection stores only the filename in the submission preview; files are not uploaded.
+- Messaging is a local preview, not real-time communication.
+- Video rooms, live streaming, captions/transcripts, cloud storage and online exam timing are not active.
+- University verification and approval buttons change only local preview records; they do not verify identities or grant real permissions.
+- Role selection is for interface review only and does not provide trusted access control.
+- The language selector currently saves a preference; full interface translations still need to be completed.
 - Do not enter real passwords, sensitive student information, or official academic records.
 
 ## Backend phase — intentionally deferred
 
 Appwrite integration, authentication, database persistence, file storage, role authorization, verification workflows, notifications, and live services will be implemented **after the frontend is complete and reviewed**.
 
-The existing Appwrite project configuration and backend helper are retained in the repository for the later integration phase. No Appwrite connection is required to preview the frontend.
+The existing Appwrite project configuration and backend helper are retained for the later integration phase. No Appwrite connection is required to preview the frontend.
 
 ## Deployment
 
