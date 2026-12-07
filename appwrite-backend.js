@@ -19,7 +19,17 @@ export const CONNECTHUB_TABLES = Object.freeze({
   academicCalendar: "6b15612a003555296e31",
   attendance: "6b1465840022bd93265c",
   assignments: "6b145e2a0030c5dbe220",
-  announcements: "6b155fbe002be2965d74"
+  announcements: "6b155fbe002be2965d74",
+  // Exact IDs still need to be copied from the existing Appwrite tables.
+  learningMaterials: "",
+  timetables: "",
+  submissions: "",
+  messages: "",
+  notifications: "",
+  universities: "",
+  examResults: "",
+  payments: "",
+  supportTickets: ""
 });
 
 const FIELD_ALIASES = {
