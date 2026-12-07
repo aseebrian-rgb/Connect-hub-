@@ -36,6 +36,10 @@
         <button data-page="timetable"><span class="ico">▦</span>Timetable</button>
         <button data-page="assignments"><span class="ico">✎</span>Assignments</button>
         <button data-page="exams"><span class="ico">✓</span>Examinations</button>
+        <button data-page="discussion"><span class="ico">💬</span>Discussions</button>
+        <button data-page="notifications"><span class="ico">🔔</span>Notifications</button>
+        <button data-page="profile"><span class="ico">👤</span>My profile</button>
+        <button data-page="support"><span class="ico">❔</span>Help & support</button>
       </nav>
       <div class="side-label" style="margin-top:22px">PREFERENCES</div>
       <nav class="nav"><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
@@ -68,7 +72,11 @@
       <section class="page" id="timetable"><div class="page-title"><h1>Academic timetable</h1><p>Add and view class sessions in this browser.</p></div><div class="panel" id="timetableCreate" style="display:none"><h2>Add timetable event</h2><form id="timetableForm"><div class="form-row"><div class="field"><label>Unit / event</label><input id="eventTitle" required placeholder="PHY 101 Lecture"></div><div class="field"><label>Day</label><select id="eventDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div></div><div class="form-row"><div class="field"><label>Start time</label><input id="eventStart" type="time" required></div><div class="field"><label>End time</label><input id="eventEnd" type="time" required></div></div><div class="field"><label>Venue</label><input id="eventVenue" placeholder="Lecture room"></div><button class="primary">Save timetable event</button></form></div><div class="panel"><h2>Weekly schedule</h2><div id="timetableList" class="empty">No timetable events have been added.</div></div></section>
       <section class="page" id="assignments"><div class="page-title"><h1>Assignments</h1><p>Lecturers can publish tasks; students can track deadlines.</p></div><div class="panel" id="assignmentCreate" style="display:none"><h2>Post assignment</h2><form id="assignmentForm"><div class="form-row"><div class="field"><label>Assignment title</label><input id="assignmentTitle" required></div><div class="field"><label>Course / unit</label><input id="assignmentCourse" required></div></div><div class="field"><label>Due date</label><input id="assignmentDue" type="date" required></div><button class="primary">Publish assignment</button></form></div><div class="panel"><h2>Coursework</h2><div id="assignmentList" class="empty">No assignments have been posted.</div></div></section>
       <section class="page" id="exams"><div class="page-title"><h1>Examinations</h1><p>Publish and view examination announcements.</p></div><div class="panel" id="examCreate" style="display:none"><h2>Create examination notice</h2><form id="examForm"><div class="form-row"><div class="field"><label>Examination title</label><input id="examTitle" required></div><div class="field"><label>Course / unit</label><input id="examCourse" required></div></div><div class="form-row"><div class="field"><label>Date</label><input id="examDate" type="date" required></div><div class="field"><label>Time</label><input id="examTime" type="time" required></div></div><button class="primary">Publish examination</button></form></div><div class="panel"><h2>Examination notices</h2><div id="examList" class="empty">No examinations are currently listed.</div></div></section>
-      <section class="page" id="settings"><div class="page-title"><h1>Settings</h1><p>Basic workspace preferences.</p></div><div class="panel"><h2>Dashboard role</h2><p class="muted">Switch between student, lecturer and administrator preview using the selector at the top.</p><label class="field"><span>Display name</span><input value="Brian" disabled></label><div class="notice">Account registration, profile editing, language preferences and saved settings will be enabled with the authentication backend.</div></div></section>
+      <section class="page" id="discussion"><div class="page-title"><h1>University discussions</h1><p>Share questions, ideas and academic conversations with your learning community.</p></div><div class="panel"><form id="discussionForm"><div class="field"><label for="discussionTopic">Discussion topic</label><input id="discussionTopic" required maxlength="120" placeholder="e.g. Understanding Newton’s laws"></div><div class="field"><label for="discussionBody">Your message</label><textarea id="discussionBody" required rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" placeholder="Start a respectful academic discussion…"></textarea></div><button class="primary">Post discussion</button></form></div><div class="panel"><div class="panel-head"><h2>Recent discussions</h2><span class="muted">This device preview</span></div><div id="discussionList" class="empty">No discussions yet. Start the conversation.</div></div></section>
+<section class="page" id="notifications"><div class="page-title"><h1>Notifications</h1><p>Keep track of academic updates and important reminders.</p></div><div class="panel"><div class="panel-head"><h2>Activity centre</h2><button class="secondary" id="clearNotifications" type="button">Clear preview</button></div><div id="notificationList" class="empty">You're all caught up.</div></div></section>
+<section class="page" id="profile"><div class="page-title"><h1>My profile</h1><p>Manage the information displayed in your ConnectHub workspace.</p></div><div class="panel"><form id="profileForm"><div class="form-row"><div class="field"><label for="profileName">Full name</label><input id="profileName" maxlength="100" placeholder="Your full name"></div><div class="field"><label for="profileUsername">Username</label><input id="profileUsername" maxlength="40" placeholder="@username"></div></div><div class="form-row"><div class="field"><label for="profileUniversity">University</label><input id="profileUniversity" placeholder="Your university"></div><div class="field"><label for="profileCourse">Programme / department</label><input id="profileCourse" placeholder="Your programme"></div></div><div class="field"><label for="profileBio">About me</label><textarea id="profileBio" rows="3" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" maxlength="500" placeholder="A short introduction…"></textarea></div><button class="primary">Save profile preview</button></form><p class="notice">Profile changes are saved only in this browser preview. Online profiles will be connected during the backend phase.</p></div></section>
+<section class="page" id="support"><div class="page-title"><h1>Help & support</h1><p>Find guidance for using ConnectHub and send a support request.</p></div><div class="content-grid"><div class="panel"><h2>Frequently asked questions</h2><details class="lecture"><summary><strong>How do I join a live lecture?</strong></summary><p class="muted">Open Live lectures and select an available session. Live streaming will be enabled during backend integration.</p></details><details class="lecture"><summary><strong>Where can I find course materials?</strong></summary><p class="muted">Open Learning to view resources published for your courses.</p></details><details class="lecture"><summary><strong>How do I submit an assignment?</strong></summary><p class="muted">Open Assignments to view tasks and due dates. Online submission will be connected in a later phase.</p></details><details class="lecture"><summary><strong>How are lecturer accounts approved?</strong></summary><p class="muted">Lecturer access requires institutional verification and university administrator approval.</p></details></div><div class="panel"><h2>Contact support</h2><form id="supportForm"><div class="field"><label for="supportSubject">Subject</label><input id="supportSubject" required placeholder="What do you need help with?"></div><div class="field"><label for="supportMessage">Message</label><textarea id="supportMessage" rows="4" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><button class="primary">Save support request preview</button></form><p class="notice">Requests remain on this device until a support backend is connected.</p></div></div></section>
+<section class="page" id="settings"><div class="page-title"><h1>Settings</h1><p>Basic workspace preferences.</p></div><div class="panel"><h2>Dashboard role</h2><p class="muted">Switch between student, lecturer and administrator preview using the selector at the top.</p><label class="field"><span>Display name</span><input value="Brian" disabled></label><div class="field"><label for="languageSelect">Language</label><select id="languageSelect"><option>English</option><option>Kiswahili</option><option>Français</option></select></div><div class="field"><label for="themeSelect">Appearance</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Automatic</option></select></div><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="compactMode"> Compact dashboard layout</label><div class="notice">These are frontend preview preferences. Account syncing will be added in the backend phase.</div></div></section>
     </main>
   </div>
 </div>
@@ -121,7 +129,7 @@
   <div class="auth-card">
     <div class="brand"><div class="brand-mark">C</div>ConnectHub</div>
     <h1 id="authHeading" style="margin-top:22px">Welcome back</h1>
-    <p id="authSubheading">Sign in to access your university learning space.</p>
+    <p id="authSubheading">Preview the ConnectHub interface. Account services will be connected later.</p><div class="notice" style="margin-bottom:12px">Frontend preview mode — do not use a real password.</div>
     <div class="auth-tabs">
       <button class="primary" id="showLogin" type="button">Sign in</button>
       <button class="secondary" id="showRegister" type="button">Create account</button>
@@ -143,125 +151,27 @@
   </div>
 </div>
 
-<script type="module">
-  import { Client, Account, ID } from "https://cdn.jsdelivr.net/npm/appwrite@29.5.0/+esm";
-  import "./appwrite-backend.js";
-
-  // Show the real Appwrite database connectivity result in the header.
-  const backendStatus = document.createElement("span");
-  backendStatus.style.cssText = "font-size:11px;color:#68758b;max-width:150px;text-align:right";
-  backendStatus.textContent = "Checking database…";
-  document.querySelector(".top-actions")?.prepend(backendStatus);
-  try {
-    const dbStatus = await window.ConnectHubBackend.checkConnection();
-    backendStatus.textContent = dbStatus.connected
-      ? "Database connected · Users table checked"
-      : "Database not connected";
-    backendStatus.style.color = dbStatus.connected ? "#16845b" : "#a33";
-  } catch (error) {
-    backendStatus.textContent = "DB error " + (error.code || "") + ": " + (error.message || "Unknown error");
-    backendStatus.style.color = "#a33";
-    backendStatus.title = "Appwrite error type: " + (error.type || "unknown");
-    console.error("ConnectHub Appwrite database check:", error);
-  }
-
-  const client = new Client()
-    .setEndpoint("https://fra.cloud.appwrite.io/v1")
-    .setProject("6b05a6e5002eaec84fb3");
-  const account = new Account(client);
-  const gate = document.getElementById("authGate");
-  const loginForm = document.getElementById("loginForm");
-  const registerForm = document.getElementById("registerForm");
-  const message = document.getElementById("authMessage");
-  const heading = document.getElementById("authHeading");
-  const subheading = document.getElementById("authSubheading");
-
-  function say(text, ok=false) {
-    message.textContent = text;
-    message.className = "auth-message" + (ok ? " ok" : "");
-  }
-  function show(mode) {
-    const login = mode === "login";
-    loginForm.classList.toggle("hidden", !login);
-    registerForm.classList.toggle("hidden", login);
-    heading.textContent = login ? "Welcome back" : "Join ConnectHub";
-    subheading.textContent = login ? "Sign in to access your university learning space." : "Create your account to get started.";
-    say("");
-  }
-  document.getElementById("showLogin").addEventListener("click", () => show("login"));
-  document.getElementById("showRegister").addEventListener("click", () => show("register"));
-
-  function enterApp(user) {
-    gate.classList.add("hidden");
-    document.getElementById("authUserLabel")?.remove();
-    const slot = document.querySelector(".top-actions");
-    if (slot && !document.getElementById("authUserLabel")) {
-      const label = document.createElement("span");
-      label.id = "authUserLabel";
-      label.className = "auth-user";
-      label.textContent = user.name || user.email;
-      slot.prepend(label);
-      const logout = document.createElement("button");
-      logout.className = "secondary";
-      logout.type = "button";
-      logout.textContent = "Sign out";
-      logout.id = "signOutBtn";
-      logout.addEventListener("click", async () => {
-        try { await account.deleteSession("current"); location.reload(); }
-        catch (error) { alert("Sign out failed: " + (error.message || "Please try again.")); }
-      });
-      slot.append(logout);
-    }
-    const greeting = document.querySelector("#dashboard .welcome h1");
-    if (greeting) greeting.textContent = "Welcome to ConnectHub, " + (user.name || "there") + " 👋";
-  }
-
-  loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = loginForm.querySelector("button[type=submit],button:not([type])");
-    button.disabled = true;
-    say("Signing in…");
-    try {
-      await account.createEmailPasswordSession(
-        document.getElementById("loginEmail").value.trim(),
-        document.getElementById("loginPassword").value
-      );
-      const user = await account.get();
-      enterApp(user);
-    } catch (error) {
-      say(error.message || "Sign in failed. Check your details and try again.");
-    } finally { button.disabled = false; }
-  });
-
-  registerForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = registerForm.querySelector("button");
-    button.disabled = true;
-    say("Creating your account…");
-    const name = document.getElementById("registerName").value.trim();
-    const email = document.getElementById("registerEmail").value.trim();
-    const password = document.getElementById("registerPassword").value;
-    const accountType = document.getElementById("registerType").value;
-    try {
-      await account.create(ID.unique(), email, password, name);
-      await account.createEmailPasswordSession(email, password);
-      const user = await account.get();
-      try { await account.updatePrefs({ accountType, verificationStatus: accountType === "Lecturer" ? "pending" : "unverified" }); } catch {}
-      enterApp(user);
-      if (accountType === "Lecturer") {
-        alert("Your account has been created. Lecturer privileges must be verified and approved by a university administrator before teaching tools can be enabled.");
-      }
-    } catch (error) {
-      say(error.message || "Account creation failed. Please try again.");
-    } finally { button.disabled = false; }
-  });
-
-  try {
-    const user = await account.get();
-    enterApp(user);
-  } catch {
-    show("login");
-  }
+<script>
+  const gate=document.getElementById("authGate"), loginForm=document.getElementById("loginForm"), registerForm=document.getElementById("registerForm"), message=document.getElementById("authMessage");
+  const say=(t,ok=false)=>{message.textContent=t;message.className="auth-message"+(ok?" ok":"");};
+  function show(mode){const login=mode==="login";loginForm.classList.toggle("hidden",!login);registerForm.classList.toggle("hidden",login);document.getElementById("authHeading").textContent=login?"Welcome to ConnectHub":"Create your preview profile";document.getElementById("authSubheading").textContent=login?"Enter any email and a preview name to explore the interface.":"Set up a local preview profile. No account is created online.";say("");}
+  document.getElementById("showLogin").addEventListener("click",()=>show("login"));document.getElementById("showRegister").addEventListener("click",()=>show("register"));
+  function enter(name,role){gate.classList.add("hidden");document.getElementById("roleSelect").value=role;setRole(role);const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);const avatar=document.querySelector(".avatar");if(avatar)avatar.textContent=(name.trim()[0]||"C").toUpperCase();const title=document.querySelector("#dashboard .welcome h1");if(title)title.textContent="Welcome to ConnectHub, "+name+" 👋";document.getElementById("profileName").value=name;localStorage.setItem("ch_preview_user",JSON.stringify({name,role}));}
+  loginForm.addEventListener("submit",e=>{e.preventDefault();const email=document.getElementById("loginEmail").value.trim();const name=localStorage.getItem("ch_preview_name")||email.split("@")[0]||"Guest";const role=localStorage.getItem("ch_preview_role")||"Student";enter(name,role);});
+  registerForm.addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("registerName").value.trim();const role=document.getElementById("registerType").value;localStorage.setItem("ch_preview_name",name);localStorage.setItem("ch_preview_role",role);enter(name,role);say("Preview profile ready.",true);});
+  const oldUser=localStorage.getItem("ch_preview_user");if(oldUser){try{const u=JSON.parse(oldUser);enter(u.name||"Guest",u.role||"Student");}catch{show("login");}}else show("login");
+  const readList=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return[]}},writeList=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  function renderDiscussions(){const a=readList("ch_discussions");const el=document.getElementById("discussionList");el.className=a.length?"":"empty";el.innerHTML=a.length?a.map(x=>'<article class="lecture"><div class="lecture-icon">💬</div><div class="lecture-info"><strong>'+esc(x.topic)+'</strong><small>'+esc(x.author)+' · '+esc(x.date)+'</small><p>'+esc(x.body)+'</p></div></article>').join(""):"No discussions yet. Start the conversation.";}
+  document.getElementById("discussionForm").addEventListener("submit",e=>{e.preventDefault();const a=readList("ch_discussions");a.unshift({topic:discussionTopic.value.trim(),body:discussionBody.value.trim(),author:localStorage.getItem("ch_preview_name")||"Preview user",date:new Date().toLocaleString()});writeList("ch_discussions",a);e.target.reset();renderDiscussions();});
+  document.getElementById("supportForm").addEventListener("submit",e=>{e.preventDefault();const a=readList("ch_support");a.unshift({subject:supportSubject.value,message:supportMessage.value,date:new Date().toISOString()});writeList("ch_support",a);e.target.reset();alert("Support request saved in this browser preview.");});
+  document.getElementById("profileForm").addEventListener("submit",e=>{e.preventDefault();const p={name:profileName.value,username:profileUsername.value,university:profileUniversity.value,course:profileCourse.value,bio:profileBio.value};writeList("ch_profile",p);alert("Profile preview saved.");});
+  document.getElementById("clearNotifications").addEventListener("click",()=>{writeList("ch_notifications",[]);renderNotifications();});
+  function renderNotifications(){const a=readList("ch_notifications"),el=document.getElementById("notificationList");el.className=a.length?"":"empty";el.innerHTML=a.length?a.map(x=>'<div class="lecture"><div class="lecture-icon">🔔</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date)+'</small></div></div>').join(""):"You're all caught up.";}
+  document.getElementById("themeSelect").addEventListener("change",e=>{const dark=e.target.value==="dark"||(e.target.value==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.style.colorScheme=dark?"dark":"light";document.body.style.background=dark?"#111827":"var(--bg)";document.body.style.color=dark?"#e5e7eb":"var(--ink)";document.querySelectorAll(".panel,.stat,.feature,.topbar,aside,.auth-card").forEach(x=>{if(dark){x.style.background="#1f2937";x.style.color="#e5e7eb";x.style.borderColor="#374151";}else{x.style.background="";x.style.color="";x.style.borderColor="";}});localStorage.setItem("ch_theme",e.target.value);});
+  const savedTheme=localStorage.getItem("ch_theme");if(savedTheme){document.getElementById("themeSelect").value=savedTheme;document.getElementById("themeSelect").dispatchEvent(new Event("change"));}
+  const profile=readList("ch_profile");if(profile&&profile.name){profileName.value=profile.name;profileUsername.value=profile.username||"";profileUniversity.value=profile.university||"";profileCourse.value=profile.course||"";profileBio.value=profile.bio||"";}
+  renderDiscussions();renderNotifications();
+  const logout=document.createElement("button");logout.className="secondary";logout.type="button";logout.textContent="Exit preview";logout.addEventListener("click",()=>{localStorage.removeItem("ch_preview_user");location.reload();});document.querySelector(".top-actions").append(logout);
 </script>
 </body>
 </html>
