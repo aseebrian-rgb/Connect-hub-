@@ -130,7 +130,7 @@
   <div class="auth-card">
     <div class="brand"><div class="brand-mark">C</div>ConnectHub</div>
     <h1 id="authHeading" style="margin-top:22px">Welcome back</h1>
-    <p id="authSubheading">Preview the ConnectHub interface. Account services will be connected later.</p><div class="notice" style="margin-bottom:12px">Frontend preview mode — do not use a real password.</div>
+    <p id="authSubheading">Sign in or create your secure ConnectHub account.</p>
     <div class="auth-tabs">
       <button class="primary" id="showLogin" type="button">Sign in</button>
       <button class="secondary" id="showRegister" type="button">Create account</button>
@@ -155,13 +155,61 @@
 
 <script>
   const gate=document.getElementById("authGate"), loginForm=document.getElementById("loginForm"), registerForm=document.getElementById("registerForm"), message=document.getElementById("authMessage");
+  let backend=null;
   const say=(t,ok=false)=>{message.textContent=t;message.className="auth-message"+(ok?" ok":"");};
-  function show(mode){const login=mode==="login";loginForm.classList.toggle("hidden",!login);registerForm.classList.toggle("hidden",login);document.getElementById("authHeading").textContent=login?"Welcome to ConnectHub":"Create your preview profile";document.getElementById("authSubheading").textContent=login?"Enter any email and a preview name to explore the interface.":"Set up a local preview profile. No account is created online.";say("");}
+  function show(mode){const login=mode==="login";loginForm.classList.toggle("hidden",!login);registerForm.classList.toggle("hidden",login);document.getElementById("authHeading").textContent=login?"Welcome to ConnectHub":"Create your ConnectHub account";document.getElementById("authSubheading").textContent=login?"Sign in with your ConnectHub account.":"Create a real account securely with Appwrite.";say("");}
   document.getElementById("showLogin").addEventListener("click",()=>show("login"));document.getElementById("showRegister").addEventListener("click",()=>show("register"));
-  function enter(name,role){gate.classList.add("hidden");document.getElementById("roleSelect").value=role;setRole(role);const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);const avatar=document.querySelector(".avatar");if(avatar)avatar.textContent=(name.trim()[0]||"C").toUpperCase();const title=document.querySelector("#dashboard .welcome h1");if(title)title.textContent="Welcome to ConnectHub, "+name+" 👋";document.getElementById("profileName").value=name;localStorage.setItem("ch_preview_user",JSON.stringify({name,role}));}
-  loginForm.addEventListener("submit",e=>{e.preventDefault();const email=document.getElementById("loginEmail").value.trim();const name=localStorage.getItem("ch_preview_name")||email.split("@")[0]||"Guest";const role=localStorage.getItem("ch_preview_role")||"Student";enter(name,role);});
-  registerForm.addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("registerName").value.trim();const role=document.getElementById("registerType").value;localStorage.setItem("ch_preview_name",name);localStorage.setItem("ch_preview_role",role);enter(name,role);say("Preview profile ready.",true);});
-  const oldUser=localStorage.getItem("ch_preview_user");if(oldUser){try{const u=JSON.parse(oldUser);enter(u.name||"Guest",u.role||"Student");}catch{show("login");}}else show("login");
+  function enter(user,role){
+    const name=user.name||user.email?.split("@")[0]||"ConnectHub user";
+    gate.classList.add("hidden");
+    document.getElementById("roleSelect").value=role;setRole(role);
+    const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);
+    const avatar=document.querySelector(".avatar");if(avatar)avatar.textContent=(name.trim()[0]||"C").toUpperCase();
+    const title=document.querySelector("#dashboard .welcome h1");if(title)title.textContent="Welcome to ConnectHub, "+name+" 👋";
+    document.getElementById("profileName").value=name;
+    localStorage.setItem("ch_account_role",role);
+  }
+  function authError(error){
+    const raw=error?.message||"Please try again.";
+    if(/user.*(not found|invalid)|invalid credentials/i.test(raw)) return "Email or password is incorrect.";
+    if(/already exists|user_already_exists/i.test(raw)) return "An account with this email already exists. Please sign in.";
+    if(/password.*(weak|short)|password_invalid/i.test(raw)) return "Use a stronger password with at least 8 characters.";
+    return raw;
+  }
+  loginForm.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const submit=loginForm.querySelector('button[type="submit"],button:not([type])');
+    submit.disabled=true;submit.textContent="Signing in…";say("Connecting securely to your account…");
+    try{
+      const user=await backend.login({email:document.getElementById("loginEmail").value.trim(),password:document.getElementById("loginPassword").value});
+      enter(user,localStorage.getItem("ch_account_role")||"Student");
+    }catch(error){say(authError(error));}
+    finally{submit.disabled=false;submit.textContent="Sign in securely";}
+  });
+  registerForm.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const submit=registerForm.querySelector("button");const name=document.getElementById("registerName").value.trim();
+    const email=document.getElementById("registerEmail").value.trim();const password=document.getElementById("registerPassword").value;
+    const role=document.getElementById("registerType").value;
+    submit.disabled=true;submit.textContent="Creating account…";say("Creating your secure ConnectHub account…");
+    try{
+      const user=await backend.register({name,email,password});
+      localStorage.setItem("ch_account_role",role);
+      enter(user,role);
+      say(role==="Lecturer"?"Account created. Lecturer verification is still required before lecturer privileges are granted.":"Your account has been created successfully.",true);
+    }catch(error){say(authError(error));}
+    finally{submit.disabled=false;submit.textContent="Create account";}
+  });
+  document.addEventListener("connecthub-backend-ready",async()=>{
+    backend=window.ConnectHubBackend;
+    try{
+      const user=await backend.currentUser();
+      enter(user,localStorage.getItem("ch_account_role")||"Student");
+    }catch{show("login");}
+  },{once:true});
+  if(window.ConnectHubBackend){backend=window.ConnectHubBackend;backend.currentUser().then(user=>enter(user,localStorage.getItem("ch_account_role")||"Student")).catch(()=>show("login"));}
+  else show("login");
+  const readList=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return[]}},writeList=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   const readList=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return[]}},writeList=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   function renderDiscussions(){const a=readList("ch_discussions");const el=document.getElementById("discussionList");el.className=a.length?"":"empty";el.innerHTML=a.length?a.map(x=>'<article class="lecture"><div class="lecture-icon">💬</div><div class="lecture-info"><strong>'+esc(x.topic)+'</strong><small>'+esc(x.author)+' · '+esc(x.date)+'</small><p>'+esc(x.body)+'</p></div></article>').join(""):"No discussions yet. Start the conversation.";}
   document.getElementById("discussionForm").addEventListener("submit",e=>{e.preventDefault();const a=readList("ch_discussions");a.unshift({topic:discussionTopic.value.trim(),body:discussionBody.value.trim(),author:localStorage.getItem("ch_preview_name")||"Preview user",date:new Date().toLocaleString()});writeList("ch_discussions",a);e.target.reset();renderDiscussions();});
@@ -173,7 +221,7 @@
   const savedTheme=localStorage.getItem("ch_theme");if(savedTheme){document.getElementById("themeSelect").value=savedTheme;document.getElementById("themeSelect").dispatchEvent(new Event("change"));}
   const profile=readList("ch_profile");if(profile&&profile.name){profileName.value=profile.name;profileUsername.value=profile.username||"";profileUniversity.value=profile.university||"";profileCourse.value=profile.course||"";profileBio.value=profile.bio||"";}
   renderDiscussions();renderNotifications();
-  const logout=document.createElement("button");logout.className="secondary";logout.type="button";logout.textContent="Exit preview";logout.addEventListener("click",()=>{localStorage.removeItem("ch_preview_user");location.reload();});document.querySelector(".top-actions").append(logout);
+  const logout=document.createElement("button");logout.className="secondary";logout.type="button";logout.textContent="Sign out";logout.addEventListener("click",async()=>{try{if(window.ConnectHubBackend)await window.ConnectHubBackend.logout();}catch(e){}localStorage.removeItem("ch_account_role");location.reload();});document.querySelector(".top-actions").append(logout);
 </script>
 
 <style>
