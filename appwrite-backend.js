@@ -127,13 +127,32 @@ export const ConnectHubBackend = {
   async checkConnection() {
     try {
       const user = await account.get();
-      return {
-        connected: true,
-        authenticated: true,
-        databaseId: DATABASE_ID,
-        userId: user.$id,
-        message: "Appwrite project and authenticated account are reachable."
-      };
+      try {
+        // A one-row read verifies that the configured database and Lectures
+        // table are reachable for this signed-in user without exposing records.
+        await tablesDB.listRows({
+          databaseId: DATABASE_ID,
+          tableId: CONNECTHUB_TABLES.lectures,
+          queries: [Query.limit(1)]
+        });
+        return {
+          connected: true,
+          authenticated: true,
+          databaseVerified: true,
+          databaseId: DATABASE_ID,
+          userId: user.$id,
+          message: "Appwrite account and database read test succeeded."
+        };
+      } catch (databaseError) {
+        return {
+          connected: true,
+          authenticated: true,
+          databaseVerified: false,
+          databaseId: DATABASE_ID,
+          userId: user.$id,
+          message: "Signed in, but database read test failed: " + (databaseError?.message || "check table ID and read permissions.")
+        };
+      }
     } catch (error) {
       // A 401 is expected for visitors who have not signed in. It proves
       // that the Appwrite endpoint and project accepted the request.
