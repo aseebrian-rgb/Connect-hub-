@@ -18,10 +18,20 @@ for (const [, target] of html.matchAll(/data-goto=["']([^"']+)["']/g)) {
   if (!declaredIds.has(target)) fail('Quick-link target has no declared page/container ID: ' + target);
 }
 
-const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]).filter(code => code.trim());
-scripts.forEach((code, index) => {
-  try { new Function(code); }
-  catch (error) { fail('Inline script ' + (index + 1) + ' has a syntax error: ' + error.message); }
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .map(match => ({ attributes: match[1], code: match[2] }))
+  .filter(script => script.code.trim());
+scripts.forEach((script, index) => {
+  try {
+    if (/\btype\s*=\s*["']module["']/i.test(script.attributes)) {
+      // Parse module scripts inside an async function so top-level await is accepted.
+      new Function('return (async function(){\n' + script.code + '\n})');
+    } else {
+      new Function(script.code);
+    }
+  } catch (error) {
+    fail('Inline script ' + (index + 1) + ' has a syntax error: ' + error.message);
+  }
 });
 
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
