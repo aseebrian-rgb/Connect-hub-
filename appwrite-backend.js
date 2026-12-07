@@ -1,4 +1,4 @@
-import { Client, TablesDB, ID, Query } from "https://cdn.jsdelivr.net/npm/appwrite@29.5.0/+esm";
+import { Client, Account, TablesDB, ID, Query } from "https://cdn.jsdelivr.net/npm/appwrite@29.5.0/+esm";
 
 const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
 const PROJECT_ID = "6b05a6e5002eaec84fb3";
@@ -24,6 +24,7 @@ export const CONNECTHUB_TABLES = Object.freeze({
 });
 
 const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
+const account = new Account(client);
 const tablesDB = new TablesDB(client);
 
 export const ConnectHubBackend = {
@@ -31,6 +32,25 @@ export const ConnectHubBackend = {
   projectId: PROJECT_ID,
   databaseId: DATABASE_ID,
   tableIds: CONNECTHUB_TABLES,
+
+  async register({ name, email, password }) {
+    const user = await account.create({ userId: ID.unique(), email, password, name });
+    await account.createEmailPasswordSession({ email, password });
+    return user;
+  },
+
+  async login({ email, password }) {
+    await account.createEmailPasswordSession({ email, password });
+    return account.get();
+  },
+
+  async currentUser() {
+    return account.get();
+  },
+
+  async logout() {
+    return account.deleteSession({ sessionId: "current" });
+  },
 
   // Confirms that the browser can reach this Appwrite database and read its table list.
   async checkConnection() {
