@@ -522,7 +522,7 @@ body.large-text{font-size:18px}
   };
   window.addEventListener("connecthub-backend-status", event => showStatus(event.detail));
   try {
-    await import("./appwrite-backend.js?v=23");
+    await import("./appwrite-backend.js?v=24");
   } catch (error) {
     showStatus({ connected: false, message: error?.message || "Could not load the Appwrite SDK." });
   }
