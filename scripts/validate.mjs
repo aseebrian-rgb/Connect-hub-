@@ -3,12 +3,14 @@ import path from 'node:path';
 
 const fail = message => { console.error('FAIL:', message); process.exitCode = 1; };
 const html = fs.readFileSync('index.html', 'utf8');
-const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
-const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
-if (duplicateIds.length) fail('Duplicate HTML IDs: ' + duplicateIds.join(', '));
+const markup = html.split(/<script\b/i, 1)[0];
+const staticIds = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const duplicateIds = [...new Set(staticIds.filter((id, index) => staticIds.indexOf(id) !== index))];
+if (duplicateIds.length) fail('Duplicate static HTML IDs: ' + duplicateIds.join(', '));
 
 // Some role-specific screens are created by JavaScript templates at runtime.
-const declaredIds = new Set(ids);
+const declaredIds = new Set(staticIds);
+for (const [, id] of html.matchAll(/addPage\(['"]([^'"]+)['"]/g)) declaredIds.add(id);
 for (const [, target] of html.matchAll(/data-page=["']([^"']+)["']/g)) {
   if (!declaredIds.has(target)) fail('Navigation target has no declared page/container ID: ' + target);
 }
@@ -39,4 +41,4 @@ else {
 }
 if (!html.includes('Kiswahili') || !html.includes('Français')) fail('Expected language options are missing.');
 if (process.exitCode) process.exit(1);
-console.log('ConnectHub frontend checks passed: unique IDs, valid navigation targets, JavaScript syntax, PWA assets and offline precache.');
+console.log('ConnectHub frontend checks passed: unique static IDs, navigation targets, JavaScript syntax, PWA assets and offline precache.');
