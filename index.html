@@ -443,6 +443,21 @@ body.large-text{font-size:18px}
       setTimeout(() => { const rows = read("exam_attempts"); if (rows[0]) sync("submissions", { title: "Examination attempt", text: JSON.stringify(rows[0].answers || []), date: rows[0].date || new Date().toISOString() }); }, 0);
     }
   });
+  window.addEventListener("connecthub-backend-ready", async () => {
+    if (sessionStorage.getItem("ch_cloud_hydrated") === "1") return;
+    sessionStorage.setItem("ch_cloud_hydrated", "1");
+    const features = ["lectures","materials","timetable","assignments","exams","courses","attendance","discussions","messages"];
+    let changed = false;
+    for (const feature of features) {
+      try {
+        const rows = await window.ConnectHubBackend.listFeature(feature);
+        if (rows.length) { localStorage.setItem("ch_" + feature, JSON.stringify(rows)); changed = true; }
+      } catch (error) {
+        console.warn("ConnectHub cloud read skipped for " + feature + ":", error?.message || error);
+      }
+    }
+    if (changed) location.reload();
+  });
   const register = document.getElementById("registerForm");
   if (register) register.addEventListener("submit", () => {
     setTimeout(() => {
