@@ -28,7 +28,7 @@ The current site is a **frontend preview**. Its purpose is to complete and revie
 - Video rooms, live streaming, captions/transcripts, cloud storage and online exam timing are not active.
 - University verification and approval buttons change only local preview records; they do not verify identities or grant real permissions.
 - Role selection is for interface review only and does not provide trusted access control.
-- The language selector currently saves a preference; full interface translations still need to be completed.
+- English, Kiswahili and French language switching now translates core navigation, dashboards, common actions, settings, and common form labels. Some longer help text and specialist workflow content may remain in English; translation coverage is still being expanded.
 - Do not enter real passwords, sensitive student information, or official academic records.
 
 ## Backend phase — intentionally deferred
