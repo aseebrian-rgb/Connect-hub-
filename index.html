@@ -92,6 +92,8 @@
   function list(id,items,render){const el=document.getElementById(id);el.className=items.length?'':'empty';el.innerHTML=items.length?items.map(render).join(''):empty;}
   function refresh(){
     const lectures=read('lectures'),materials=read('materials'),events=read('timetable'),assignments=read('assignments'),exams=read('exams');
+    const emptyLectureNotice=document.querySelector('#lectures .panel > .empty');
+    if(emptyLectureNotice) emptyLectureNotice.style.display=lectures.length?'none':'';
     list('lectureList',lectures,x=>'<div class="lecture"><div class="lecture-icon">🎥</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+' · '+esc(x.date)+' · '+esc(x.time)+'</small></div><span class="pill soon">Scheduled</span></div>');
     list('materialList',materials,x=>'<div class="lecture"><div class="lecture-icon">📚</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+'</small></div>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open</a>':'')+'</div>');
     list('timetableList',events,x=>'<div class="lecture"><div class="lecture-info"><strong>'+esc(x.day)+' · '+esc(x.title)+'</strong><small>'+esc(x.start)+'–'+esc(x.end)+' · '+esc(x.venue||'Venue not set')+'</small></div></div>');
@@ -115,7 +117,7 @@
   }
   document.getElementById('roleSelect').addEventListener('change',e=>setRole(e.target.value));
   const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',async e=>{e.preventDefault();const item=make();const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();if(window.ConnectHubBackend){try{await window.ConnectHubBackend.saveFeature(key,item);alert('Saved to ConnectHub cloud database.');}catch(error){console.error('ConnectHub cloud save diagnostic',{feature:key,error,name:error?.name,code:error?.code,type:error?.type,message:error?.message,stack:error?.stack});const detail=[error?.name,error?.code?'HTTP '+error.code:'',error?.type||'',error?.message||String(error)].filter(Boolean).join(' | ');alert('Saved on this device, but cloud saving failed. Details: '+detail+' | Feature: '+key+'. Please send me this full message.');}}else{alert('Saved in this browser preview. Online saving will be connected after the frontend is complete.');}});
-  bind('lectureForm','lectures',()=>({title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),time:lectureTime.value,status:'Scheduled'}));
+  bind('lectureForm','lectures',()=>({title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),date:lectureDate.value,time:lectureTime.value,status:'Scheduled'}));
   bind('materialForm','materials',()=>({title:materialTitle.value.trim(),course:materialCourse.value.trim(),url:materialUrl.value.trim()}));
   bind('timetableForm','timetable',()=>({title:eventTitle.value.trim(),day:eventDay.value,start:eventStart.value,end:eventEnd.value,venue:eventVenue.value.trim()}));
   bind('assignmentForm','assignments',()=>({title:assignmentTitle.value.trim(),course:assignmentCourse.value.trim(),due:assignmentDue.value}));
