@@ -17,7 +17,9 @@ The current site is a **frontend preview**. Its purpose is to complete and revie
 - University discussions, direct-message preview, notifications, profile and support.
 - University registration details and a local verification review queue.
 - Search, appearance preferences, compact layout and accessibility controls.
-- Responsive mobile navigation and an offline app shell.
+- Responsive mobile navigation and an offline app shell with a ConnectHub install icon.
+- Core English, Kiswahili and French UI translation, including common navigation, dashboard labels, settings and form actions.
+- Timetable validation for end-before-start times and overlapping events on the same day.
 
 ## Preview-mode limitations
 
