@@ -348,5 +348,8 @@ body.large-text{font-size:18px}
 })();
 </script>
 
+<script>
+(()=>{let n=0;document.querySelectorAll('.field').forEach(field=>{const label=field.querySelector('label'),control=field.querySelector('input,select,textarea');if(!label||!control||label.contains(control))return;if(!control.id){do{control.id='ch-field-control-'+(++n)}while(document.getElementById(control.id))}label.htmlFor=control.id});document.querySelectorAll('input,textarea,select').forEach(el=>{if(el.labels?.length||el.getAttribute('aria-label'))return;const field=el.closest('.field'),label=field?.querySelector('label');if(label){if(!el.id)el.id='ch-field-control-'+(++n);label.htmlFor=el.id}})})();
+</script>
 </body>
 </html>
