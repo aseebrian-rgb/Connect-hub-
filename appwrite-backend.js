@@ -142,7 +142,18 @@ export const ConnectHubBackend = {
 
   async create(tableName, rowData) {
     const table = await resolveTable(tableName);
-    const data = prepareRow(rowData);
+    let input = rowData;
+    if (tableName === "lectures") {
+      // These are required custom columns in the Lectures table.
+      // Use a unique lecture identifier and the signed-in Appwrite user ID.
+      const user = await account.get();
+      input = {
+        ...rowData,
+        lecture_id: rowData.lecture_id || ID.unique(),
+        lecturer_id: rowData.lecturer_id || user.$id
+      };
+    }
+    const data = prepareRow(input);
     return tablesDB.createRow({
       databaseId: DATABASE_ID,
       tableId: table.id,
