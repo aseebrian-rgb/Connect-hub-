@@ -179,6 +179,10 @@
   loginForm.addEventListener("submit",async e=>{
     e.preventDefault();
     const submit=loginForm.querySelector('button[type="submit"],button:not([type])');
+    if(!backend || typeof backend.login!=="function"){
+      say("ConnectHub is still connecting to Appwrite. Please wait a moment, then try again.");
+      return;
+    }
     submit.disabled=true;submit.textContent="Signing in…";say("Connecting securely to your account…");
     try{
       const user=await backend.login({email:document.getElementById("loginEmail").value.trim(),password:document.getElementById("loginPassword").value});
@@ -188,6 +192,10 @@
   });
   registerForm.addEventListener("submit",async e=>{
     e.preventDefault();
+    if(!backend || typeof backend.register!=="function"){
+      say("ConnectHub is still connecting to Appwrite. Please wait a moment, then try again.");
+      return;
+    }
     const submit=registerForm.querySelector("button");const name=document.getElementById("registerName").value.trim();
     const email=document.getElementById("registerEmail").value.trim();const password=document.getElementById("registerPassword").value;
     const role=document.getElementById("registerType").value;
