@@ -29,7 +29,7 @@ export const CONNECTHUB_TABLES = Object.freeze({
   universities: "6b1453ff002b0d6d2fc0",
   examResults: "6b154d8a0033df031f9d",
   payments: "6b15575b0029e325282e",
-  supportTickets: ""
+  supportTickets: "support_tickets"
 });
 
 const FIELD_ALIASES = {
