@@ -4,7 +4,6 @@ const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
 const PROJECT_ID = "6b05a6e5002eaec84fb3";
 const DATABASE_ID = "6b05a6e5002eaec84fb3";
 
-// IDs supplied from the ConnectHub Appwrite console.
 export const CONNECTHUB_TABLES = Object.freeze({
   users: "6b1450e5000f3f50c5cd",
   lectures: "6b145bc1003ce5fc619e",
@@ -23,9 +22,125 @@ export const CONNECTHUB_TABLES = Object.freeze({
   announcements: "6b155fbe002be2965d74"
 });
 
+const TABLE_ALIASES = {
+  users: ["users", "user"],
+  lectures: ["lectures", "lecture", "livelectures"],
+  lecturerSessions: ["lecturersessions", "lecturesessions", "sessions"],
+  lectureAttendance: ["lectureattendance", "sessionattendance"],
+  examinations: ["examinations", "examination", "exams", "exam"],
+  exams: ["examinations", "examination", "exams", "exam"],
+  examQuestions: ["examquestions", "questions"],
+  enrollments: ["enrollments", "enrollment", "courseenrollments"],
+  discussionReplies: ["discussionreplies", "replies"],
+  discussions: ["discussions", "discussion"],
+  courses: ["courses", "course", "units"],
+  academicCalendar: ["academiccalendar", "timetable", "timetables", "schedule", "schedules"],
+  timetable: ["timetable", "timetables", "academiccalendar", "schedule", "schedules"],
+  attendance: ["attendance", "attendancerecords"],
+  assignments: ["assignments", "assignment"],
+  announcements: ["announcements", "announcement", "notifications"],
+  notifications: ["notifications", "notification", "announcements"],
+  materials: ["learningmaterials", "materials", "resources", "coursematerials"],
+  learningMaterials: ["learningmaterials", "materials", "resources", "coursematerials"],
+  submissions: ["submissions", "assignmentsubmissions", "assignment_submissions"],
+  messages: ["messages", "chats"],
+  support: ["support", "supportrequests", "helprequests"],
+  profiles: ["profiles", "userprofiles"]
+};
+
+const FIELD_ALIASES = {
+  title: ["title", "name", "topic", "subject", "lecturetitle", "assignmenttitle", "examtitle"],
+  course: ["course", "coursecode", "unit", "unitcode", "courseid"],
+  date: ["date", "lecturedate", "eventdate", "examdate", "duedate"],
+  time: ["time", "starttime", "lecturetime"],
+  day: ["day", "weekday"],
+  start: ["start", "starttime", "from"],
+  end: ["end", "endtime", "to"],
+  venue: ["venue", "location", "room", "lectureroom"],
+  due: ["due", "duedate", "deadline"],
+  url: ["url", "link", "fileurl", "resourceurl"],
+  text: ["text", "body", "content", "description", "response"],
+  q: ["question", "text", "body", "title"],
+  type: ["type", "questiontype"],
+  options: ["options", "choices"],
+  to: ["recipient", "to", "email"],
+  student: ["student", "studentid", "registrationnumber", "registrationno"],
+  status: ["status", "attendance", "state"],
+  name: ["name", "fullname", "displayname"],
+  email: ["email", "emailaddress"],
+  university: ["university", "institution", "universityname"],
+  code: ["code", "coursecode", "unitcode"],
+  username: ["username", "handle"],
+  bio: ["bio", "about"],
+  message: ["message", "body", "description"],
+  author: ["author", "createdby", "user"],
+  dateCreated: ["createdat", "datecreated", "submittedat"]
+};
+
 const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
 const account = new Account(client);
 const tablesDB = new TablesDB(client);
+const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+let discoveredTables = null;
+
+async function getTables() {
+  if (!discoveredTables) {
+    const result = await tablesDB.listTables({ databaseId: DATABASE_ID, queries: [Query.limit(100)] });
+    discoveredTables = result.tables || [];
+  }
+  return discoveredTables;
+}
+
+async function resolveTable(tableName) {
+  const knownId = CONNECTHUB_TABLES[tableName];
+  const aliases = TABLE_ALIASES[tableName] || [normalize(tableName)];
+  try {
+    const tables = await getTables();
+    const found = tables.find(table => aliases.includes(normalize(table.name)) || aliases.includes(normalize(table.$id)));
+    if (found) return { id: found.$id, name: found.name || tableName };
+  } catch (error) {
+    if (!knownId) throw error;
+  }
+  if (knownId) return { id: knownId, name: tableName };
+  throw new Error("Could not find the Appwrite table for " + tableName + ". Check that the table exists and that the signed-in user can access it.");
+}
+
+async function getSchema(tableId) {
+  const table = await tablesDB.getTable({ databaseId: DATABASE_ID, tableId });
+  return table.columns || [];
+}
+
+function adaptRow(input, columns, user) {
+  const output = {};
+  const source = { ...input, userId: user?.$id, user_id: user?.$id, ownerId: user?.$id, createdBy: user?.$id, created_by: user?.$id };
+  const normalizedSource = new Map(Object.entries(source).map(([key, value]) => [normalize(key), value]));
+  for (const column of columns) {
+    const key = normalize(column.key);
+    let value;
+    if (normalizedSource.has(key)) value = normalizedSource.get(key);
+    else {
+      const alias = Object.entries(FIELD_ALIASES).find(([, names]) => names.includes(key));
+      if (alias) {
+        for (const candidate of [alias[0], ...alias[1]]) {
+          if (normalizedSource.has(normalize(candidate))) { value = normalizedSource.get(normalize(candidate)); break; }
+        }
+      }
+    }
+    if (value === undefined || value === null || value === "") {
+      if (!column.required) continue;
+      if (column.default !== undefined && column.default !== null) continue;
+      if (column.type === "string" || column.type === "email" || column.type === "url" || column.type === "enum") {
+        value = column.type === "enum" && column.elements?.length ? column.elements[0] : "";
+      } else if (column.type === "integer" || column.type === "float") value = 0;
+      else if (column.type === "boolean") value = false;
+      else if (column.type === "datetime") value = new Date().toISOString();
+      else continue;
+    }
+    if (column.array && !Array.isArray(value)) value = [value];
+    output[column.key] = value;
+  }
+  return output;
+}
 
 export const ConnectHubBackend = {
   endpoint: ENDPOINT,
@@ -38,22 +153,15 @@ export const ConnectHubBackend = {
     await account.createEmailPasswordSession({ email, password });
     return user;
   },
-
   async login({ email, password }) {
     await account.createEmailPasswordSession({ email, password });
     return account.get();
   },
+  async currentUser() { return account.get(); },
+  async logout() { return account.deleteSession({ sessionId: "current" }); },
 
-  async currentUser() {
-    return account.get();
-  },
-
-  async logout() {
-    return account.deleteSession({ sessionId: "current" });
-  },
-
-  // Confirms that the browser can reach this Appwrite database and read its table list.
   async checkConnection() {
+    const user = await account.get();
     const result = await tablesDB.listRows({
       databaseId: DATABASE_ID,
       tableId: CONNECTHUB_TABLES.users,
@@ -63,31 +171,44 @@ export const ConnectHubBackend = {
       connected: true,
       databaseId: DATABASE_ID,
       checkedTable: CONNECTHUB_TABLES.users,
-      totalTables: Object.keys(CONNECTHUB_TABLES).length,
+      signedInAs: user.email,
       sampleRows: (result.rows || []).length
     };
   },
 
   async list(tableName, queries = [Query.orderDesc("$createdAt"), Query.limit(100)]) {
-    const tableId = CONNECTHUB_TABLES[tableName];
-    if (!tableId) throw new Error("No Appwrite table ID has been configured for: " + tableName);
-    const result = await tablesDB.listRows({ databaseId: DATABASE_ID, tableId, queries });
+    const table = await resolveTable(tableName);
+    const result = await tablesDB.listRows({ databaseId: DATABASE_ID, tableId: table.id, queries });
     return result.rows || [];
   },
 
-  // Accepts a row object whose property names exactly match the Appwrite table columns.
   async create(tableName, rowData) {
-    const tableId = CONNECTHUB_TABLES[tableName];
-    if (!tableId) throw new Error("No Appwrite table ID has been configured for: " + tableName);
     if (!rowData || typeof rowData !== "object" || Array.isArray(rowData)) {
-      throw new Error("Row data must be an object keyed by the exact Appwrite column names.");
+      throw new Error("Row data must be an object.");
     }
+    const table = await resolveTable(tableName);
+    const [columns, user] = await Promise.all([getSchema(table.id), account.get()]);
+    const data = adaptRow(rowData, columns, user);
+    if (!Object.keys(data).length) throw new Error("No matching columns were found in " + table.name + ".");
     return tablesDB.createRow({
       databaseId: DATABASE_ID,
-      tableId,
+      tableId: table.id,
       rowId: ID.unique(),
-      data: rowData
+      data
     });
+  },
+
+  async saveFeature(feature, data) {
+    const map = {
+      lectures: "lectures", materials: "materials", timetable: "timetable",
+      assignments: "assignments", exams: "exams", courses: "courses",
+      attendance: "attendance", submissions: "submissions", questions: "examQuestions",
+      discussions: "discussions", notifications: "notifications", messages: "messages",
+      support: "support", profiles: "users", verification: "users"
+    };
+    const tableName = map[feature];
+    if (!tableName) throw new Error("Unknown ConnectHub feature: " + feature);
+    return this.create(tableName, data);
   }
 };
 
