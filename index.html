@@ -275,5 +275,33 @@ body.large-text{font-size:18px}
 })();
 </script>
 
+
+<script>
+(()=> {
+ const $=id=>document.getElementById(id), read=k=>{try{return JSON.parse(localStorage.getItem('ch_'+k)||'[]')}catch{return[]}}, write=(k,v)=>localStorage.setItem('ch_'+k,JSON.stringify(v));
+ const toast=m=>{let t=$('chToast');if(!t){t=document.createElement('div');t.id='chToast';t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;clearTimeout(window.chToastTimer);window.chToastTimer=setTimeout(()=>t.remove(),2600)};
+ const role=$('roleSelect');
+ // Course creation belongs to teaching/admin roles; students browse and enrol in the preview.
+ const courseFormPanel=$('courseForm')?.closest('.panel');
+ const enrolledPanel=document.createElement('div');enrolledPanel.className='panel';enrolledPanel.innerHTML='<h2>My enrolled courses</h2><div id="enrolledCourseList" class="empty">You have not enrolled in any preview courses.</div>';$('courseList').closest('.panel').after(enrolledPanel);
+ function courses(){try{return JSON.parse(localStorage.getItem('ch_courses')||'[]')}catch{return[]}}
+ function enrolled(){try{return JSON.parse(localStorage.getItem('ch_enrolled_courses')||'[]')}catch{return[]}}
+ function renderCourseAccess(){const student=role.value==='Student';courseFormPanel.style.display=student?'none':'block';const all=courses(),mine=enrolled(),el=$('courseList');el.className=all.length?'':'empty';el.innerHTML=all.length?all.map((c,i)=>'<div class="lecture"><div class="lecture-icon">📘</div><div class="lecture-info"><strong>'+esc(c.code)+' — '+esc(c.title)+'</strong><small>Course catalogue preview</small></div>'+(student?'<button class="secondary" data-enrol="'+i+'">'+(mine.some(x=>x.code===c.code)?'Enrolled':'Enrol')+'</button>':'')+'</div>').join(''):'No courses added yet.';const e=$('enrolledCourseList');e.className=mine.length?'':'empty';e.innerHTML=mine.length?mine.map(c=>'<div class="lecture"><div class="lecture-icon">✓</div><div class="lecture-info"><strong>'+esc(c.code)+' — '+esc(c.title)+'</strong><small>Enrolled in this browser preview</small></div></div>').join(''):'You have not enrolled in any preview courses.'}
+ $('courseList').addEventListener('click',e=>{const b=e.target.closest('[data-enrol]');if(!b)return;const c=courses()[Number(b.dataset.enrol)],mine=enrolled();if(!c)return;if(mine.some(x=>x.code===c.code)){toast('You are already enrolled in this preview course');return}mine.push(c);write('enrolled_courses',mine);renderCourseAccess();toast('Enrolled in '+c.code+' preview')});
+ // Refresh course access after a staff member creates a course or changes role.
+ $('courseForm').addEventListener('submit',()=>setTimeout(renderCourseAccess,0));role.addEventListener('change',renderCourseAccess);renderCourseAccess();
+ // Students can see their saved submission previews; lecturers/admins can add feedback.
+ const assignment=$('assignments'), studentPanel=$('submissionPanel');
+ const review=document.createElement('div');review.className='panel';review.id='submissionReviewPanel';review.innerHTML='<h2>Submission review</h2><div id="submissionReviewList" class="empty">No student submission previews yet.</div>';studentPanel.after(review);
+ function submissions(){try{return JSON.parse(localStorage.getItem('ch_submissions')||'[]')}catch{return[]}}
+ function renderSubmissions(){const a=submissions(),student=role.value==='Student',el=$('submissionReviewList');review.style.display=student?'none':'block';studentPanel.style.display=student?'block':'none';if(!student){el.className=a.length?'':'empty';el.innerHTML=a.length?a.map((x,i)=>'<article class="lecture"><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date)+' · '+esc(x.file||'No attachment')+'</small><p>'+esc(x.text)+'</p><label class="field">Feedback<textarea data-feedback="'+i+'" rows="2" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px">'+esc(x.feedback||'')+'</textarea></label><button class="secondary" data-save-feedback="'+i+'">Save feedback preview</button></div></article>').join(''):'No student submission previews yet.'}else{const mine=$('submissionPanel');let status=mine.querySelector('#mySubmissionList');if(!status){status=document.createElement('div');status.id='mySubmissionList';status.className='panel';status.innerHTML='<h2>My submission previews</h2><div id="mySubmissionItems" class="empty">No submissions yet.</div>';mine.after(status)}const items=$('mySubmissionItems');items.className=a.length?'':'empty';items.innerHTML=a.length?a.map(x=>'<div class="lecture"><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date)+' · '+esc(x.file||'No attachment')+'</small><p>'+esc(x.feedback?'Feedback: '+x.feedback:'Awaiting feedback in this preview')+'</p></div></div>').join(''):'No submissions yet.'}}
+ $('submissionReviewList').addEventListener('click',e=>{const b=e.target.closest('[data-save-feedback]');if(!b)return;const a=submissions(),i=Number(b.dataset.saveFeedback);if(!a[i])return;a[i].feedback=$('submissionReviewList').querySelector('[data-feedback="'+i+'"]').value;write('submissions',a);renderSubmissions();toast('Feedback saved in this browser preview')});
+ $('submissionForm').addEventListener('submit',()=>setTimeout(()=>{renderSubmissions();toast('Your submission is listed in My submission previews')},0));
+ role.addEventListener('change',renderSubmissions);renderSubmissions();
+ // Add a visible notice that preview data is device-local and can be cleared with browser data.
+ if(!$('previewDataNotice')){const n=document.createElement('p');n.id='previewDataNotice';n.className='notice';n.textContent='Preview data is stored in this browser only. Clearing this browser’s site data may erase it; it is not synced to other devices.';$('settings').append(n)}
+})();
+</script>
+
 </body>
 </html>
