@@ -464,9 +464,10 @@ body.large-text{font-size:18px}
     if (sessionStorage.getItem("ch_cloud_hydrated") === "1") return;
     sessionStorage.setItem("ch_cloud_hydrated", "1");
     const features = [
-      "lectures","materials","timetable","assignments","exams","courses","attendance",
-      "discussions","messages","enrollments","announcements","lecturerSessions",
-      "lectureAttendance","discussionReplies"
+      "lectures","materials","timetable","academicCalendar","assignments","exams",
+      "examResults","courses","enrollments","attendance","submissions","discussions",
+      "discussionReplies","messages","notifications","announcements","lecturerSessions",
+      "lectureAttendance","universities","payments","supportTickets"
     ];
     let changed = false;
     for (const feature of features) {
@@ -475,7 +476,8 @@ body.large-text{font-size:18px}
         if (rows.length) {
           localStorage.setItem("ch_" + feature, JSON.stringify(rows));
           if (feature === "enrollments") localStorage.setItem("ch_enrolled_courses", JSON.stringify(rows));
-          if (feature === "announcements") localStorage.setItem("ch_notifications", JSON.stringify(rows));
+          if (feature === "notifications") localStorage.setItem("ch_notifications", JSON.stringify(rows));
+          if (feature === "academicCalendar") localStorage.setItem("ch_academicCalendar", JSON.stringify(rows));
           changed = true;
         }
       } catch (error) {
