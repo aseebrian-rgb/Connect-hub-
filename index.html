@@ -502,8 +502,12 @@ body.large-text{font-size:18px}
   const status = document.getElementById("backendStatus");
   const showStatus = detail => {
     if (!status) return;
-    if (detail?.connected) {
-      status.textContent = "Appwrite database connection successful. Cloud service is reachable.";
+    if (detail?.connected && detail?.authenticated) {
+      status.textContent = "Appwrite connection successful. Account authentication is active.";
+      status.style.background = "#eaf8f1";
+      status.style.color = "#176344";
+    } else if (detail?.connected) {
+      status.textContent = "Appwrite is reachable. Sign in to test your database permissions.";
       status.style.background = "#eaf8f1";
       status.style.color = "#176344";
     } else {
@@ -514,7 +518,7 @@ body.large-text{font-size:18px}
   };
   window.addEventListener("connecthub-backend-status", event => showStatus(event.detail));
   try {
-    await import("./appwrite-backend.js?v=22");
+    await import("./appwrite-backend.js?v=23");
   } catch (error) {
     showStatus({ connected: false, message: error?.message || "Could not load the Appwrite SDK." });
   }
