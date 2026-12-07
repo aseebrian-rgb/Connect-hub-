@@ -114,7 +114,7 @@
     document.getElementById('quickAction').onclick=()=>go(role==='Student'?'learning':'lectures');
   }
   document.getElementById('roleSelect').addEventListener('change',e=>setRole(e.target.value));
-  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',async e=>{e.preventDefault();const item=make();const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();if(window.ConnectHubBackend){try{await window.ConnectHubBackend.create(cloudKinds[key],item);alert('Saved to ConnectHub cloud database.');}catch(error){alert('Saved on this device, but cloud saving failed: '+(error.message||'Check that the Appwrite collection exists and permissions are enabled.'));}}else{alert('Saved in this browser preview. Online saving will be connected after the frontend is complete.');}});
+  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',async e=>{e.preventDefault();const item=make();const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();if(window.ConnectHubBackend){try{await window.ConnectHubBackend.saveFeature(key,item);alert('Saved to ConnectHub cloud database.');}catch(error){alert('Saved on this device, but cloud saving failed: '+(error.message||'Check that the Appwrite collection exists and permissions are enabled.'));}}else{alert('Saved in this browser preview. Online saving will be connected after the frontend is complete.');}});
   bind('lectureForm','lectures',()=>({title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),date:lectureDate.value,time:lectureTime.value}));
   bind('materialForm','materials',()=>({title:materialTitle.value.trim(),course:materialCourse.value.trim(),url:materialUrl.value.trim()}));
   bind('timetableForm','timetable',()=>({title:eventTitle.value.trim(),day:eventDay.value,start:eventStart.value,end:eventEnd.value,venue:eventVenue.value.trim()}));
@@ -399,6 +399,60 @@ body.large-text{font-size:18px}
 <script>
 (()=>{let n=0;document.querySelectorAll('.field').forEach(field=>{const label=field.querySelector('label'),control=field.querySelector('input,select,textarea');if(!label||!control||label.contains(control))return;if(!control.id){do{control.id='ch-field-control-'+(++n)}while(document.getElementById(control.id))}label.htmlFor=control.id});document.querySelectorAll('input,textarea,select').forEach(el=>{if(el.labels?.length||el.getAttribute('aria-label'))return;const field=el.closest('.field'),label=field?.querySelector('label');if(label){if(!el.id)el.id='ch-field-control-'+(++n);label.htmlFor=el.id}})})();
 </script>
+
+<script>
+(() => {
+  const notify = message => {
+    let toast = document.getElementById("chToast");
+    if (!toast) { toast = document.createElement("div"); toast.id = "chToast"; toast.className = "toast"; toast.setAttribute("role","status"); document.body.append(toast); }
+    toast.textContent = message;
+    clearTimeout(window.chToastTimer);
+    window.chToastTimer = setTimeout(() => toast.remove(), 4200);
+  };
+  const read = key => { try { return JSON.parse(localStorage.getItem("ch_" + key) || "[]"); } catch { return []; } };
+  const sync = async (feature, value) => {
+    if (!window.ConnectHubBackend) { notify("Saved on this device. Cloud connection is not ready yet."); return; }
+    try {
+      await window.ConnectHubBackend.saveFeature(feature, value);
+      notify("Saved to your ConnectHub cloud database.");
+    } catch (error) {
+      notify("Saved on this device; cloud save needs setup: " + (error?.message || "table or column mismatch"));
+    }
+  };
+  const afterSubmit = (formId, feature, key, object = false) => {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    form.addEventListener("submit", () => {
+      setTimeout(() => {
+        const rows = read(key);
+        const value = object ? rows : rows[0];
+        if (value && (object || rows.length)) sync(feature, value);
+      }, 0);
+    });
+  };
+  afterSubmit("courseForm", "courses", "courses");
+  afterSubmit("attendanceForm", "attendance", "attendance");
+  afterSubmit("messageForm", "messages", "messages");
+  afterSubmit("submissionForm", "submissions", "submissions");
+  afterSubmit("questionForm", "questions", "questions");
+  afterSubmit("discussionForm", "discussions", "discussions");
+  afterSubmit("supportForm", "support", "support");
+  afterSubmit("profileForm", "profiles", "profile", true);
+  document.addEventListener("submit", event => {
+    if (event.target?.id === "attemptForm") {
+      setTimeout(() => { const rows = read("exam_attempts"); if (rows[0]) sync("submissions", { title: "Examination attempt", text: JSON.stringify(rows[0].answers || []), date: rows[0].date || new Date().toISOString() }); }, 0);
+    }
+  });
+  const register = document.getElementById("registerForm");
+  if (register) register.addEventListener("submit", () => {
+    setTimeout(() => {
+      const rows = read("verification_requests");
+      if (rows[0]) sync("verification", { name: rows[0].name, email: rows[0].email, university: rows[0].university, identifier: rows[0].identifier, role: rows[0].role, status: rows[0].status });
+    }, 1200);
+  });
+})();
+</script>
+
 <script type="module">
   const status = document.getElementById("backendStatus");
   const showStatus = detail => {
