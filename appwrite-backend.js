@@ -22,32 +22,6 @@ export const CONNECTHUB_TABLES = Object.freeze({
   announcements: "6b155fbe002be2965d74"
 });
 
-const TABLE_ALIASES = {
-  users: ["users", "user"],
-  lectures: ["lectures", "lecture", "livelectures"],
-  lecturerSessions: ["lecturersessions", "lecturesessions", "sessions"],
-  lectureAttendance: ["lectureattendance", "sessionattendance"],
-  examinations: ["examinations", "examination", "exams", "exam"],
-  exams: ["examinations", "examination", "exams", "exam"],
-  examQuestions: ["examquestions", "questions"],
-  enrollments: ["enrollments", "enrollment", "courseenrollments"],
-  discussionReplies: ["discussionreplies", "replies"],
-  discussions: ["discussions", "discussion"],
-  courses: ["courses", "course", "units"],
-  academicCalendar: ["academiccalendar", "timetable", "timetables", "schedule", "schedules"],
-  timetable: ["timetable", "timetables", "academiccalendar", "schedule", "schedules"],
-  attendance: ["attendance", "attendancerecords"],
-  assignments: ["assignments", "assignment"],
-  announcements: ["announcements", "announcement", "notifications"],
-  notifications: ["notifications", "notification", "announcements"],
-  materials: ["learningmaterials", "materials", "resources", "coursematerials"],
-  learningMaterials: ["learningmaterials", "materials", "resources", "coursematerials"],
-  submissions: ["submissions", "assignmentsubmissions", "assignment_submissions"],
-  messages: ["messages", "chats"],
-  support: ["support", "supportrequests", "helprequests"],
-  profiles: ["profiles", "userprofiles"]
-};
-
 const FIELD_ALIASES = {
   title: ["title", "name", "topic", "subject", "lecturetitle", "assignmenttitle", "examtitle"],
   course: ["course", "coursecode", "unit", "unitcode", "courseid"],
@@ -86,32 +60,10 @@ const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
 const account = new Account(client);
 const tablesDB = new TablesDB(client);
 const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-let discoveredTables = null;
-
-async function getTables() {
-  if (!discoveredTables) {
-    const result = await tablesDB.listTables({ databaseId: DATABASE_ID, queries: [Query.limit(100)] });
-    discoveredTables = result.tables || [];
-  }
-  return discoveredTables;
-}
-
 async function resolveTable(tableName) {
-  // Browser sessions should not need permission to enumerate database tables.
-  // Use the explicitly configured table IDs first; only attempt discovery for
-  // features whose table ID has not yet been configured.
   const knownId = CONNECTHUB_TABLES[tableName];
   if (knownId) return { id: knownId, name: tableName };
-
-  const aliases = TABLE_ALIASES[tableName] || [normalize(tableName)];
-  try {
-    const tables = await getTables();
-    const found = tables.find(table => aliases.includes(normalize(table.name)) || aliases.includes(normalize(table.$id)));
-    if (found) return { id: found.$id, name: found.name || tableName };
-  } catch (error) {
-    throw new Error("Appwrite table lookup failed for " + tableName + ": " + (error.message || String(error)));
-  }
-  throw new Error("No configured Appwrite table ID exists for " + tableName + ". Add its exact table ID to CONNECTHUB_TABLES.");
+  throw new Error("Missing Appwrite table ID for " + tableName + ". Add the exact table ID to CONNECTHUB_TABLES; browser table discovery is disabled.");
 }
 
 async function getSchema(tableId) {
