@@ -1,49 +1,37 @@
 # ConnectHub
 
-A responsive university learning workspace for students and lecturers.
+A responsive university learning platform frontend for students, lecturers and administrators.
 
-## Current implementation
-- Appwrite email/password registration and sign-in.
-- Session restoration and sign-out.
-- Student and lecturer registration (lecturer access remains pending verification).
-- Responsive dashboard and academic workspace pages.
+## Current development phase: frontend first
+
+The current site is a **frontend preview**. Its purpose is to complete and review the user experience before connecting any backend services.
+
+### Frontend areas
+- Responsive student, lecturer and administrator dashboard previews.
+- Navigation for learning materials, live lectures, timetable, assignments and examinations.
+- University discussions, notifications, profile and help/support pages.
+- Local preview forms for adding academic content.
+- Basic appearance and language preference controls.
 - Installable/offline app shell.
 
-## Appwrite production configuration
+### Preview-mode limitations
+- Preview sign-in and registration do not create real accounts and are not secure authentication.
+- Academic records, profile edits, discussions and support requests are stored only in the current browser where implemented.
+- No real-time video, messaging, cloud storage, institutional verification, or online submissions are active.
+- Role selection is for interface preview only and does not grant trusted privileges.
+- Do not enter real passwords, sensitive student information, or official academic records.
 
-The frontend uses:
-- Endpoint: https://fra.cloud.appwrite.io/v1
-- Project ID: 6b05a6e5002eaec84fb3
-- Database ID: 6b05a6e5002eaec84fb3
+## Backend phase — intentionally deferred
 
-**Required platform domains:** In Appwrite Console → this project → Settings → Platforms, create a Web platform for each hostname used to open the app. For the current Appwrite Site, add exactly:
+Appwrite integration, authentication, database persistence, file storage, role authorization, verification workflows, notifications, and live services will be implemented **after the frontend is complete and reviewed**.
 
-`connect-hub-l5tx.appwrite.network`
+The existing Appwrite project configuration and backend helper are retained in the repository for the later integration phase. No Appwrite connection is required to preview the frontend.
 
-If also using GitHub Pages, add:
+## Deployment
 
-`aseebrian-rgb.github.io`
+- Install command: `npm install`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Root directory: `./`
 
-Enter hostnames only (no https:// and no path). Save the platform, then reload the deployed site. The Appwrite platform must belong to the same project ID configured above.
-
-## Appwrite Sites deployment
-
-Build command: `npm run build`
-
-Install command: `npm install`
-
-Output directory: `dist`
-
-Root directory: `./`
-
-The build script copies the static app files into `dist`.
-
-## Important limitations
-
-Authentication is connected, but the complete academic backend is not finished. Learning materials, lectures, timetable events, assignments, submissions, examinations, file storage, live video, chat, and verified staff permissions still require correctly configured Appwrite tables, columns, permissions, and authorization.
-
-Some academic forms currently save locally in the browser. Do not use them for official student records, private information, or real examinations until cloud persistence and server-side authorization are implemented and tested.
-
-A role selected in the browser is not proof that someone is an approved lecturer or administrator. Privileges must be granted by a trusted backend after institutional verification.
-
-Never put an Appwrite API key or other server secret in frontend code. Privileged operations must run in a trusted Appwrite Function or server.
+The build script copies the static frontend assets into `dist`.
