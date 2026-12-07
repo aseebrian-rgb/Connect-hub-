@@ -7,12 +7,13 @@ const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
 if (duplicateIds.length) fail('Duplicate HTML IDs: ' + duplicateIds.join(', '));
 
-const pageIds = new Set([...html.matchAll(/<section\b[^>]*class=["'][^"']*\bpage\b[^"']*["'][^>]*\bid=["']([^"']+)["']/g)].map(match => match[1]));
+// Some role-specific screens are created by JavaScript templates at runtime.
+const declaredIds = new Set(ids);
 for (const [, target] of html.matchAll(/data-page=["']([^"']+)["']/g)) {
-  if (!pageIds.has(target)) fail('Navigation target has no page: ' + target);
+  if (!declaredIds.has(target)) fail('Navigation target has no declared page/container ID: ' + target);
 }
 for (const [, target] of html.matchAll(/data-goto=["']([^"']+)["']/g)) {
-  if (!pageIds.has(target)) fail('Quick-link target has no page: ' + target);
+  if (!declaredIds.has(target)) fail('Quick-link target has no declared page/container ID: ' + target);
 }
 
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]).filter(code => code.trim());
