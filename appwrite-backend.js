@@ -125,18 +125,13 @@ export const ConnectHubBackend = {
   async logout() { return account.deleteSession({ sessionId: "current" }); },
 
   async checkConnection() {
+    // Check authentication only. Do not query a protected table while the visitor is a guest.
     const user = await account.get();
-    const result = await tablesDB.listRows({
-      databaseId: DATABASE_ID,
-      tableId: CONNECTHUB_TABLES.users,
-      queries: [Query.limit(1)]
-    });
     return {
       connected: true,
       databaseId: DATABASE_ID,
-      checkedTable: CONNECTHUB_TABLES.users,
       signedInAs: user.email,
-      sampleRows: (result.rows || []).length
+      message: "Appwrite account session is active. Database access will be checked when a feature is saved."
     };
   },
 
