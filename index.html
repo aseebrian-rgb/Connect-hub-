@@ -304,5 +304,10 @@ body.large-text{font-size:18px}
 })();
 </script>
 
+
+<script>
+(()=>{document.querySelectorAll('.field').forEach(field=>{const label=field.querySelector('label'),control=field.querySelector('input,select,textarea');if(label&&control&&control.id&&!label.htmlFor)label.htmlFor=control.id});document.querySelectorAll('input,textarea,select').forEach(el=>{if(!el.getAttribute('aria-label')&&!el.labels?.length){const p=el.closest('.field');const l=p?.querySelector('label');if(l&&el.id)l.htmlFor=el.id}});document.querySelectorAll('.page').forEach(p=>{p.setAttribute('tabindex','-1')});})();
+</script>
+
 </body>
 </html>
