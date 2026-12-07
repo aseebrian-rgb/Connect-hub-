@@ -1,7 +1,7 @@
 import { Client, Account, TablesDB, ID, Query } from "https://cdn.jsdelivr.net/npm/appwrite@29.5.0/+esm";
 
 const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
-const PROJECT_ID = "6b05a6e5002eaec84fb3";
+const PROJECT_ID = "6b05a3a3001963e322ab";
 const DATABASE_ID = "6b05a6e5002eaec84fb3";
 
 export const CONNECTHUB_TABLES = Object.freeze({
