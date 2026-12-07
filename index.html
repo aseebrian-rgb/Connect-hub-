@@ -243,5 +243,37 @@ body.large-text{font-size:18px}
 })();
 </script>
 
+
+<script>
+(()=> {
+ const $=id=>document.getElementById(id), read=(k)=>{try{return JSON.parse(localStorage.getItem('ch_'+k)||'[]')}catch{return[]}}, write=(k,v)=>localStorage.setItem('ch_'+k,JSON.stringify(v));
+ const toast=(msg)=>{let t=$('chToast');if(!t){t=document.createElement('div');t.id='chToast';t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=msg;clearTimeout(window.chToastTimer);window.chToastTimer=setTimeout(()=>t.remove(),2800)};
+ // Registration collects the institution-specific identifier needed for later verification.
+ const registerType=$('registerType'), registerForm=$('registerForm');
+ if(registerType&&!registerType.querySelector('option[value="Administrator"]'))registerType.add(new Option('University administrator (requires approval)','Administrator'));
+ const extra=document.createElement('div');extra.id='verificationFields';
+ extra.innerHTML='<div class="field"><label for="registerUniversity">University / institution</label><input id="registerUniversity" required placeholder="Your university"></div><div class="field" id="studentIdField"><label for="registerStudentId">Student registration number</label><input id="registerStudentId" placeholder="Your registration number"></div><div class="field hidden" id="lecturerIdField"><label for="registerStaffId">Staff ID</label><input id="registerStaffId" placeholder="Your staff identification number"></div><div class="field hidden" id="adminCodeField"><label for="registerAdminCode">Administrator approval reference</label><input id="registerAdminCode" placeholder="Provided by your university"></div><p class="notice">Preview only: the university will need to verify institutional details and approve access during the real account phase.</p>';
+ const passwordField=$('registerPassword')?.closest('.field');if(passwordField&&$('verificationFields')===null)passwordField.after(extra);
+ function registrationFields(){const t=registerType.value;$('studentIdField').classList.toggle('hidden',t!=='Student');$('lecturerIdField').classList.toggle('hidden',t!=='Lecturer');$('adminCodeField').classList.toggle('hidden',t!=='Administrator');$('registerStudentId').required=t==='Student';$('registerStaffId').required=t==='Lecturer';$('registerAdminCode').required=t==='Administrator'}
+ registerType.addEventListener('change',registrationFields);registrationFields();
+ registerForm.addEventListener('submit',e=>{const type=registerType.value, id=type==='Student'?$ ('registerStudentId').value.trim():type==='Lecturer'?$ ('registerStaffId').value.trim():$ ('registerAdminCode').value.trim();if(!id){e.preventDefault();e.stopImmediatePropagation();toast('Complete the required university verification field');return}const requests=read('verification_requests');requests.unshift({name:$('registerName').value.trim(),email:$('registerEmail').value.trim(),role:type,university:$('registerUniversity').value.trim(),identifier:id,status:'Pending university approval',date:new Date().toLocaleString()});write('verification_requests',requests);},true);
+ // University admin can review local sample requests; these actions never verify a real identity.
+ const adminPanel=$('admin')?.querySelector('.panel:last-child');
+ if(adminPanel){const q=document.createElement('div');q.id='verificationQueue';q.innerHTML='<h2 style="margin-top:22px">Local verification preview</h2><div id="verificationQueueList" class="empty">No requests submitted in this browser.</div>';adminPanel.append(q)}
+ function renderQueue(){const a=read('verification_requests'),el=$('verificationQueueList');if(!el)return;$('pendingCount').textContent=a.filter(x=>x.status==='Pending university approval').length;el.className=a.length?'':'empty';el.innerHTML=a.length?a.map((x,i)=>'<article class="lecture"><div class="lecture-info"><strong>'+esc(x.name)+' · '+esc(x.role)+'</strong><small>'+esc(x.university)+' · '+esc(x.email)+' · '+esc(x.identifier)+'</small><small>'+esc(x.status)+' · '+esc(x.date)+'</small></div>'+(x.status==='Pending university approval'?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" data-review="'+i+'" data-status="Approved (preview only)">Approve</button><button class="secondary" data-review="'+i+'" data-status="Rejected (preview only)">Reject</button></div>':'')+'</article>').join(''):'No requests submitted in this browser.'}
+ $('verificationQueueList')?.addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b)return;const a=read('verification_requests'),x=a[Number(b.dataset.review)];if(!x)return;x.status=b.dataset.status;write('verification_requests',a);renderQueue();toast('Local review updated. No real account permissions changed.')});
+ // Build a student-facing examination attempt from questions created in the lecturer preview.
+ const examArea=$('examBuilder')?.parentElement;
+ if(examArea&&!$('examAttemptPanel')){const p=document.createElement('div');p.className='panel';p.id='examAttemptPanel';p.innerHTML='<h2>Student examination attempt preview</h2><p class="muted">Try the questions saved on this browser by the lecturer preview.</p><div id="examAttemptContent" class="empty">No examination questions are available yet.</div>';examArea.append(p)}
+ function renderAttempt(){const qs=read('questions'),el=$('examAttemptContent');if(!el)return;if(!qs.length){el.className='empty';el.textContent='No examination questions are available yet.';return}el.className='';el.innerHTML='<form id="attemptForm">'+qs.map((q,i)=>'<div class="field"><label>Question '+(i+1)+': '+esc(q.q)+'</label>'+(q.type==='Multiple choice'&&q.options.length?q.options.map((o,j)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="radio" name="answer'+i+'" value="'+esc(o)+'" required> '+esc(o)+'</label>').join(''):'<textarea name="answer'+i+'" rows="3" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea>')+'</div>').join('')+'<button class="primary">Submit attempt preview</button></form>';$('attemptForm').addEventListener('submit',e=>{e.preventDefault();const answers=qs.map((q,i)=>({question:q.q,answer:new FormData(e.target).get('answer'+i)||''}));const attempts=read('exam_attempts');attempts.unshift({answers,date:new Date().toLocaleString()});write('exam_attempts',attempts);toast('Exam attempt saved in this browser preview')})}
+ // Role visibility for student attempt / staff question authoring.
+ const role=$('roleSelect');function examRole(){if(!$('examAttemptPanel'))return;$('examAttemptPanel').style.display=role.value==='Student'?'block':'none';$('examBuilder').style.display=role.value==='Student'?'none':'block'}
+ role.addEventListener('change',examRole);renderQueue();renderAttempt();examRole();
+ // Keep the mobile menu and keyboard navigation usable.
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sidebar')?.classList.remove('open')});
+ document.querySelectorAll('button').forEach(b=>{if(!b.getAttribute('aria-label')&&!b.textContent.trim())b.setAttribute('aria-label','ConnectHub action')});
+})();
+</script>
+
 </body>
 </html>
