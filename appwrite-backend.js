@@ -74,7 +74,12 @@ const FIELD_ALIASES = {
   bio: ["bio", "about"],
   message: ["message", "body", "description"],
   author: ["author", "createdby", "user"],
-  dateCreated: ["createdat", "datecreated", "submittedat"]
+  dateCreated: ["createdat", "datecreated", "submittedat"],
+  role: ["role", "accounttype", "usertype", "userrole"],
+  identifier: ["identifier", "registrationnumber", "registrationno", "staffid", "studentid"],
+  file: ["file", "filename", "attachment", "filepath"],
+  feedback: ["feedback", "comments", "lecturerfeedback"],
+  recipient: ["recipient", "to", "email"]
 };
 
 const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
@@ -112,7 +117,7 @@ async function getSchema(tableId) {
 
 function adaptRow(input, columns, user) {
   const output = {};
-  const source = { ...input, userId: user?.$id, user_id: user?.$id, ownerId: user?.$id, createdBy: user?.$id, created_by: user?.$id };
+  const source = { ...input, email: input.email || user?.email, name: input.name || user?.name, userId: user?.$id, user_id: user?.$id, ownerId: user?.$id, createdBy: user?.$id, created_by: user?.$id };
   const normalizedSource = new Map(Object.entries(source).map(([key, value]) => [normalize(key), value]));
   for (const column of columns) {
     const key = normalize(column.key);
