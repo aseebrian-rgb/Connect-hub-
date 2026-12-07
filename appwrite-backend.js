@@ -125,13 +125,35 @@ export const ConnectHubBackend = {
   async logout() { return account.deleteSession({ sessionId: "current" }); },
 
   async checkConnection() {
-    // Client initialization is local; do not call account.get() for a signed-out visitor.
-    return {
-      connected: false,
-      guest: true,
-      databaseId: DATABASE_ID,
-      message: "ConnectHub is ready. Sign in to check your account session."
-    };
+    try {
+      const user = await account.get();
+      return {
+        connected: true,
+        authenticated: true,
+        databaseId: DATABASE_ID,
+        userId: user.$id,
+        message: "Appwrite project and authenticated account are reachable."
+      };
+    } catch (error) {
+      // A 401 is expected for visitors who have not signed in. It proves
+      // that the Appwrite endpoint and project accepted the request.
+      if (Number(error?.code) === 401 || error?.type === "user_unauthorized") {
+        return {
+          connected: true,
+          authenticated: false,
+          databaseVerified: false,
+          databaseId: DATABASE_ID,
+          message: "Appwrite is reachable. Sign in to verify account and database access."
+        };
+      }
+      return {
+        connected: false,
+        authenticated: false,
+        databaseVerified: false,
+        databaseId: DATABASE_ID,
+        message: error?.message || "Appwrite request failed."
+      };
+    }
   },
 
   async list(tableName, queries = [Query.orderDesc("$createdAt"), Query.limit(100)]) {
