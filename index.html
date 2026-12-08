@@ -192,6 +192,7 @@
     try{
       const user=await backend.login({email:document.getElementById("loginEmail").value.trim(),password:document.getElementById("loginPassword").value});
       enter(user,localStorage.getItem("ch_account_role")||"Student");
+      backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
     }catch(error){say(authError(error));}
     finally{submit.disabled=false;submit.textContent="Sign in securely";}
   });
@@ -209,6 +210,7 @@
       const user=await backend.register({name,email,password});
       localStorage.setItem("ch_account_role",role);
       enter(user,role);
+      backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
       say(role==="Lecturer"?"Account created. Lecturer verification is still required before lecturer privileges are granted.":"Your account has been created successfully.",true);
     }catch(error){say(authError(error));}
     finally{submit.disabled=false;submit.textContent="Create account";}
