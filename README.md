@@ -1,47 +1,42 @@
 # ConnectHub
 
-A responsive university learning platform frontend for students, lecturers and university administrators.
+A responsive university learning platform for students, lecturers and university administrators.
 
-## Current development phase: frontend first
+## Current implementation status
 
-The current site is a **frontend preview**. Its purpose is to complete and review the user experience before connecting backend services.
+The frontend is deployed and the latest GitHub Actions validation/build passed on the previous release. Appwrite email/password authentication and browser-side database operations are implemented in code. The cloud database connection and every table's permissions/schema still require a successful signed-in runtime test before this can be called production-ready.
 
-### Frontend areas currently represented
+### Implemented in the frontend
 
-- Student, lecturer and administrator dashboard previews with role-specific navigation.
-- Course catalogue and local course-enrolment preview.
-- Learning materials, lecture scheduling and weekly timetable forms.
-- Assignment publishing, student submission metadata and lecturer feedback preview.
-- Examination notice publishing, question builder and student attempt preview.
-- Attendance recording and review preview.
-- University discussions, direct-message preview, notifications, profile and support.
-- University registration details and a local verification review queue.
-- Search, appearance preferences, compact layout and accessibility controls.
-- Responsive mobile navigation and an offline app shell with a ConnectHub install icon.
-- Core English, Kiswahili and French UI translation, including common navigation, dashboard labels, settings and form actions.
-- Timetable validation for end-before-start times and overlapping events on the same day.
+- Student, lecturer and administrator dashboard interfaces.
+- Course catalogue, learning materials, timetable, assignments and examination notices.
+- Attendance, discussions, direct-message interface, notifications, profile and support forms.
+- English, Kiswahili and French core interface translations.
+- Responsive mobile navigation, accessibility preferences and offline app shell.
+- Client-side validation for timetable conflicts and lecture meeting URLs.
 
-## Preview-mode limitations
+### Appwrite integration
 
-- Sign-in and registration do not create real accounts and are not secure authentication.
-- Academic records, course enrolments, profile edits, discussions, submissions and support requests are stored only in the current browser where implemented.
-- File selection stores only the filename in the submission preview; files are not uploaded.
-- Messaging is a local preview, not real-time communication.
-- Video rooms, live streaming, captions/transcripts, cloud storage and online exam timing are not active.
-- University verification and approval buttons change only local preview records; they do not verify identities or grant real permissions.
-- Role selection is for interface review only and does not provide trusted access control.
-- English, Kiswahili and French language switching now translates core navigation, dashboards, common actions, settings, and common form labels. Some longer help text and specialist workflow content may remain in English; translation coverage is still being expanded.
-- Do not enter real passwords, sensitive student information, or official academic records.
+- Endpoint: `https://fra.cloud.appwrite.io/v1`
+- Project ID: `6b05a3a3001963e322ab`
+- Database ID: `6b05a6e5002eaec84fb3`
+- Table IDs and browser data methods are maintained in `appwrite-backend.js`.
+- Sign-in and registration use Appwrite email/password authentication.
+- Academic forms attempt cloud writes and show a specific error if the table, attribute or permission is not configured.
+- The Lectures table uses its exact case-sensitive columns `Lecture_id`, `Lecturer_id` and `meetingLink`. The scheduled date is retained in `description` because the current known Lectures schema has no separate date column.
+- Support Tickets is not yet provisioned; support requests remain local until that table is created and its ID is added.
+- Appwrite Web platform configuration must include the deployed site's hostname. Authenticated users need the appropriate read/create permissions on each table they use.
 
-## Backend phase — intentionally deferred
+## Important feature limitations
 
-Appwrite integration, authentication, database persistence, file storage, role authorization, verification workflows, notifications, and live services will be implemented **after the frontend is complete and reviewed**.
-
-The existing Appwrite project configuration and backend helper are retained for the later integration phase. No Appwrite connection is required to preview the frontend.
+- Live lecture scheduling can save a scheduled class and an external meeting URL. In-app audio/video streaming, recording, captions and transcripts are not implemented yet.
+- University identity verification and approval are still preview workflows; registration does not grant trusted lecturer or administrator authorization.
+- Course enrolment, messages, file uploads, assignment submissions and several administrative workflows are not yet production-grade multi-user services. Some currently retain local browser data or metadata only.
+- Do not use this release for official student records or sensitive institutional data until authorization, permissions, storage and end-to-end tests are complete.
 
 ## Automated checks
 
-GitHub Actions runs `npm test` and `npm run build` on pushes and pull requests. The validation checks static ID uniqueness, navigation targets (including JavaScript-created screens), inline JavaScript syntax, the PWA icon, and offline precache assets.
+GitHub Actions runs `npm test` and `npm run build` on pushes and pull requests. The checks validate static IDs, navigation targets, inline JavaScript syntax, PWA assets and production build output.
 
 ## Deployment
 
@@ -49,5 +44,3 @@ GitHub Actions runs `npm test` and `npm run build` on pushes and pull requests. 
 - Build command: `npm run build`
 - Output directory: `dist`
 - Root directory: `./`
-
-The build script copies the static frontend assets into `dist`.
