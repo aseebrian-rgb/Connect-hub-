@@ -36,6 +36,7 @@ const FIELD_ALIASES = {
   title: ["title", "name", "topic", "subject", "lecturetitle", "assignmenttitle", "examtitle"],
   course: ["course", "coursecode", "unit", "unitcode", "courseid"],
   date: ["date", "lecturedate", "eventdate", "examdate", "duedate"],
+  meeting_url: ["meetingLink", "meeting_url", "meetingUrl"],
   time: ["time", "starttime", "lecturetime"],
   day: ["day", "weekday"],
   start: ["start", "starttime", "from"],
@@ -185,14 +186,25 @@ export const ConnectHubBackend = {
     const table = await resolveTable(tableName);
     let input = rowData;
     if (tableName === "lectures") {
-      // These are required custom columns in the Lectures table.
-      // Use a unique lecture identifier and the signed-in Appwrite user ID.
+      // Match the exact, case-sensitive Appwrite column IDs in the existing
+      // Lectures table: Lecture_id, Lecturer_id and meetingLink.
       const user = await account.get();
+      const scheduledDate = rowData.date || "";
+      const description = [rowData.description || "", scheduledDate ? "Scheduled date: " + scheduledDate : ""]
+        .filter(Boolean).join(" | ");
       input = {
         ...rowData,
-        lecture_id: rowData.lecture_id || ID.unique(),
-        lecturer_id: rowData.lecturer_id || user.$id
+        Lecture_id: rowData.Lecture_id || rowData.lecture_id || ID.unique(),
+        Lecturer_id: rowData.Lecturer_id || rowData.lecturer_id || user.$id,
+        ...(rowData.meeting_url || rowData.meetingUrl ? { meetingLink: rowData.meeting_url || rowData.meetingUrl } : {}),
+        ...(description ? { description } : {})
       };
+      // These are UI aliases, not Appwrite column IDs in this table.
+      delete input.lecture_id;
+      delete input.lecturer_id;
+      delete input.meeting_url;
+      delete input.meetingUrl;
+      delete input.date;
     }
     const data = prepareRow(input);
     return tablesDB.createRow({
@@ -228,6 +240,12 @@ export const ConnectHubBackend = {
           const key = normalize(alias);
           if (normalized[key] !== undefined) { shaped[canonical] = normalized[key]; break; }
         }
+      }
+      // The current Lectures table stores the scheduled date in description
+      // because it has no separate date column.
+      if (!shaped.date && typeof shaped.description === "string") {
+        const match = shaped.description.match(/Scheduled date:\\s*(\\d{4}-\\d{2}-\\d{2})/i);
+        if (match) shaped.date = match[1];
       }
       return shaped;
     });
