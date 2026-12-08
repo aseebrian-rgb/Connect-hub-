@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Validate frontend
         run: npm test
+      - name: Validate Appwrite backend module syntax
+        run: node --check --input-type=module < appwrite-backend.js
       - name: Build production frontend
         run: npm run build
       - name: Verify build output
