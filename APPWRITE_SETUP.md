@@ -1,28 +1,68 @@
-# ConnectHub Appwrite database setup
+# ConnectHub Appwrite setup and current table map
 
-ConnectHub now has a browser-side Appwrite data service in `appwrite-backend.js`. It uses the existing Appwrite project and the Database ID supplied for this build.
+ConnectHub uses Appwrite TablesDB with the existing project and database. Do not create duplicate tables or replace the existing database.
 
-## Required collections
+- Endpoint: `https://fra.cloud.appwrite.io/v1`
+- Project ID: `6b05a3a3001963e322ab`
+- Database ID: `6b05a6e5002eaec84fb3`
 
-In Appwrite Console, open the database and create these collections. The Collection ID must match the value below exactly.
+## Existing table IDs
 
-| Collection ID | Attributes (all String) |
+These IDs are already configured in `appwrite-backend.js`. Each Appwrite table ID must match exactly.
+
+| Table | Appwrite table ID |
 |---|---|
-| `lectures` | `title` (255), `course` (120), `date` (20), `time` (10) |
-| `learning_materials` | `title` (255), `course` (120), `url` (2048) |
-| `timetables` | `title` (255), `day` (20), `start` (10), `end` (10), `venue` (255) |
-| `assignments` | `title` (255), `course` (120), `due` (20) |
-| `examinations` | `title` (255), `course` (120), `date` (20), `time` (10) |
+| Users | `6b1450e5000f3f50c5cd` |
+| Lectures | `6b145bc1003ce5fc619e` |
+| Live lecture sessions | `6b1550a7001cae3b73cd` |
+| Lecture attendance | `6b1555ad002ee79d89ae` |
+| Examinations | `6b15489000390729d534` |
+| Exam questions | `6b154b86003917945fe7` |
+| Enrolment | `6b1546970014fb2a97ef` |
+| Discussion replies | `6b154ff3002a0bc7b3d0` |
+| Discussion | `6b154eb20023c1edd89d` |
+| Courses | `6b14563100003f09a6ad` |
+| Academic calendar | `6b15612a003555296e31` |
+| Attendance | `6b1465840022bd93265c` |
+| Assignment | `6b145e2a0030c5dbe220` |
+| Announcement | `6b155fbe002be2965d74` |
+| Examination results | `6b154d8a0033df031f9d` |
+| Payment | `6b15575b0029e325282e` |
+| Learning materials | `6b1466940017c48c75b2` |
+| Timetable | `6b14623300133c0bcccd` |
+| Submission | `6b14602e000ec70e2fb5` |
+| Messages | `6b1469aa00364019447d` |
+| Notification | `6b1467d6002b24e6c81f` |
+| Universities | `6b1453ff002b0d6d2fc0` |
 
-Create each listed attribute as a String attribute. Make the attributes required if the form always supplies them; `url` and `venue` should be optional. Do not create a field named `$id` or `$createdAt`; Appwrite manages those.
+Support Tickets has not been created yet. The code intentionally does not try to read or write a made-up table ID for it.
 
-## Permissions before testing
+## Lectures table columns
 
-For a first connection test, grant the **Users** role that is authenticated in this Appwrite project read and create permissions on these collections. Do not enable public/guest write access. Later, tighten permissions so students can read published academic content while only approved lecturers and administrators can create or edit it.
+The current frontend sends the following exact, case-sensitive Appwrite columns:
 
-## Important
+- `Lecture_id` — unique lecture record identifier
+- `Lecturer_id` — authenticated Appwrite user ID
+- `title`
+- `course`
+- `time`
+- `meetingLink` — optional external meeting URL
+- `description` — includes the scheduled date because the known table schema has no separate date column
+- `status`
 
-- Appwrite calls database tables **Collections**.
-- The collections must exist before the forms can save records to the cloud.
-- Until the collections are created, the website keeps a local browser copy and shows an error when cloud saving is attempted.
-- Never put an Appwrite API key or an OpenAI API key in this website's JavaScript. OpenAI requests must go through a server-side Appwrite Function with the key stored as a function environment variable.
+Appwrite manages `$id`, `$createdAt` and `$updatedAt`; do not create those as custom columns.
+
+## Permissions and platform
+
+1. In Appwrite Console, open the existing project and add the deployed website hostname as a Web platform. The current site hostname is `connect-hub-l5tx.appwrite.network`.
+2. Confirm that the signed-in Users role has read permission on the tables the app loads and create permission on the tables it writes.
+3. For production, restrict create/update permissions by role and university. Do not leave broad write permissions enabled.
+4. Never put an Appwrite API key or OpenAI API key in browser JavaScript.
+
+## What the current code does
+
+- Appwrite email/password registration and sign-in use the configured project.
+- The frontend checks whether Appwrite is reachable; a signed-in database read is needed to verify table permissions.
+- Lecture, material, timetable, assignment and examination forms attempt cloud saves and show the actual Appwrite error if a save fails.
+- Live lecture scheduling stores a meeting URL. In-app audio/video streaming, recording, captions and transcripts are not implemented yet.
+- Some other workflows are still local previews or metadata-only. A green frontend build does not prove that Appwrite permissions and every table schema are correct.
