@@ -3,6 +3,12 @@ import path from 'node:path';
 
 const fail = message => { console.error('FAIL:', message); process.exitCode = 1; };
 const html = fs.readFileSync('index.html', 'utf8');
+const backend = fs.readFileSync('appwrite-backend.js', 'utf8');
+if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !backend.includes('meetingLink:')) {
+  fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
+}
+if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
+
 const markup = html.split(/<script\b/i, 1)[0];
 const staticIds = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicateIds = [...new Set(staticIds.filter((id, index) => staticIds.indexOf(id) !== index))];
