@@ -77,7 +77,7 @@
 <section class="page" id="notifications"><div class="page-title"><h1>Notifications</h1><p>Keep track of academic updates and important reminders.</p></div><div class="panel"><div class="panel-head"><h2>Activity centre</h2><button class="secondary" id="clearNotifications" type="button">Clear preview</button></div><div id="notificationList" class="empty">You're all caught up.</div></div></section>
 <section class="page" id="profile"><div class="page-title"><h1>My profile</h1><p>Manage the information displayed in your ConnectHub workspace.</p></div><div class="panel"><form id="profileForm"><div class="form-row"><div class="field"><label for="profileName">Full name</label><input id="profileName" maxlength="100" placeholder="Your full name"></div><div class="field"><label for="profileUsername">Username</label><input id="profileUsername" maxlength="40" placeholder="@username"></div></div><div class="form-row"><div class="field"><label for="profileUniversity">University</label><input id="profileUniversity" placeholder="Your university"></div><div class="field"><label for="profileCourse">Programme / department</label><input id="profileCourse" placeholder="Your programme"></div></div><div class="field"><label for="profileBio">About me</label><textarea id="profileBio" rows="3" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" maxlength="500" placeholder="A short introduction…"></textarea></div><button class="primary">Save profile preview</button></form><p class="notice">Profile changes are saved only in this browser preview. Online profiles will be connected during the backend phase.</p></div></section>
 <section class="page" id="support"><div class="page-title"><h1>Help & support</h1><p>Find guidance for using ConnectHub and send a support request.</p></div><div class="content-grid"><div class="panel"><h2>Frequently asked questions</h2><details class="lecture"><summary><strong>How do I join a live lecture?</strong></summary><p class="muted">Open Live lectures and select an available session. Live streaming will be enabled during backend integration.</p></details><details class="lecture"><summary><strong>Where can I find course materials?</strong></summary><p class="muted">Open Learning to view resources published for your courses.</p></details><details class="lecture"><summary><strong>How do I submit an assignment?</strong></summary><p class="muted">Open Assignments to view tasks and due dates. Online submission will be connected in a later phase.</p></details><details class="lecture"><summary><strong>How are lecturer accounts approved?</strong></summary><p class="muted">Lecturer access requires institutional verification and university administrator approval.</p></details></div><div class="panel"><h2>Contact support</h2><form id="supportForm"><div class="field"><label for="supportSubject">Subject</label><input id="supportSubject" required placeholder="What do you need help with?"></div><div class="field"><label for="supportMessage">Message</label><textarea id="supportMessage" rows="4" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><button class="primary">Save support request preview</button></form><p class="notice">Requests remain on this device until a support backend is connected.</p></div></div></section>
-<section class="page" id="settings"><div class="page-title"><h1>Settings</h1><p>Basic workspace preferences.</p></div><div class="panel"><h2>Dashboard role</h2><p class="muted">Switch between student, lecturer and administrator preview using the selector at the top.</p><label class="field"><span>Display name</span><input value="Brian" disabled></label><div class="field"><label for="languageSelect">Language</label><select id="languageSelect"><option>English</option><option>Kiswahili</option><option>Français</option></select></div><div class="field"><label for="themeSelect">Appearance</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Automatic</option></select></div><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="compactMode"> Compact dashboard layout</label><div class="notice">These are frontend preview preferences. Account syncing will be added in the backend phase.</div></div></section>
+<section class="page" id="settings"><div class="page-title"><h1>Settings</h1><p>Basic workspace preferences.</p></div><div class="panel"><h2>Dashboard role</h2><p class="muted">Switch between student, lecturer and administrator preview using the selector at the top.</p><label class="field"><span>Display name</span><input value="Brian" disabled></label><div class="field"><label for="languageSelect">Language</label><select id="languageSelect"><option>English</option><option>Kiswahili</option><option>Français</option></select></div><div class="field"><label for="themeSelect">Appearance</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Automatic</option></select></div><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="compactMode"> Compact dashboard layout</label><div class="notice">These are frontend preview preferences. Account syncing will be added in the backend phase.</div><div class="field" style="margin-top:18px"><strong>App cache</strong><p class="muted">Refresh cached website files if ConnectHub is showing an older version. Your saved records and account data will not be erased.</p><button class="secondary" type="button" id="refreshAppCache">Refresh app cache</button><p class="muted" id="cacheRefreshStatus" role="status"></p></div></div></section>
     </main>
   </div>
 </div>
@@ -531,6 +531,33 @@ body.large-text{font-size:18px}
   } catch (error) {
     showStatus({ connected: false, message: error?.message || "Could not load the Appwrite SDK." });
   }
+</script>
+
+<script>
+(()=> {
+ const button=document.getElementById("refreshAppCache");
+ if(!button)return;
+ button.addEventListener("click",async()=>{
+  const status=document.getElementById("cacheRefreshStatus");
+  button.disabled=true;
+  if(status)status.textContent="Refreshing cached website files…";
+  try{
+   if("caches" in window){
+    const names=await caches.keys();
+    await Promise.all(names.map(name=>caches.delete(name)));
+   }
+   if("serviceWorker" in navigator){
+    const registrations=await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations.map(registration=>registration.unregister()));
+   }
+   if(status)status.textContent="Cache refreshed. Reloading ConnectHub…";
+   setTimeout(()=>location.reload(),500);
+  }catch(error){
+   button.disabled=false;
+   if(status)status.textContent="Could not refresh the app cache: "+(error?.message||"Please reload the page manually.");
+  }
+ });
+})();
 </script>
 </body>
 </html>
