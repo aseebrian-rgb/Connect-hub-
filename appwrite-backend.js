@@ -244,7 +244,7 @@ export const ConnectHubBackend = {
       // The current Lectures table stores the scheduled date in description
       // because it has no separate date column.
       if (!shaped.date && typeof shaped.description === "string") {
-        const match = shaped.description.match(/Scheduled date:\\s*(\\d{4}-\\d{2}-\\d{2})/i);
+        const match = shaped.description.match(/Scheduled date:\s*(\d{4}-\d{2}-\d{2})/i);
         if (match) shaped.date = match[1];
       }
       return shaped;
