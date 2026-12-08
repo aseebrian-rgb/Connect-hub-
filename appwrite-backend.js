@@ -194,6 +194,9 @@ export const ConnectHubBackend = {
         .filter(Boolean).join(" | ");
       input = {
         ...rowData,
+        // The Lectures table has a required custom `id` column in addition
+        // to Appwrite's system row ID. Populate both identifiers.
+        id: rowData.id || ID.unique(),
         Lecture_id: rowData.Lecture_id || rowData.lecture_id || ID.unique(),
         Lecturer_id: rowData.Lecturer_id || rowData.lecturer_id || user.$id,
         ...(rowData.meeting_url || rowData.meetingUrl ? { meetingLink: rowData.meeting_url || rowData.meetingUrl } : {}),
