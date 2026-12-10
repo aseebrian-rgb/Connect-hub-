@@ -487,9 +487,11 @@ body.large-text{font-size:18px}
         "lectureAttendance","universities","payments"
       ];
       let changed = false;
+      let successfulReads = 0;
       for (const feature of features) {
         try {
           const rows = await window.ConnectHubBackend.listFeature(feature);
+          successfulReads++;
           // An empty cloud table is authoritative too: clear stale device-only
           // records so the UI cannot display lectures that are not in Appwrite.
           localStorage.setItem("ch_" + feature, JSON.stringify(rows));
@@ -501,7 +503,7 @@ body.large-text{font-size:18px}
           console.warn("ConnectHub cloud read skipped for " + feature + ":", error?.message || error);
         }
       }
-      sessionStorage.setItem("ch_cloud_hydrated", "1");
+      if (successfulReads > 0) sessionStorage.setItem("ch_cloud_hydrated", "1");
       if (changed) location.reload();
     })();
     try { await cloudHydrationPromise; }
