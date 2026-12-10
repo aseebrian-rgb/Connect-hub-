@@ -199,6 +199,8 @@ export const ConnectHubBackend = {
         id: rowData.id || ID.unique(),
         Lecture_id: rowData.Lecture_id || rowData.lecture_id || ID.unique(),
         Lecturer_id: rowData.Lecturer_id || rowData.lecturer_id || user.$id,
+        // Appwrite Lectures requires course_id; the current form supplies the course/unit code.
+        course_id: rowData.course_id || rowData.courseId || rowData.course,
         ...(rowData.meeting_url || rowData.meetingUrl ? { meetingLink: rowData.meeting_url || rowData.meetingUrl } : {}),
         ...(description ? { description } : {})
       };
