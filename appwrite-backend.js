@@ -210,6 +210,10 @@ export const ConnectHubBackend = {
       delete input.meeting_url;
       delete input.meetingUrl;
       delete input.date;
+      // Video quality is encoded in the Jitsi URL fragment, not an Appwrite
+      // column. Sending it as a row attribute causes row_invalid_structure
+      // when the Lectures table does not define video_quality.
+      delete input.video_quality;
     }
     const data = prepareRow(input);
     return tablesDB.createRow({
