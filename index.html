@@ -173,6 +173,7 @@
     const title=document.querySelector("#dashboard .welcome h1");if(title)title.textContent="Welcome to ConnectHub, "+name+" 👋";
     document.getElementById("profileName").value=name;
     localStorage.setItem("ch_account_role",role);
+    window.dispatchEvent(new CustomEvent("connecthub-authenticated"));
   }
   function authError(error){
     const raw=error?.message||"Please try again.";
@@ -467,32 +468,48 @@ body.large-text{font-size:18px}
       setTimeout(() => { const rows = read("exam_attempts"); if (rows[0]) sync("submissions", { title: "Examination attempt", text: JSON.stringify(rows[0].answers || []), date: rows[0].date || new Date().toISOString() }); }, 0);
     }
   });
-  window.addEventListener("connecthub-backend-ready", async () => {
-    if (sessionStorage.getItem("ch_cloud_hydrated") === "1") return;
-    sessionStorage.setItem("ch_cloud_hydrated", "1");
-    const features = [
-      "lectures","materials","timetable","academicCalendar","assignments","exams",
-      "examResults","courses","enrollments","attendance","submissions","discussions",
-      "discussionReplies","messages","notifications","announcements","lecturerSessions",
-      "lectureAttendance","universities","payments"
-    ];
-    let changed = false;
-    for (const feature of features) {
+  let cloudHydrationPromise = null;
+  async function hydrateConnectHubCloud() {
+    if (sessionStorage.getItem("ch_cloud_hydrated") === "1" || cloudHydrationPromise) return cloudHydrationPromise;
+    if (!window.ConnectHubBackend) return;
+    cloudHydrationPromise = (async () => {
       try {
-        const rows = await window.ConnectHubBackend.listFeature(feature);
-        if (rows.length) {
+        // Cloud reads require an authenticated Appwrite session. Do not mark
+        // hydration complete for visitors who have not signed in yet.
+        await window.ConnectHubBackend.currentUser();
+      } catch {
+        return;
+      }
+      const features = [
+        "lectures","materials","timetable","academicCalendar","assignments","exams",
+        "examResults","courses","enrollments","attendance","submissions","discussions",
+        "discussionReplies","messages","notifications","announcements","lecturerSessions",
+        "lectureAttendance","universities","payments"
+      ];
+      let changed = false;
+      for (const feature of features) {
+        try {
+          const rows = await window.ConnectHubBackend.listFeature(feature);
+          // An empty cloud table is authoritative too: clear stale device-only
+          // records so the UI cannot display lectures that are not in Appwrite.
           localStorage.setItem("ch_" + feature, JSON.stringify(rows));
           if (feature === "enrollments") localStorage.setItem("ch_enrolled_courses", JSON.stringify(rows));
           if (feature === "notifications") localStorage.setItem("ch_notifications", JSON.stringify(rows));
           if (feature === "academicCalendar") localStorage.setItem("ch_academicCalendar", JSON.stringify(rows));
           changed = true;
+        } catch (error) {
+          console.warn("ConnectHub cloud read skipped for " + feature + ":", error?.message || error);
         }
-      } catch (error) {
-        console.warn("ConnectHub cloud read skipped for " + feature + ":", error?.message || error);
       }
-    }
-    if (changed) location.reload();
-  });
+      sessionStorage.setItem("ch_cloud_hydrated", "1");
+      if (changed) location.reload();
+    })();
+    try { await cloudHydrationPromise; }
+    finally { cloudHydrationPromise = null; }
+  }
+  window.addEventListener("connecthub-backend-ready", hydrateConnectHubCloud);
+  window.addEventListener("connecthub-authenticated", hydrateConnectHubCloud);
+  window.addEventListener("focus", hydrateConnectHubCloud);
   const register = document.getElementById("registerForm");
   if (register) register.addEventListener("submit", () => {
     setTimeout(() => {
