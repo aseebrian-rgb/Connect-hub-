@@ -1,8 +1,10 @@
-import { Client, Account, TablesDB, ID, Query } from "https://cdn.jsdelivr.net/npm/appwrite@29.5.0/+esm";
+import { Client, Account, TablesDB, Storage, ID, Query, Permission, Role } from "https://cdn.jsdelivr.net/npm/appwrite@29.5.0/+esm";
 
 const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
 const PROJECT_ID = "6b05a3a3001963e322ab";
 const DATABASE_ID = "6b05a6e5002eaec84fb3";
+// Existing secured ConnectHub Storage bucket created for platform uploads.
+const STORAGE_BUCKET_ID = "connecthub-learning-materials";
 
 export const CONNECTHUB_TABLES = Object.freeze({
   users: "6b1450e5000f3f50c5cd",
@@ -85,6 +87,7 @@ const FIELD_ALIASES = {
 const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
 const account = new Account(client);
 const tablesDB = new TablesDB(client);
+const storage = new Storage(client);
 const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 async function resolveTable(tableName) {
   const knownId = CONNECTHUB_TABLES[tableName];
@@ -123,6 +126,55 @@ export const ConnectHubBackend = {
     return account.get();
   },
   async currentUser() { return account.get(); },
+
+  async uploadProfilePhoto(file) {
+    if (!(file instanceof File)) throw new Error("Choose a valid image file.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
+    if (file.size > 2 * 1024 * 1024) throw new Error("Profile pictures must be 2 MB or smaller.");
+    const user = await account.get();
+    const uploaded = await storage.createFile({
+      bucketId: STORAGE_BUCKET_ID,
+      fileId: ID.unique(),
+      file,
+      permissions: [
+        Permission.read(Role.users()),
+        Permission.update(Role.user(user.$id)),
+        Permission.delete(Role.user(user.$id))
+      ]
+    });
+    try {
+      await account.updatePrefs({
+        prefs: { ...(user.prefs || {}), profilePhotoFileId: uploaded.$id }
+      });
+    } catch (error) {
+      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }); } catch {}
+      throw error;
+    }
+    const url = storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }).toString();
+    return { fileId: uploaded.$id, url };
+  },
+
+  async getProfilePhoto() {
+    const user = await account.get();
+    const fileId = user.prefs?.profilePhotoFileId;
+    if (!fileId) return "";
+    return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId }).toString();
+  },
+
+  async removeProfilePhoto() {
+    const user = await account.get();
+    const fileId = user.prefs?.profilePhotoFileId;
+    await account.updatePrefs({
+      prefs: Object.fromEntries(Object.entries(user.prefs || {}).filter(([key]) => key !== "profilePhotoFileId"))
+    });
+    if (fileId) {
+      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId }); } catch (error) {
+        // The preference is cleared even if a stale file could not be deleted.
+      }
+    }
+    return true;
+  },
+
   async logout() { return account.deleteSession({ sessionId: "current" }); },
 
   async checkConnection() {
