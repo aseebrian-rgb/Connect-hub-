@@ -192,6 +192,7 @@
     submit.disabled=true;submit.textContent="Signing in…";say("Connecting securely to your account…");
     try{
       const user=await backend.login({email:document.getElementById("loginEmail").value.trim(),password:document.getElementById("loginPassword").value});
+      localStorage.removeItem("ch_logged_out");
       enter(user,localStorage.getItem("ch_account_role")||"Student");
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
     }catch(error){say(authError(error));}
@@ -209,6 +210,7 @@
     submit.disabled=true;submit.textContent="Creating account…";say("Creating your secure ConnectHub account…");
     try{
       const user=await backend.register({name,email,password});
+      localStorage.removeItem("ch_logged_out");
       localStorage.setItem("ch_account_role",role);
       enter(user,role);
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
@@ -218,13 +220,17 @@
   });
   window.addEventListener("connecthub-backend-ready",async()=>{
     backend=window.ConnectHubBackend;
+    if(localStorage.getItem("ch_logged_out")==="1"){show("login");return;}
     try{
       const user=await backend.currentUser();
       enter(user,localStorage.getItem("ch_account_role")||"Student");
     }catch{show("login");}
   },{once:true});
-  if(window.ConnectHubBackend){backend=window.ConnectHubBackend;backend.currentUser().then(user=>enter(user,localStorage.getItem("ch_account_role")||"Student")).catch(()=>show("login"));}
-  else show("login");
+  if(window.ConnectHubBackend){
+    backend=window.ConnectHubBackend;
+    if(localStorage.getItem("ch_logged_out")==="1") show("login");
+    else backend.currentUser().then(user=>enter(user,localStorage.getItem("ch_account_role")||"Student")).catch(()=>show("login"));
+  } else show("login");
   const readList=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return[]}},writeList=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   function renderDiscussions(){const a=readList("ch_discussions");const el=document.getElementById("discussionList");el.className=a.length?"":"empty";el.innerHTML=a.length?a.map(x=>'<article class="lecture"><div class="lecture-icon">💬</div><div class="lecture-info"><strong>'+esc(x.topic)+'</strong><small>'+esc(x.author)+' · '+esc(x.date)+'</small><p>'+esc(x.body)+'</p></div></article>').join(""):"No discussions yet. Start the conversation.";}
   document.getElementById("discussionForm").addEventListener("submit",e=>{e.preventDefault();const a=readList("ch_discussions");a.unshift({topic:discussionTopic.value.trim(),body:discussionBody.value.trim(),author:localStorage.getItem("ch_preview_name")||"Preview user",date:new Date().toLocaleString()});writeList("ch_discussions",a);e.target.reset();renderDiscussions();});
@@ -236,7 +242,22 @@
   const savedTheme=localStorage.getItem("ch_theme");if(savedTheme){document.getElementById("themeSelect").value=savedTheme;document.getElementById("themeSelect").dispatchEvent(new Event("change"));}
   const profile=readList("ch_profile");if(profile&&profile.name){profileName.value=profile.name;profileUsername.value=profile.username||"";profileUniversity.value=profile.university||"";profileCourse.value=profile.course||"";profileBio.value=profile.bio||"";}
   renderDiscussions();renderNotifications();
-  const logout=document.createElement("button");logout.className="secondary";logout.type="button";logout.textContent="Sign out";logout.addEventListener("click",async()=>{try{if(window.ConnectHubBackend)await window.ConnectHubBackend.logout();}catch(e){}localStorage.removeItem("ch_account_role");location.reload();});document.querySelector(".top-actions").append(logout);
+  const logout=document.createElement("button");logout.className="secondary";logout.type="button";logout.textContent="Sign out";logout.addEventListener("click",async()=>{
+    logout.disabled=true;logout.textContent="Signing out…";
+    localStorage.setItem("ch_logged_out","1");
+    localStorage.removeItem("ch_account_role");
+    const label=document.getElementById("authUserLabel");if(label)label.remove();
+    try{
+      if(window.ConnectHubBackend) await window.ConnectHubBackend.logout();
+      say("You have signed out successfully.",true);
+    }catch(error){
+      say("Signed out on this device. Cloud session could not be confirmed closed: "+(error?.message||"please try again."));
+    }finally{
+      gate.classList.remove("hidden");
+      show("login");
+      logout.disabled=false;logout.textContent="Sign out";
+    }
+  });document.querySelector(".top-actions").append(logout);
 </script>
 
 <style>
