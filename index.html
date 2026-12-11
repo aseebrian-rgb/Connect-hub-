@@ -598,5 +598,45 @@ body.large-text{font-size:18px}
  });
 })();
 </script>
+
+
+<script>
+/* Profile navigation fallback: keep profile reachable on mobile and desktop. */
+(()=> {
+  const openProfile = () => {
+    const profile = document.getElementById('profile');
+    if (!profile) return;
+    document.querySelectorAll('.page').forEach(page => page.classList.toggle('active', page === profile));
+    document.querySelectorAll('[data-page]').forEach(item => {
+      const active = item.dataset.page === 'profile';
+      item.classList.toggle('active', active);
+      if (active) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+    document.getElementById('sidebar')?.classList.remove('open');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-page="profile"]')) {
+      event.preventDefault();
+      openProfile();
+    }
+  });
+  const avatar = document.querySelector('.avatar');
+  if (avatar) {
+    avatar.setAttribute('role', 'button');
+    avatar.setAttribute('tabindex', '0');
+    avatar.setAttribute('aria-label', 'Open my profile');
+    avatar.addEventListener('click', openProfile);
+    avatar.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openProfile();
+      }
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
