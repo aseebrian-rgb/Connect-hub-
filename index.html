@@ -24,6 +24,7 @@
     </div>
     <div class="top-actions">
       <select class="role-select" id="roleSelect" aria-label="Choose dashboard"><option value="Student">Student view</option><option value="Lecturer">Lecturer view</option><option value="Administrator">Administrator view</option></select>
+      <button class="secondary" id="signOutButton" type="button" hidden>Sign out</button>
       <div class="avatar" title="Profile">B</div>
     </div>
   </header>
@@ -162,11 +163,24 @@
   const gate=document.getElementById("authGate"), loginForm=document.getElementById("loginForm"), registerForm=document.getElementById("registerForm"), message=document.getElementById("authMessage");
   let backend=null;
   const say=(t,ok=false)=>{message.textContent=t;message.className="auth-message"+(ok?" ok":"");};
+  const signOutButton=document.getElementById("signOutButton");
+  signOutButton.addEventListener("click",async()=>{
+    signOutButton.disabled=true;signOutButton.textContent="Signing out…";
+    localStorage.setItem("ch_logged_out","1");localStorage.removeItem("ch_account_role");
+    gate.classList.remove("hidden");show("login");signOutButton.hidden=true;
+    const label=document.getElementById("authUserLabel");if(label)label.remove();
+    try{
+      if(backend) await Promise.race([backend.logout(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Cloud sign-out timed out")),5000))]);
+      say("You have signed out successfully.",true);
+    }catch(error){say("You are signed out on this device. Cloud sign-out could not be confirmed; sign in again if needed.");}
+    finally{signOutButton.disabled=false;signOutButton.textContent="Sign out";}
+  });
   function show(mode){const login=mode==="login";loginForm.classList.toggle("hidden",!login);registerForm.classList.toggle("hidden",login);document.getElementById("authHeading").textContent=login?"Welcome to ConnectHub":"Create your ConnectHub account";document.getElementById("authSubheading").textContent=login?"Sign in with your ConnectHub account.":"Create a real account securely with Appwrite.";say("");}
   document.getElementById("showLogin").addEventListener("click",()=>show("login"));document.getElementById("showRegister").addEventListener("click",()=>show("register"));
   function enter(user,role){
     const name=user.name||user.email?.split("@")[0]||"ConnectHub user";
     gate.classList.add("hidden");
+    signOutButton.hidden=false;
     document.getElementById("roleSelect").value=role;setRole(role);
     const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);
     const avatar=document.querySelector(".avatar");if(avatar)avatar.textContent=(name.trim()[0]||"C").toUpperCase();
@@ -242,22 +256,7 @@
   const savedTheme=localStorage.getItem("ch_theme");if(savedTheme){document.getElementById("themeSelect").value=savedTheme;document.getElementById("themeSelect").dispatchEvent(new Event("change"));}
   const profile=readList("ch_profile");if(profile&&profile.name){profileName.value=profile.name;profileUsername.value=profile.username||"";profileUniversity.value=profile.university||"";profileCourse.value=profile.course||"";profileBio.value=profile.bio||"";}
   renderDiscussions();renderNotifications();
-  const logout=document.createElement("button");logout.className="secondary";logout.type="button";logout.textContent="Sign out";logout.addEventListener("click",async()=>{
-    logout.disabled=true;logout.textContent="Signing out…";
-    localStorage.setItem("ch_logged_out","1");
-    localStorage.removeItem("ch_account_role");
-    const label=document.getElementById("authUserLabel");if(label)label.remove();
-    try{
-      if(window.ConnectHubBackend) await window.ConnectHubBackend.logout();
-      say("You have signed out successfully.",true);
-    }catch(error){
-      say("Signed out on this device. Cloud session could not be confirmed closed: "+(error?.message||"please try again."));
-    }finally{
-      gate.classList.remove("hidden");
-      show("login");
-      logout.disabled=false;logout.textContent="Sign out";
-    }
-  });document.querySelector(".top-actions").append(logout);
+
 </script>
 
 <style>
