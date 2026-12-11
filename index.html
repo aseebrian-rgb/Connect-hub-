@@ -616,12 +616,14 @@ body.large-text{font-size:18px}
     document.getElementById('sidebar')?.classList.remove('open');
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
+  // Capture the tap before any other component can stop its click event.
   document.addEventListener('click', event => {
-    if (event.target.closest('[data-page="profile"]')) {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    if (target?.closest('[data-page="profile"]')) {
       event.preventDefault();
       openProfile();
     }
-  });
+  }, true);
   const avatar = document.querySelector('.avatar');
   if (avatar) {
     avatar.setAttribute('role', 'button');
