@@ -4,7 +4,7 @@ const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
 const PROJECT_ID = "6b05a3a3001963e322ab";
 const DATABASE_ID = "6b05a6e5002eaec84fb3";
 // Existing secured ConnectHub Storage bucket created for platform uploads.
-const STORAGE_BUCKET_ID = "connecthub-learning-materials";
+const STORAGE_BUCKET_ID = "6b1c4bb6003afd0c57ae";
 
 export const CONNECTHUB_TABLES = Object.freeze({
   users: "6b1450e5000f3f50c5cd",
