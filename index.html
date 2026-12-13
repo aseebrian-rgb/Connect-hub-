@@ -129,7 +129,7 @@
   const lecturePanel=document.querySelector('#lectures .panel');
   const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
   setRole(document.getElementById('roleSelect').value);refresh();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
 </script>
 
 <div class="auth-gate" id="authGate">
@@ -566,7 +566,7 @@ body.large-text{font-size:18px}
   };
   window.addEventListener("connecthub-backend-status", event => showStatus(event.detail));
   try {
-    await import("./appwrite-backend.js?v=29");
+    await import("./appwrite-backend.js?v=30");
   } catch (error) {
     showStatus({ connected: false, message: error?.message || "Could not load the Appwrite SDK." });
   }
