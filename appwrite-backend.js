@@ -132,45 +132,91 @@ export const ConnectHubBackend = {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
     if (file.size > 2 * 1024 * 1024) throw new Error("Profile pictures must be 2 MB or smaller.");
     const user = await account.get();
-    const uploaded = await storage.createFile({
-      bucketId: STORAGE_BUCKET_ID,
-      fileId: ID.unique(),
-      file,
-      permissions: [
-        Permission.read(Role.users()),
-        Permission.update(Role.user(user.$id)),
-        Permission.delete(Role.user(user.$id))
-      ]
-    });
+    // Preserve an existing profile photo if a replacement upload fails.
+    // This stable-ID storage design cannot atomically replace file bytes with
+    // the client SDK. Ask for explicit removal before uploading a new image.
+    const fileId = user.$id;
     try {
-      await account.updatePrefs({
-        prefs: { ...(user.prefs || {}), profilePhotoFileId: uploaded.$id }
+      await storage.getFile({ bucketId: STORAGE_BUCKET_ID, fileId });
+      throw new Error("A profile picture already exists. Remove the current picture first, then upload the replacement. Your existing picture has been kept.");
+    } catch (error) {
+      if (Number(error?.code) !== 404) throw error;
+    }
+
+    let uploaded;
+    try {
+      uploaded = await storage.createFile({
+        bucketId: STORAGE_BUCKET_ID,
+        fileId: ID.custom(fileId),
+        file,
+        permissions: [
+          Permission.read(Role.users()),
+          Permission.update(Role.user(user.$id)),
+          Permission.delete(Role.user(user.$id))
+        ]
       });
     } catch (error) {
-      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }); } catch {}
+      const message = error?.message || "Unknown Appwrite Storage error.";
+      if (/permission.*create|create.*permission|not authorized|unauthorized/i.test(message)) {
+        throw new Error(
+          "Appwrite denied file creation. The Storage bucket must grant All users → Create " +
+          "and File security must be enabled. File-level permissions cannot replace the " +
+          "bucket-level Create permission. Original error: " + message
+        );
+      }
       throw error;
+    }
+    // Retire the legacy random-ID photo only after the new stable-ID upload succeeds.
+    const legacyFileId = user.prefs?.profilePhotoFileId;
+    if (legacyFileId && legacyFileId !== uploaded.$id) {
+      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId: legacyFileId }); }
+      catch (error) { if (Number(error?.code) !== 404) console.warn("Legacy profile photo cleanup skipped:", error?.message || error); }
+      try {
+        await account.updatePrefs({
+          prefs: Object.fromEntries(Object.entries(user.prefs || {}).filter(([key]) => key !== "profilePhotoFileId"))
+        });
+      } catch (error) {
+        console.warn("Legacy profile photo preference cleanup skipped:", error?.message || error);
+      }
     }
     const url = storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }).toString();
     return { fileId: uploaded.$id, url };
   },
 
-  async getProfilePhoto() {
-    const user = await account.get();
-    const fileId = user.prefs?.profilePhotoFileId;
-    if (!fileId) return "";
-    return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId }).toString();
+  async getProfilePhoto(userId) {
+    const currentUser = await account.get();
+    const id = userId || currentUser.$id;
+    if (!id) return "";
+    try {
+      await storage.getFile({ bucketId: STORAGE_BUCKET_ID, fileId: id });
+      return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: id }).toString();
+    } catch (error) {
+      if (Number(error?.code) !== 404) throw error;
+      // Older releases stored a random file ID in the signed-in user's prefs.
+      // Keep that image visible until the user uploads a new stable-ID photo.
+      const legacyFileId = id === currentUser.$id ? currentUser.prefs?.profilePhotoFileId : "";
+      if (!legacyFileId) return "";
+      try {
+        await storage.getFile({ bucketId: STORAGE_BUCKET_ID, fileId: legacyFileId });
+        return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: legacyFileId }).toString();
+      } catch (legacyError) {
+        if (Number(legacyError?.code) === 404) return "";
+        throw legacyError;
+      }
+    }
   },
 
   async removeProfilePhoto() {
     const user = await account.get();
-    const fileId = user.prefs?.profilePhotoFileId;
-    await account.updatePrefs({
-      prefs: Object.fromEntries(Object.entries(user.prefs || {}).filter(([key]) => key !== "profilePhotoFileId"))
-    });
-    if (fileId) {
-      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId }); } catch (error) {
-        // The preference is cleared even if a stale file could not be deleted.
-      }
+    const fileIds = [...new Set([user.$id, user.prefs?.profilePhotoFileId].filter(Boolean))];
+    for (const fileId of fileIds) {
+      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId }); }
+      catch (error) { if (Number(error?.code) !== 404) throw error; }
+    }
+    if (user.prefs?.profilePhotoFileId) {
+      await account.updatePrefs({
+        prefs: Object.fromEntries(Object.entries(user.prefs || {}).filter(([key]) => key !== "profilePhotoFileId"))
+      });
     }
     return true;
   },
@@ -235,12 +281,14 @@ export const ConnectHubBackend = {
   },
 
   async create(tableName, rowData) {
+    // Never attempt a cloud write from a guest session, even if a table was
+    // accidentally configured with permissive create permissions.
+    const user = await account.get();
     const table = await resolveTable(tableName);
     let input = rowData;
     if (tableName === "lectures") {
       // Match the exact, case-sensitive Appwrite column IDs in the existing
       // Lectures table: Lecture_id, Lecturer_id and meetingLink.
-      const user = await account.get();
       const scheduledDate = rowData.date || "";
       const description = [rowData.description || "", scheduledDate ? "Scheduled date: " + scheduledDate : ""]
         .filter(Boolean).join(" | ");
@@ -259,6 +307,9 @@ export const ConnectHubBackend = {
       // These are UI aliases, not Appwrite column IDs in this table.
       delete input.lecture_id;
       delete input.lecturer_id;
+      // The Appwrite table uses course_id, not the form's course field.
+      delete input.course;
+      delete input.courseId;
       delete input.meeting_url;
       delete input.meetingUrl;
       delete input.date;

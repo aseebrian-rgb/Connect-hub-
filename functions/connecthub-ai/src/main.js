@@ -1,10 +1,21 @@
 export default async ({ req, res, log, error }) => {
+  // Appwrite injects this identity header for authenticated Function executions.
+  // Keep the Function's Execute permission restricted to authenticated users as
+  // well; this check is defense in depth, not a substitute for that setting.
+  const headers = req.headers || {};
+  const userId = headers["x-appwrite-user-id"] || headers["X-Appwrite-User-Id"];
+  const userJwt = headers["x-appwrite-user-jwt"] || headers["X-Appwrite-User-Jwt"];
+
   if (req.method === "GET") {
-    return res.json({ service: "ConnectHub AI", status: "ready", configured: Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL) });
+    return res.json({ service: "ConnectHub AI", status: "available" });
   }
 
   if (req.method !== "POST") {
     return res.json({ error: "Method not allowed. Use POST." }, 405);
+  }
+
+  if (typeof userId !== "string" || !userId.trim() || typeof userJwt !== "string" || !userJwt.trim()) {
+    return res.json({ error: "Sign in to use the ConnectHub AI assistant." }, 401);
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
