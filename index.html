@@ -281,7 +281,7 @@
       localStorage.setItem("ch_account_role","Student");
       enter(user,role);
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
-      say(role==="Lecturer"?"Account created. Lecturer verification is still required before lecturer privileges are granted.":"Your account has been created successfully.",true);
+      say("Account created. Your verification details are saved only on this device; your university has not been notified. ConnectHub access remains at student level until a real university approval process is connected.",true);
     }catch(error){say(authError(error));}
     finally{submit.disabled=false;submit.textContent="Create account";}
   });
@@ -400,7 +400,7 @@ body.large-text{font-size:18px}
  // University admin can review local sample requests; these actions never verify a real identity.
  const adminPanel=$('admin')?.querySelector('.panel:last-child');
  if(adminPanel){const q=document.createElement('div');q.id='verificationQueue';q.innerHTML='<h2 style="margin-top:22px">Local verification preview</h2><div id="verificationQueueList" class="empty">No requests submitted in this browser.</div>';adminPanel.append(q)}
- function renderQueue(){const a=read('verification_requests'),el=$('verificationQueueList');if(!el)return;$('pendingCount').textContent=a.filter(x=>x.status==='Pending university approval').length;el.className=a.length?'':'empty';el.innerHTML=a.length?a.map((x,i)=>'<article class="lecture"><div class="lecture-info"><strong>'+esc(x.name)+' · '+esc(x.role)+'</strong><small>'+esc(x.university)+' · '+esc(x.email)+' · '+esc(x.identifier)+'</small><small>'+esc(x.status)+' · '+esc(x.date)+'</small></div>'+(x.status==='Pending university approval'?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" data-review="'+i+'" data-status="Approved (preview only)">Approve</button><button class="secondary" data-review="'+i+'" data-status="Rejected (preview only)">Reject</button></div>':'')+'</article>').join(''):'No requests submitted in this browser.'}
+ function renderQueue(){const a=read('verification_requests'),el=$('verificationQueueList');if(!el)return;$('pendingCount').textContent=a.filter(x=>String(x.status||'').startsWith('Pending')).length;el.className=a.length?'':'empty';el.innerHTML=a.length?a.map((x,i)=>'<article class="lecture"><div class="lecture-info"><strong>'+esc(x.name)+' · '+esc(x.role)+'</strong><small>'+esc(x.university)+' · '+esc(x.email)+' · '+esc(x.identifier)+'</small><small>'+esc(x.status)+' · '+esc(x.date)+'</small></div>'+(x.status==='Pending university approval'?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" data-review="'+i+'" data-status="Approved (preview only)">Approve</button><button class="secondary" data-review="'+i+'" data-status="Rejected (preview only)">Reject</button></div>':'')+'</article>').join(''):'No requests submitted in this browser.'}
  $('verificationQueueList')?.addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b)return;const a=read('verification_requests'),x=a[Number(b.dataset.review)];if(!x)return;x.status=b.dataset.status;write('verification_requests',a);renderQueue();toast('Local review updated. No real account permissions changed.')});
  // Build a student-facing examination attempt from questions created in the lecturer preview.
  const examArea=$('examBuilder')?.parentElement;
