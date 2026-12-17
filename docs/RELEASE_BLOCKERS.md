@@ -89,7 +89,7 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - An unverified lecturer cannot exercise lecturer privileges; an approved lecturer can only manage their authorized university/course data.
 - An administrator can manage only the university scope assigned to them; super-admin changes are audited and require the agreed approval process.
 - Two universities cannot see each other's restricted records.
-- Profile photos are visible to authenticated users as intended, while replacement failure preserves the existing photo.
+- Profile-photo cross-account visibility remains unverified; the interim upload guard preserves an existing image when replacement is attempted.
 - Sign-out invalidates the Appwrite session; signing into another account on the same device does not inherit the previous account's role or private local data.
 - Offline/device-only profile details remain on-device and are never uploaded as a side effect of cloud hydration.
 
