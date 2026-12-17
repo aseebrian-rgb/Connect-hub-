@@ -543,12 +543,13 @@ body.large-text{font-size:18px}
       } catch {
         return;
       }
-      const features = [
-        "lectures","materials","timetable","academicCalendar","assignments","exams",
-        "examResults","courses","enrollments","attendance","submissions","discussions",
-        "discussionReplies","messages","notifications","announcements","lecturerSessions",
-        "lectureAttendance","universities","payments"
-      ];
+      // Do not bulk-list academic tables from a generic browser session.
+      // The current Appwrite schema and row-level university/course ownership
+      // rules have not been verified. Enabling unscoped reads here could expose
+      // another student's or institution's records. Re-enable only through
+      // server-validated, feature-specific queries after the permission matrix
+      // in docs/DATA_ACCESS_POLICY.md has passed live multi-account tests.
+      const features = [];
       const cacheKeys = [...features.map(feature => "ch_" + feature),
         "ch_enrolled_courses","ch_notifications","ch_academicCalendar",
         "ch_questions","ch_exam_attempts","ch_verification_requests","ch_support","ch_preview_name"];
