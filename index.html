@@ -183,9 +183,16 @@
   document.getElementById("showLogin").addEventListener("click",()=>show("login"));document.getElementById("showRegister").addEventListener("click",()=>show("register"));
   function enter(user,role){
     const name=user.name||user.email?.split("@")[0]||"ConnectHub user";
+    // If cloud hydration detected the account switch first, reload once while
+    // the auth gate is still visible so no old in-memory preview can be shown.
+    if(sessionStorage.getItem("ch_account_switch_pending")===user.$id){
+      sessionStorage.removeItem("ch_account_switch_pending");
+      location.reload();
+      return;
+    }
     const previousOwner=localStorage.getItem("ch_cloud_cache_owner");
     if(previousOwner!==user.$id){
-      const accountCaches=["lectures","materials","timetable","academicCalendar","assignments","exams","examResults","courses","enrollments","attendance","submissions","discussions","discussionReplies","messages","notifications","announcements","lecturerSessions","lectureAttendance","universities","payments"];
+      const accountCaches=["lectures","materials","timetable","academicCalendar","assignments","exams","examResults","courses","enrollments","attendance","submissions","discussions","discussionReplies","messages","notifications","announcements","lecturerSessions","lectureAttendance","universities","payments","questions","exam_attempts","verification_requests"];
       for(const feature of accountCaches)localStorage.removeItem("ch_"+feature);
       ["ch_enrolled_courses","ch_notifications","ch_academicCalendar","ch_discussions","ch_support","ch_preview_name"].forEach(key=>localStorage.removeItem(key));
       const legacyProfile=localStorage.getItem("ch_profile");
@@ -197,6 +204,9 @@
       if(ownProfile)localStorage.setItem("ch_profile",ownProfile);
       localStorage.setItem("ch_cloud_cache_owner",user.$id);
       sessionStorage.removeItem("ch_cloud_hydrated");
+      sessionStorage.removeItem("ch_account_switch_pending");
+      location.reload();
+      return;
     }
     signOutButton.hidden=false;
     role='Student';
@@ -540,7 +550,8 @@ body.large-text{font-size:18px}
         "lectureAttendance","universities","payments"
       ];
       const cacheKeys = [...features.map(feature => "ch_" + feature),
-        "ch_enrolled_courses","ch_notifications","ch_academicCalendar"];
+        "ch_enrolled_courses","ch_notifications","ch_academicCalendar",
+        "ch_questions","ch_exam_attempts","ch_verification_requests","ch_support","ch_preview_name"];
       const previousOwner = localStorage.getItem("ch_cloud_cache_owner");
       const ownerChanged = previousOwner !== user.$id;
       if (ownerChanged) {
@@ -556,9 +567,7 @@ body.large-text{font-size:18px}
         localStorage.removeItem("ch_profile");
         const thisUsersProfile = localStorage.getItem("ch_device_profile_" + user.$id);
         if (thisUsersProfile) localStorage.setItem("ch_profile", thisUsersProfile);
-        localStorage.removeItem("ch_discussions");
-        localStorage.removeItem("ch_support");
-        localStorage.removeItem("ch_preview_name");
+        sessionStorage.setItem("ch_account_switch_pending", user.$id);
         localStorage.setItem("ch_cloud_cache_owner", user.$id);
         sessionStorage.removeItem("ch_cloud_hydrated");
       } else if (sessionStorage.getItem("ch_cloud_hydrated") === "1") {
