@@ -16,6 +16,7 @@ if (!backend.includes('delete input.course;') || !backend.includes('course_id: r
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
 if (/afterSubmit\([\"']supportForm[\"']/.test(html)) fail('Device-only support requests must not be sent to the unconfigured cloud Support Tickets table.');
+if (!/const sync = async \\(\\) => \\{\\s*notify\\(["']Saved on this device\\. Cloud backup is disabled\\.["']\\);\\s*\\};/.test(html) || /ConnectHubBackend\\.saveFeature\\(/.test(html)) fail('Device-only academic data must never be sent to Appwrite cloud storage.');
 const photoUpload = backend.slice(backend.indexOf('async uploadProfilePhoto('), backend.indexOf('async getProfilePhoto('));
 if (!photoUpload.includes('storage.getFile(') || !photoUpload.includes('Remove the current picture first')) fail('Profile photo replacement must preserve an existing file until the user explicitly removes it.');
 if (/storage\.deleteFile\(/.test(photoUpload)) fail('Profile photo upload must not delete the existing image before a replacement is safely available.');
