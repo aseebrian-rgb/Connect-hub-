@@ -22,7 +22,9 @@ if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) 
 if (!html.includes('id=\'dashboardLayoutPanel\'') || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
 if (!html.includes("querySelectorAll('#dashboard .content-grid .panel[data-dashboard-section]')")) fail('Dashboard section ordering must persist the actual visible DOM order.');
 if (!html.includes("dashboardContentGrid.appendChild(section.node)")) fail('Dashboard panels must share a reorderable grid container.');
-const reorderSource=html.match(/function reorderDashboardNodes\(parent,node,direction\)\{[\s\S]*?\n \}/)?.[0];
+const reorderStart=html.indexOf('function reorderDashboardNodes(parent,node,direction){');
+const reorderEnd=reorderStart<0?-1:html.indexOf('\n }',reorderStart);
+const reorderSource=reorderStart<0||reorderEnd<0?'':html.slice(reorderStart,reorderEnd+3);
 if (!reorderSource) fail('Dashboard reordering helper is missing.');
 else {
   try {
