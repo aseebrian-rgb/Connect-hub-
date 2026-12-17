@@ -259,6 +259,9 @@ export const ConnectHubBackend = {
       // These are UI aliases, not Appwrite column IDs in this table.
       delete input.lecture_id;
       delete input.lecturer_id;
+      // The live Lectures table uses the required course_id attribute, not a `course` column.
+      delete input.course;
+      delete input.courseId;
       delete input.meeting_url;
       delete input.meetingUrl;
       delete input.date;
