@@ -86,7 +86,7 @@ Use at least two universities, two students, two lecturers and one administrator
 - An approved lecturer can manage only assigned courses and their enrolled students.
 - University Administrator A cannot manage University B.
 - Super-administrator changes are audited and require the specified second approval.
-- Authenticated users can read profile photos, while only the owner can replace or delete their own photo.
+- The intended policy is authenticated-user read with owner-only delete. The current upload guard permits initial upload and refuses overwrite while a photo exists; users must explicitly remove the existing photo before uploading another. Cross-account visibility and live bucket permissions remain unverified.
 - Signing out and signing in as another user on the same device does not expose the previous user's cached records or device-only profile details.
 
 ## 7. Current implementation gaps
