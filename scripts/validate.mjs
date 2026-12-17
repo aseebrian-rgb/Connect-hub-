@@ -18,6 +18,7 @@ if (!/privateLocalKey\s*=\s*k\s*=>\s*k\s*===\s*["']ch_profile["']/.test(html)) f
 if (!/ch_device_profile_["']\s*\+\s*previousOwner/.test(html)) fail('Account switching must preserve the previous account profile under its own device-only key.');
 if (!/ch_device_profile_["']\s*\+\s*user\.\$id/.test(html)) fail('Account switching must restore only the signed-in user device-only profile.');
 if (!/localStorage\.removeItem\(["']ch_discussions["']\)/.test(html) || !/localStorage\.removeItem\(["']ch_support["']\)/.test(html)) fail('Local discussion and support previews must not carry across accounts.');
+if (!/ch_cloud_cache_owner["']\)\s*!==\s*user\.\$id/.test(html) || !/profileUsername.*profileUniversity.*profileCourse.*profileBio/s.test(html)) fail('Profile form fields must be cleared before a different account is shown.');
 
 
 
