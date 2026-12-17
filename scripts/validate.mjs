@@ -24,6 +24,8 @@ if (!html.includes('id="deviceDataPanel"') || !html.includes('id="exportDeviceDa
 if (!html.includes("!key.startsWith('ch_device_data_')") || !html.includes("'ch_profile_photo'")) fail('Device backups must exclude other accounts and profile photos.');
 if (!html.includes("Profile picture saved on this device only. No cloud backup or account upload.")) fail('Profile photo save confirmation must state its local-only behavior.');
 if (!html.includes("id='dashboardLayoutPanel'") || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
+if (!html.includes("Array.isArray(savedHidden)") || !html.includes("Array.isArray(savedOrder)")) fail('Imported dashboard preferences must be validated before use.');
+if (!html.includes('id="attendanceManage" style="display:none"')) fail('Lecturer-only attendance management must be hidden by default.');
 if (!html.includes("id='lowDataMode'") || !html.includes('ch_low_data')) fail('Low-data mode must be available and persist on this device.');
 if (!html.includes("document.querySelector('[data-page=\"attendance\"]').style.display='flex';")) fail('Students must be able to open their attendance overview.');
 if (!html.includes("dashboardOrder=['upcoming-lectures','quick-access','your-learning','stay-connected']")) fail('The default dashboard order must preserve the intended two-column layout.');
