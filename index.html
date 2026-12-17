@@ -170,7 +170,7 @@
   const signOutButton=document.getElementById("signOutButton");
   signOutButton.addEventListener("click",async()=>{
     signOutButton.disabled=true;signOutButton.textContent="Signing out…";
-    localStorage.setItem("ch_logged_out","1");localStorage.removeItem("ch_account_role");
+    localStorage.setItem("ch_logged_out","1");localStorage.removeItem("ch_account_role");sessionStorage.removeItem("ch_cloud_hydrated");
     gate.classList.remove("hidden");show("login");signOutButton.hidden=true;
     const label=document.getElementById("authUserLabel");if(label)label.remove();
     try{
@@ -494,13 +494,14 @@ body.large-text{font-size:18px}
   });
   let cloudHydrationPromise = null;
   async function hydrateConnectHubCloud() {
-    if (sessionStorage.getItem("ch_cloud_hydrated") === "1" || cloudHydrationPromise) return cloudHydrationPromise;
+    if (cloudHydrationPromise) return cloudHydrationPromise;
     if (!window.ConnectHubBackend) return;
     cloudHydrationPromise = (async () => {
+      let user;
       try {
         // Cloud reads require an authenticated Appwrite session. Do not mark
         // hydration complete for visitors who have not signed in yet.
-        await window.ConnectHubBackend.currentUser();
+        user = await window.ConnectHubBackend.currentUser();
       } catch {
         return;
       }
@@ -510,6 +511,18 @@ body.large-text{font-size:18px}
         "discussionReplies","messages","notifications","announcements","lecturerSessions",
         "lectureAttendance","universities","payments"
       ];
+      const cacheKeys = [...features.map(feature => "ch_" + feature),
+        "ch_enrolled_courses","ch_notifications","ch_academicCalendar"];
+      const previousOwner = localStorage.getItem("ch_cloud_cache_owner");
+      if (previousOwner !== user.$id) {
+        // Never show one account's cached academic records to another account.
+        // Leave device-only preferences and private profile details untouched.
+        for (const key of cacheKeys) localStorage.removeItem(key);
+        localStorage.setItem("ch_cloud_cache_owner", user.$id);
+        sessionStorage.removeItem("ch_cloud_hydrated");
+      } else if (sessionStorage.getItem("ch_cloud_hydrated") === "1") {
+        return;
+      }
       let changed = false;
       let successfulReads = 0;
       for (const feature of features) {
