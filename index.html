@@ -267,13 +267,11 @@
       localStorage.setItem("ch_account_role","Student");
       const university=document.getElementById("registerUniversity")?.value.trim()||"";
       const identifier=role==="Student"?document.getElementById("registerStudentId")?.value.trim():document.getElementById("registerStaffId")?.value.trim();
-      if(role!=="Student"){
-        let requests=[];try{requests=JSON.parse(localStorage.getItem("ch_verification_requests")||"[]");}catch{}
-        requests.unshift({name,email,role,university,identifier:identifier||"",status:"Pending university approval",date:new Date().toLocaleString()});
-        localStorage.setItem("ch_verification_requests",JSON.stringify(requests));
-      }
+      let requests=[];try{requests=JSON.parse(localStorage.getItem("ch_verification_requests")||"[]");}catch{}
+      requests.unshift({name,email,role,university,identifier:identifier||"",status:"Pending university approval",date:new Date().toLocaleString()});
+      localStorage.setItem("ch_verification_requests",JSON.stringify(requests));
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
-      say(role==="Student"?"Your account has been created successfully.":"Account created. Your "+role+" access request is pending university verification. Student-level access is enabled until approval.",true);
+      say("Account created. Your "+role.toLowerCase()+" verification request is pending university approval. Student-level workspace access only is enabled until approval.",true);
     }catch(error){say(authError(error));}
     finally{submit.disabled=false;submit.textContent="Create account";}
   });
