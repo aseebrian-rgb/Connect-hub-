@@ -47,7 +47,13 @@ The current upload flow deletes the existing stable-ID image before creating its
 
 **Required before launch:** implement a trusted, non-destructive replacement strategy with a shared profile-photo pointer, or another verified storage design. Test upload, cross-account read, replacement failure and deletion with two accounts, and render other users' photos in the intended profile/discussion/message surfaces. The current profile screen proves only the signed-in user's own photo preview.
 
-### 4. Several features remain previews or incomplete integrations
+### 4. AI endpoint is not protected for production use
+
+The ConnectHub AI Appwrite Function currently accepts POST requests without verifying a signed-in ConnectHub user, checking university eligibility, or applying per-user rate limits and spending controls. The API key is kept server-side, but that alone does not prevent anonymous use or cost abuse. The GET status response also exposes whether the function has been configured.
+
+**Required before launch:** restrict function execution to the intended authenticated audience; validate the Appwrite user identity server-side (never trust a user ID supplied in the request body); enforce per-user and global rate limits, request quotas and spending alerts; avoid returning sensitive provider details; and test anonymous, expired-session, cross-university and high-volume requests. Keep the AI feature disabled in the public app until these controls are implemented.
+
+### 5. Several features remain previews or incomplete integrations
 
 The UI contains preview-only flows and the Support Tickets table is explicitly unconfigured (`supportTickets: null`). A successful frontend check does not prove that every feature is connected to Appwrite.
 
