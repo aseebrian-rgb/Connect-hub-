@@ -23,7 +23,7 @@
       <div class="brand"><div class="brand-mark">C</div>ConnectHub</div>
     </div>
     <div class="top-actions">
-      <select class="role-select" id="roleSelect" aria-label="Preview dashboard role" title="Frontend preview only; changing this does not grant staff or administrator permissions"><option value="Student">Student view</option><option value="Lecturer">Lecturer preview</option><option value="Administrator">Admin preview</option></select>
+      <select class="role-select" id="roleSelect" aria-label="Dashboard role" title="Your account role is assigned after university verification" disabled><option value="Student">Student workspace</option></select>
       <button class="secondary" id="signOutButton" type="button" hidden>Sign out</button>
       <button class="avatar" type="button" data-page="profile" title="Open my profile" aria-label="Open my profile">B</button>
     </div>
@@ -123,14 +123,13 @@
   document.getElementById('quickAction').addEventListener('click',()=>go('learning'));
   document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
   function setRole(role){
-    if(!['Student','Lecturer','Administrator'].includes(role))role='Student';
-    document.getElementById('roleGreeting').textContent=role.toUpperCase()+' WORKSPACE';
-    const staff=role==='Lecturer'||role==='Administrator';
-    ['lectureFormWrap','materialCreate','timetableCreate','assignmentCreate','examCreate'].forEach(id=>document.getElementById(id).style.display=staff?'block':'none');
-    document.getElementById('quickAction').textContent=role==='Student'?'Explore learning →':'Open live lectures →';
-    document.getElementById('quickAction').onclick=()=>go(role==='Student'?'learning':'lectures');
+    role='Student';
+    document.getElementById('roleGreeting').textContent='STUDENT WORKSPACE';
+    ['lectureFormWrap','materialCreate','timetableCreate','assignmentCreate','examCreate'].forEach(id=>document.getElementById(id).style.display='none');
+    document.getElementById('quickAction').textContent='Explore learning →';
+    document.getElementById('quickAction').onclick=()=>go('learning');
   }
-  document.getElementById('roleSelect').addEventListener('change',e=>{localStorage.setItem('ch_role_preview',e.target.value);setRole(e.target.value);});
+  document.getElementById('roleSelect').disabled=true;
   const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',e=>{
     e.preventDefault();let item;
     try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}
@@ -144,9 +143,8 @@
   bind('examForm','exams',()=>({title:examTitle.value.trim(),course:examCourse.value.trim(),date:examDate.value,time:examTime.value}));
   const lecturePanel=document.querySelector('#lectures .panel');
   const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
-  const savedRolePreview=localStorage.getItem('ch_role_preview')||'Student';
-  document.getElementById('roleSelect').value=['Student','Lecturer','Administrator'].includes(savedRolePreview)?savedRolePreview:'Student';
-  setRole(document.getElementById('roleSelect').value);refresh();
+  document.getElementById('roleSelect').value='Student';
+  setRole('Student');refresh();
 
   // Academic content is intentionally device-only. No Appwrite reads or writes.
 
@@ -821,7 +819,7 @@ body.large-text{font-size:18px}
    const records={};
    for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
-    if(key&&key.startsWith(PREFIX))records[key]=localStorage.getItem(key);
+    if(key&&key.startsWith(PREFIX)&&!key.startsWith('ch_device_data_')&&!['ch_local_data_owner','ch_logged_out','ch_profile_photo'].includes(key))records[key]=localStorage.getItem(key);
    }
    const backup={app:'ConnectHub',formatVersion:1,exportedAt:new Date().toISOString(),storage:'device-only',records};
    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
@@ -840,7 +838,7 @@ body.large-text{font-size:18px}
    if(backup?.app!=='ConnectHub'||backup?.formatVersion!==1||!backup.records||typeof backup.records!=='object'||Array.isArray(backup.records))throw new Error('This is not a supported ConnectHub backup file.');
    const entries=Object.entries(backup.records);
    if(entries.length>500)throw new Error('The backup contains too many records.');
-   for(const [key,value] of entries){if(!key.startsWith(PREFIX)||typeof value!=='string'||value.length>2_000_000)throw new Error('The backup contains an invalid or unsupported record.');}
+   for(const [key,value] of entries){if(!key.startsWith(PREFIX)||key.startsWith('ch_device_data_')||['ch_local_data_owner','ch_logged_out','ch_profile_photo'].includes(key)||typeof value!=='string'||value.length>2_000_000)throw new Error('The backup contains an invalid or unsupported record.');}
    if(!confirm('Restore this backup? Existing ConnectHub device records with matching keys will be replaced. This does not upload anything.')){fileInput.value='';return;}
    for(const [key,value] of entries)localStorage.setItem(key,value);
    setStatus('Backup restored on this device. Reload ConnectHub to refresh every section.');
