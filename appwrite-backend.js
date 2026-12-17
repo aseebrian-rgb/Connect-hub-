@@ -130,7 +130,7 @@ export const ConnectHubBackend = {
   async uploadProfilePhoto(file) {
     if (!(file instanceof File)) throw new Error("Choose a valid image file.");
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
-    if (file.size > 2 * 1024 * 1024) throw new Error("Profile pictures must be 2 MB or smaller.");
+    if (file.size > 10 * 1024 * 1024) throw new Error("Profile pictures must be 10 MB or smaller.");
     const user = await account.get();
     const uploaded = await storage.createFile({
       bucketId: STORAGE_BUCKET_ID,
