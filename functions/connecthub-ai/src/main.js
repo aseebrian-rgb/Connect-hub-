@@ -4,6 +4,7 @@ export default async ({ req, res, log, error }) => {
   // well; this check is defense in depth, not a substitute for that setting.
   const headers = req.headers || {};
   const userId = headers["x-appwrite-user-id"] || headers["X-Appwrite-User-Id"];
+  const userJwt = headers["x-appwrite-user-jwt"] || headers["X-Appwrite-User-Jwt"];
 
   if (req.method === "GET") {
     return res.json({ service: "ConnectHub AI", status: "available" });
@@ -13,7 +14,7 @@ export default async ({ req, res, log, error }) => {
     return res.json({ error: "Method not allowed. Use POST." }, 405);
   }
 
-  if (typeof userId !== "string" || !userId.trim()) {
+  if (typeof userId !== "string" || !userId.trim() || typeof userJwt !== "string" || !userJwt.trim()) {
     return res.json({ error: "Sign in to use the ConnectHub AI assistant." }, 401);
   }
 
