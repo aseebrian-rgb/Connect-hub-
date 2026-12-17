@@ -473,7 +473,6 @@ body.large-text{font-size:18px}
   afterSubmit("questionForm", "questions", "questions");
   afterSubmit("discussionForm", "discussions", "discussions");
   afterSubmit("supportForm", "support", "support");
-  afterSubmit("profileForm", "profiles", "profile", true);
   // Persist course enrolments and lecturer feedback after their local UI handlers finish.
   document.addEventListener("click", event => {
     if (event.target?.closest("[data-enrol]")) {
@@ -640,7 +639,7 @@ body.large-text{font-size:18px}
 })();
 </script>
 <script>
-/* Profile photo upload, secure cloud storage and account-based restoration. */
+/* Private profile photo stays on this device; no cloud upload or account sync. */
 (()=> {
   const input=document.getElementById('profilePhoto');
   const preview=document.getElementById('profilePhotoPreview');
@@ -657,43 +656,29 @@ body.large-text{font-size:18px}
     }else{preview.textContent=initials();avatar.textContent=initials();}
   }
   try{paint(localStorage.getItem(key)||'');}catch{paint('');}
-  input.addEventListener('change',async()=>{
+  input.addEventListener('change',()=>{
     const file=input.files?.[0];if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Please choose a JPG, PNG or WebP image.');input.value='';return;}
     if(file.size>2*1024*1024){alert('Please choose an image smaller than 2 MB.');input.value='';return;}
     const reader=new FileReader();
-    reader.onload=()=>paint(String(reader.result));
+    reader.onload=()=>{
+      try{
+        localStorage.setItem(key,String(reader.result));
+        paint(String(reader.result));
+        if(help)help.textContent='Profile picture saved only on this device.';
+      }catch(error){
+        if(help)help.textContent='Could not save this image on the device. Try a smaller image.';
+        alert('Device storage is full or unavailable. Please choose a smaller image.');
+      }
+    };
     reader.readAsDataURL(file);
-    if(help)help.textContent='Uploading securely to ConnectHub…';
-    try{
-      if(!window.ConnectHubBackend?.uploadProfilePhoto)throw new Error('Cloud storage is not ready. Please sign in again and retry.');
-      const result=await window.ConnectHubBackend.uploadProfilePhoto(file);
-      localStorage.setItem(key,result.url);paint(result.url);
-      if(help)help.textContent='Profile picture saved to your ConnectHub account and available on other devices.';
-      const oldNotice=document.querySelector('#profile .notice');
-      if(oldNotice)oldNotice.textContent='Your profile picture is stored in ConnectHub cloud storage. Other profile details remain a local preview for now.';
-    }catch(error){
-      if(help)help.textContent='Cloud upload failed: '+(error?.message||'Please try again.');
-      alert('Your picture is only previewed on this device. Cloud upload failed: '+(error?.message||'Please check your connection and Storage permissions.'));
-    }
   });
-  document.getElementById('removeProfilePhoto')?.addEventListener('click',async()=>{
-    try{
-      if(window.ConnectHubBackend?.removeProfilePhoto)await window.ConnectHubBackend.removeProfilePhoto();
-      localStorage.removeItem(key);input.value='';paint('');
-      if(help)help.textContent='Profile picture removed from your ConnectHub account.';
-    }catch(error){alert('Could not remove the cloud profile picture: '+(error?.message||'Please try again.'));}
+  document.getElementById('removeProfilePhoto')?.addEventListener('click',()=>{
+    try{localStorage.removeItem(key);}catch{}
+    input.value='';paint('');
+    if(help)help.textContent='Profile picture removed from this device.';
   });
-  window.addEventListener('connecthub-authenticated',async()=>{
-    try{
-      if(!window.ConnectHubBackend?.getProfilePhoto)return;
-      const url=await window.ConnectHubBackend.getProfilePhoto();
-      if(url){localStorage.setItem(key,url);paint(url);}
-      else{localStorage.removeItem(key);paint('');}
-    }catch(error){console.warn('Could not restore profile picture from cloud:',error);}
-  });
-})();
-</script>
+})();</script>
 
 </body>
 </html>
