@@ -22,6 +22,7 @@ if (!/ch_device_profile_["']\s*\+\s*user\.\$id/.test(html)) fail('Account switch
 if (!/["']discussions["']/.test(html) || !/["']ch_support["']/.test(html) || !/["']ch_preview_name["']/.test(html)) fail('Local discussion and support previews must be included in account-switch cache cleanup.');
 if (!/["']questions["']\s*,\s*["']exam_attempts["']\s*,\s*["']verification_requests["']/.test(html)) fail('Question, exam-attempt and verification preview caches must be cleared on account changes.');
 if (!/ch_account_switch_pending/.test(html) || !/location\.reload\(\);\s*return;/.test(html)) fail('An account switch must reload while the authentication gate is still visible.');
+if (!/authGate["']\)\?\.classList\.remove\(["']hidden["']\)/.test(html)) fail('The old workspace must be covered immediately when an account changes in another tab.');
 if (!/previousOwner!==user\.\$id/.test(html) || !/localStorage\.removeItem\("ch_"\+feature\)/.test(html)) fail('Account-owned academic caches must be cleared before the workspace is revealed.');
 if (!/refresh\(\);\s*renderDiscussions\(\);\s*renderNotifications\(\);\s*localStorage\.setItem\("ch_account_role","Student"\);\s*gate\.classList\.add\("hidden"\)/.test(html)) fail('The workspace must rerender account-owned content before it is revealed.');
 if (!/gate\.classList\.add\("hidden"\);\s*window\.dispatchEvent\(new CustomEvent\("connecthub-authenticated"\)\)/.test(html)) fail('The authentication gate must remain visible until account-local data has been switched.');
