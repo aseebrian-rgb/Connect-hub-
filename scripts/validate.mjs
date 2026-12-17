@@ -64,5 +64,9 @@ else {
   }
 }
 if (!html.includes('Kiswahili') || !html.includes('Français')) fail('Expected language options are missing.');
+if (!html.includes('crypto.randomUUID') || !html.includes('data-copy-room')) fail('Live lectures must generate unique room links and provide a copy-link action.');
+if (!html.includes('parsed.protocol!=="https:"')) fail('External lecture links must require HTTPS.');
+if (!html.includes('Anyone with its link may be able to join')) fail('Live lecture scheduling must warn users that room links can be shared.');
+
 if (process.exitCode) process.exit(1);
 console.log('ConnectHub frontend checks passed: unique static IDs, navigation targets, JavaScript syntax, PWA assets and offline precache.');
