@@ -120,8 +120,8 @@
     document.getElementById('quickAction').onclick=()=>go(role==='Student'?'learning':'lectures');
   }
   document.getElementById('roleSelect').addEventListener('change',e=>setRole(e.target.value));
-  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',async e=>{e.preventDefault();let item;try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();if(window.ConnectHubBackend){try{await window.ConnectHubBackend.saveFeature(key,item);alert('Saved to ConnectHub cloud database.');}catch(error){console.error('ConnectHub cloud save diagnostic',{feature:key,error,name:error?.name,code:error?.code,type:error?.type,message:error?.message,stack:error?.stack});const detail=[error?.name,error?.code?'HTTP '+error.code:'',error?.type||'',error?.message||String(error)].filter(Boolean).join(' | ');alert('Saved on this device, but cloud saving failed. Details: '+detail+' | Feature: '+key+'. Please send me this full message.');}}else{alert('Saved in this browser preview. Online saving will be connected after the frontend is complete.');}});
-  bind("lectureForm","lectures",()=>{const meeting=lectureMeetingUrl.value.trim();if(meeting){let parsed;try{parsed=new URL(meeting);}catch{throw new Error("Enter a valid online lecture link.");}if(!["https:","http:"].includes(parsed.protocol))throw new Error("The lecture link must begin with http:// or https://.");}const roomSlug=(lectureTitle.value+"-"+lectureCourse.value+"-"+lectureDate.value).normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48);const quality=Number(document.getElementById("lectureQuality").value)||720;const roomLink=meeting||("https://meet.jit.si/ConnectHub-"+roomSlug+"-"+Math.random().toString(36).slice(2,8)+"#config.resolution="+quality+"&config.startWithVideoMuted=true");return {title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),date:lectureDate.value,time:lectureTime.value,status:"Scheduled",video_quality:quality,meeting_url:roomLink};});
+  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',async e=>{e.preventDefault();let item;try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();if(window.ConnectHubBackend){try{await window.ConnectHubBackend.saveFeature(key,item);if(key==='lectures'){await loadCloudLectures();}alert('Saved to ConnectHub cloud database.');}catch(error){console.error('ConnectHub cloud save diagnostic',{feature:key,error,name:error?.name,code:error?.code,type:error?.type,message:error?.message,stack:error?.stack});const detail=[error?.name,error?.code?'HTTP '+error.code:'',error?.type||'',error?.message||String(error)].filter(Boolean).join(' | ');alert('Saved on this device, but cloud saving failed. Details: '+detail+' | Feature: '+key+'. Please send me this full message.');}}else{alert('Saved in this browser preview. Online saving will be connected after the frontend is complete.');}});
+  bind("lectureForm","lectures",()=>{const meeting=lectureMeetingUrl.value.trim();if(meeting){let parsed;try{parsed=new URL(meeting);}catch{throw new Error("Enter a valid online lecture link.");}if(!["https:","http:"].includes(parsed.protocol))throw new Error("The lecture link must begin with http:// or https://.");}const date=lectureDate.value;if(date&&date<new Date().toISOString().slice(0,10))throw new Error("Choose today or a future date for the lecture.");const roomSlug=(lectureTitle.value+"-"+lectureCourse.value+"-"+date).normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48);const quality=Number(document.getElementById("lectureQuality").value)||720;const roomLink=meeting||("https://meet.jit.si/ConnectHub-"+roomSlug+"-"+Math.random().toString(36).slice(2,8)+"#config.resolution="+quality+"&config.startWithVideoMuted=true");return {title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),date,time:lectureTime.value,status:"Scheduled",video_quality:quality,meeting_url:roomLink};});
   bind('materialForm','materials',()=>({title:materialTitle.value.trim(),course:materialCourse.value.trim(),url:materialUrl.value.trim()}));
   bind('timetableForm','timetable',()=>({title:eventTitle.value.trim(),day:eventDay.value,start:eventStart.value,end:eventEnd.value,venue:eventVenue.value.trim()}));
   bind('assignmentForm','assignments',()=>({title:assignmentTitle.value.trim(),course:assignmentCourse.value.trim(),due:assignmentDue.value}));
@@ -129,6 +129,36 @@
   const lecturePanel=document.querySelector('#lectures .panel');
   const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
   setRole(document.getElementById('roleSelect').value);refresh();
+
+  // Cloud-backed lecture list: local storage is only a temporary offline cache.
+  let cloudLectureLoadInProgress=false;
+  async function loadCloudLectures(){
+    const api=window.ConnectHubBackend;
+    if(cloudLectureLoadInProgress||!api?.listFeature)return;
+    cloudLectureLoadInProgress=true;
+    try{
+      const rows=await api.listFeature('lectures');
+      const normalized=rows.map(row=>({
+        ...row,
+        title:row.title||row.name||'Untitled lecture',
+        course:row.course||row.course_id||'Course not set',
+        date:row.date||'',
+        time:row.time||'',
+        status:row.status||'Scheduled',
+        meeting_url:row.meeting_url||row.meetingUrl||row.meetingLink||''
+      }));
+      save('lectures',normalized);
+      refresh();
+    }catch(error){
+      console.warn('Could not load scheduled lectures from Appwrite:',error);
+      const notice=document.getElementById('lectureEmptyState');
+      if(notice&&!read('lectures').length)notice.textContent='Could not load lectures from the cloud. Check your connection and lecture-table read permissions.';
+    }finally{cloudLectureLoadInProgress=false;}
+  }
+  window.addEventListener('connecthub-authenticated',loadCloudLectures);
+  window.addEventListener('connecthub-backend-ready',loadCloudLectures);
+  if(window.ConnectHubBackend)loadCloudLectures();
+
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
 </script>
 
