@@ -6,6 +6,8 @@ const html = fs.readFileSync('index.html', 'utf8');
 const backend = fs.readFileSync('appwrite-backend.js', 'utf8');
 if (!fs.existsSync('scripts/test-ai-function.mjs')) fail('ConnectHub AI endpoint unit tests are missing.');
 if (!/node --test scripts\/test-ai-function\.mjs/.test(fs.readFileSync('package.json', 'utf8'))) fail('The standard test command must execute ConnectHub AI endpoint unit tests.');
+const createMethod = backend.slice(backend.indexOf('async create('), backend.indexOf('async listFeature('));
+if (!/async create\(tableName, rowData\)\s*\{\s*\/\/ Never attempt a cloud write from a guest session[\s\S]*?const user = await account\.get\(\)/.test(createMethod)) fail('Every cloud row write must require a signed-in Appwrite account.');
 if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !backend.includes('meetingLink:')) {
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
