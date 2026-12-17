@@ -5,6 +5,10 @@ Branch: `feature/device-private-data-and-cloud-sharing`
 
 This document records issues confirmed by source inspection. It is not a claim that the live Appwrite project has been tested.
 
+## Access-control reference
+
+The proposed role and data-domain permissions are documented in [DATA_ACCESS_POLICY.md](./DATA_ACCESS_POLICY.md). It is a policy baseline only; the live Appwrite schema and permissions have not yet been audited or verified.
+
 ## Release blockers
 
 ### 1. Roles are not authoritative
