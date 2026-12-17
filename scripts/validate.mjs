@@ -8,6 +8,14 @@ if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !ba
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
+if (/ConnectHubBackend\\.saveFeature\\(/.test(html)) fail('Academic content must not be uploaded to cloud storage.');
+if (/ConnectHubBackend\\.listFeature\\(/.test(html)) fail('Academic content must not be read from cloud storage.');
+if (!html.includes('Cloud backup is disabled')) fail('Device-only saves must clearly confirm that cloud backup is disabled.');
+if (!/async function hydrateConnectHubCloud\\(\\) \\{ return; \\}/.test(html)) fail('Unscoped academic cloud hydration must remain disabled.');
+if (!/id="roleSelect"[^>]*disabled/.test(html) || /option value="Lecturer"|option value="Administrator"/.test(html)) fail('Unverified staff and administrator roles must not be selectable.');
+if (!/function setRole\\(role\\)\\{\\s*role='Student'/.test(html) || !/function applyRole\\(r\\)\\{r='Student'/.test(html)) fail('Role previews must not grant unverified staff or administrator controls.');
+if (!/ch_device_data_/.test(html) || !/ch_local_data_owner/.test(html)) fail('Device-only records must be separated when multiple accounts use one device.');
+
 
 const markup = html.split(/<script\b/i, 1)[0];
 const staticIds = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
