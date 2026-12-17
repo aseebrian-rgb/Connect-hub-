@@ -684,14 +684,32 @@ body.large-text{font-size:18px}
       if(help)help.textContent='Profile picture removed from your ConnectHub account.';
     }catch(error){alert('Could not remove the cloud profile picture: '+(error?.message||'Please try again.'));}
   });
-  window.addEventListener('connecthub-authenticated',async()=>{
+  let restoreInProgress=false;
+  async function restoreProfilePhoto(){
+    const backend=window.ConnectHubBackend;
+    if(restoreInProgress||!backend?.getProfilePhoto)return;
+    restoreInProgress=true;
     try{
-      if(!window.ConnectHubBackend?.getProfilePhoto)return;
-      const url=await window.ConnectHubBackend.getProfilePhoto();
-      if(url){localStorage.setItem(key,url);paint(url);}
-      else{localStorage.removeItem(key);paint('');}
-    }catch(error){console.warn('Could not restore profile picture from cloud:',error);}
-  });
+      const url=await backend.getProfilePhoto();
+      if(url){
+        try{localStorage.setItem(key,url);}catch{}
+        paint(url);
+        if(help)help.textContent='Profile picture restored from your ConnectHub account.';
+      }else{
+        try{localStorage.removeItem(key);}catch{}
+        paint('');
+        if(help)help.textContent='No profile picture is saved to this account yet.';
+      }
+    }catch(error){
+      console.warn('Could not restore profile picture from cloud:',error);
+      // Keep the last local preview if the network is temporarily unavailable.
+      if(help)help.textContent='Could not refresh your saved picture. Check your connection and retry.';
+    }finally{restoreInProgress=false;}
+  }
+  window.addEventListener('connecthub-authenticated',restoreProfilePhoto);
+  window.addEventListener('connecthub-backend-ready',restoreProfilePhoto);
+  // Covers the case where the backend and sign-in event completed before this script ran.
+  restoreProfilePhoto();
 })();
 </script>
 
