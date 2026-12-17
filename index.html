@@ -639,12 +639,11 @@ body.large-text{font-size:18px}
 })();
 </script>
 <script>
-/* Private profile photo stays on this device; no cloud upload or account sync. */
+/* Profile photos are stored in Appwrite Storage and readable by signed-in users. */
 (()=> {
   const input=document.getElementById('profilePhoto');
   const preview=document.getElementById('profilePhotoPreview');
   const avatar=document.querySelector('.avatar');
-  const key='ch_profile_photo';
   const help=document.getElementById('profilePhotoHelp');
   if(!input||!preview||!avatar)return;
   const initials=()=>((document.getElementById('profileName')?.value||document.getElementById('authUserLabel')?.textContent||'C').trim()[0]||'C').toUpperCase();
@@ -655,28 +654,38 @@ body.large-text{font-size:18px}
       const a=p.cloneNode();a.alt='Your profile picture';preview.append(p);avatar.append(a);
     }else{preview.textContent=initials();avatar.textContent=initials();}
   }
-  try{paint(localStorage.getItem(key)||'');}catch{paint('');}
-  input.addEventListener('change',()=>{
+  paint('');
+  async function loadPhoto(){
+    if(!window.ConnectHubBackend)return;
+    try{paint(await window.ConnectHubBackend.getProfilePhoto());}
+    catch(error){if(Number(error?.code)!==404)console.warn('Profile photo could not be loaded:',error?.message||error);}
+  }
+  window.addEventListener('connecthub-backend-ready',loadPhoto);
+  if(window.ConnectHubBackend)loadPhoto();
+  input.addEventListener('change',async()=>{
     const file=input.files?.[0];if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Please choose a JPG, PNG or WebP image.');input.value='';return;}
     if(file.size>2*1024*1024){alert('Please choose an image smaller than 2 MB.');input.value='';return;}
-    const reader=new FileReader();
-    reader.onload=()=>{
-      try{
-        localStorage.setItem(key,String(reader.result));
-        paint(String(reader.result));
-        if(help)help.textContent='Profile picture saved only on this device.';
-      }catch(error){
-        if(help)help.textContent='Could not save this image on the device. Try a smaller image.';
-        alert('Device storage is full or unavailable. Please choose a smaller image.');
-      }
-    };
-    reader.readAsDataURL(file);
+    if(!window.ConnectHubBackend){if(help)help.textContent='Cloud storage is not connected. Sign in and try again.';return;}
+    if(help)help.textContent='Uploading profile picture to ConnectHub cloud…';
+    try{
+      const result=await window.ConnectHubBackend.uploadProfilePhoto(file);
+      paint(result.url);
+      if(help)help.textContent='Saved to ConnectHub cloud. Visible to signed-in users.';
+    }catch(error){
+      if(help)help.textContent='Cloud upload failed: '+(error?.message||'Please try again.');
+      alert('Could not upload your profile picture: '+(error?.message||'Please check your connection.'));
+    }
   });
-  document.getElementById('removeProfilePhoto')?.addEventListener('click',()=>{
-    try{localStorage.removeItem(key);}catch{}
-    input.value='';paint('');
-    if(help)help.textContent='Profile picture removed from this device.';
+  document.getElementById('removeProfilePhoto')?.addEventListener('click',async()=>{
+    if(!window.ConnectHubBackend){if(help)help.textContent='Sign in to remove your cloud profile picture.';return;}
+    try{
+      await window.ConnectHubBackend.removeProfilePhoto();
+      input.value='';paint('');
+      if(help)help.textContent='Profile picture removed from ConnectHub cloud.';
+    }catch(error){
+      if(help)help.textContent='Could not remove cloud picture: '+(error?.message||'Please try again.');
+    }
   });
 })();</script>
 
