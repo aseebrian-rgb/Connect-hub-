@@ -15,6 +15,7 @@ if (/option[^>]+value=['"]Administrator['"]/.test(html)) fail('Self-registration
 if (/Switch between student, lecturer and administrator preview/.test(html)) fail('Settings must not promise role switching while verification is unavailable.');
 if (!/Workspace access/.test(html) || !/Lecturer tools require institutional verification/.test(html)) fail('Settings must explain the current verified workspace restriction.');
 if (!/previousOwner\s*!==\s*user\.\$id/.test(html) || !/localStorage\.removeItem\(key\)/.test(html)) fail('Cloud academic caches must be cleared when a different account signs in.');
+if (!/const features = \[\];/.test(html) || !/Do not bulk-list academic tables from a generic browser session/.test(html)) fail('Unscoped academic cloud hydration must remain disabled until row-level access is verified.');
 if (!/sessionStorage\.removeItem\(['"]ch_cloud_hydrated['"]\)/.test(html)) fail('Sign-out must allow the next account session to refresh cloud data.');
 if (!/privateLocalKey\s*=\s*k\s*=>\s*k\s*===\s*["']ch_profile["']/.test(html)) fail('Private profile details must be stored in an account-specific device-only key.');
 if (!/ch_device_profile_["']\s*\+\s*previousOwner/.test(html)) fail('Account switching must preserve the previous account profile under its own device-only key.');
