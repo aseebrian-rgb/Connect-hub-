@@ -35,8 +35,10 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 
 ## Changes made on this branch
 
-- Commit `54316d5` forces the visible workspace to Student until trusted role verification is implemented, disables the role selector, and prevents self-registration as Administrator.
-- Commit `3b1f253` adds static validation checks to prevent accidental removal of that temporary least-privilege guard.
+- Commit `54316d5` forces the visible workspace to Student until trusted role verification is implemented and disables the role selector.
+- Commit `4b0e8de` removes the unverified Lecturer/Administrator dashboard choices; lecturer registration remains possible but is kept in the Student workspace.
+- Commit `3b1f253` adds static validation checks to prevent accidental removal of the temporary least-privilege guard.
+- GitHub Actions run #120 passed validation, Appwrite backend module syntax, production build, and build-output checks for the updated PR.
 - This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
 
 ## Verification already observed
