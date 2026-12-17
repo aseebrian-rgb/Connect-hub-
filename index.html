@@ -742,7 +742,8 @@ body.large-text{font-size:18px}
   const help=document.getElementById('profilePhotoHelp');
   const DB_NAME='connecthub-device-profile';
   const STORE='settings';
-  const photoStorageKey=()=>'profile-photo:'+(localStorage.getItem('ch_local_data_owner')||'guest');
+  function makePhotoStorageKey(owner){return 'profile-photo:'+(owner||'guest');}
+  const photoStorageKey=()=>makePhotoStorageKey(localStorage.getItem('ch_local_data_owner'));
   if(!input||!preview||!avatar)return;
   const initials=()=>((document.getElementById('profileName')?.value||document.getElementById('authUserLabel')?.textContent||'C').trim()[0]||'C').toUpperCase();
   function paint(data){

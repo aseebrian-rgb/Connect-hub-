@@ -23,7 +23,16 @@ if (html.includes('ConnectHubBackend.uploadProfilePhoto(') || html.includes('Con
 if (!html.includes('id="deviceDataPanel"') || !html.includes('id="exportDeviceData"') || !html.includes('id="chooseDeviceImport"')) fail('Device-only workspace export and restore controls must be present.');
 if (!html.includes("!key.startsWith('ch_device_data_')") || !html.includes("'ch_profile_photo'")) fail('Device backups must exclude other accounts and profile photos.');
 if (!html.includes("Profile picture saved on this device only. No cloud backup or account upload.")) fail('Profile photo save confirmation must state its local-only behavior.');
-if (!html.includes("profile-photo:'+(localStorage.getItem('ch_local_data_owner')||'guest')")) fail('Device profile photos must be isolated by the signed-in local workspace.');
+const photoKeyMatch=html.match(/function makePhotoStorageKey\\(owner\\)\\{[^}]*\\}/);
+if (!photoKeyMatch) fail('Account-scoped profile photo key helper is missing.');
+else {
+  try {
+    const makePhotoKey=vm.runInNewContext('('+photoKeyMatch[0]+')');
+    const photoA=makePhotoKey('account-a'),photoB=makePhotoKey('account-b');
+    if(photoA===photoB||photoA!=='profile-photo:account-a'||photoB!=='profile-photo:account-b'||makePhotoKey('')!=='profile-photo:guest') throw new Error('photo keys are not isolated by account owner');
+  } catch(error) { fail('Profile photo isolation behavior test failed: '+error.message); }
+}
+if (!html.includes('put(blob,photoStorageKey())') || !html.includes('.get(photoStorageKey())') || !html.includes('delete(photoStorageKey())')) fail('Profile photo reads, writes and removal must use the account-scoped key.');
 if (!html.includes("window.addEventListener('connecthub-authenticated',restorePhotoSafely)")) fail('The profile photo must reload from the signed-in account workspace after authentication.');
 
 
