@@ -293,8 +293,11 @@ export const ConnectHubBackend = {
       messages: "messages", notifications: "notifications", announcements: "announcements",
       lecturerSessions: "lecturerSessions", lectureAttendance: "lectureAttendance",
       universities: "universities", payments: "payments", support: "supportTickets",
-      supportTickets: "supportTickets", profiles: "users", verification: "users"
+      supportTickets: "supportTickets"
     };
+    if (feature === "profiles" || feature === "verification") {
+      throw new Error("Profile and verification cloud storage is disabled until a user-scoped schema and access rules are configured.");
+    }
     const tableName = map[feature];
     if (!tableName) throw new Error("Unknown ConnectHub feature: " + feature);
     const rows = await this.list(tableName);
@@ -328,8 +331,11 @@ export const ConnectHubBackend = {
       messages: "messages", notifications: "notifications", announcements: "announcements",
       lecturerSessions: "lecturerSessions", lectureAttendance: "lectureAttendance",
       universities: "universities", payments: "payments", support: "supportTickets",
-      supportTickets: "supportTickets", profiles: "users", verification: "users"
+      supportTickets: "supportTickets"
     };
+    if (feature === "profiles" || feature === "verification") {
+      throw new Error("Profile and verification cloud storage is disabled until a user-scoped schema and access rules are configured.");
+    }
     const tableName = map[feature];
     if (!tableName) throw new Error("Unknown ConnectHub feature: " + feature);
     return this.create(tableName, data);
