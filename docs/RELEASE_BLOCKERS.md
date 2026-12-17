@@ -35,7 +35,7 @@ The original browser role selector and stored `ch_account_role` value were user-
 
 ### 2. Shared table access and university isolation are unverified
 
-The cloud hydration routine attempts to list many academic tables for every authenticated user. The generic backend `list()` and `create()` methods do not add user, course, enrolment, or university filters, and `create()` does not attach row-level permissions.
+The cloud hydration routine attempts to list many academic tables for every authenticated user. The generic backend `list()` method does not add user, course, enrolment, or university filters, and `create()` does not attach row-level permissions. `create()` now requires a signed-in Appwrite session before any row write, but this is authentication only—not trusted role or ownership authorization.
 
 Appwrite table permissions may still restrict these operations, but their live configuration has not been inspected or tested. Frontend filtering is not a security boundary.
 
@@ -65,6 +65,7 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - The Appwrite SDK was checked against its current Storage API: client updateFile does not accept new file bytes, so the destructive stable-ID replacement limitation remains documented rather than shipping an invalid workaround.
 - Static validation checks role gating, cloud cache isolation, account-scoped device-only profile storage, clearing of local previews, and the deliberate pause on unscoped cloud reads.
 - The ConnectHub AI endpoint now has isolated automated tests for method validation, missing/empty input, request size limits, successful response parsing, and safe handling of provider errors. These tests do not deploy or exercise the live Appwrite Function.
+- Generic Appwrite row writes now require an authenticated account session before attempting a create operation. This does not replace per-role, per-owner, course or university authorization.
 - This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
 
 ## Verification already observed
