@@ -21,11 +21,11 @@ Appwrite table permissions may still restrict these operations, but their live c
 
 **Required before launch:** audit each table's table-level and row-level permissions; define which roles can read/create/update/delete each record type; enforce university/course/enrolment boundaries in Appwrite; test with at least two universities and student/lecturer/admin accounts. Do not grant broad authenticated-user access to private records such as submissions, grades, messages, attendance, or payment data.
 
-### 3. Profile-photo replacement can lose the old image
+### 3. Profile-photo permissions and live replacement still need testing
 
-The current upload flow deletes the existing stable-ID image before creating its replacement. If the new upload fails, the previous image has already been deleted.
+The client now attempts to update the existing stable-ID profile image in place. If no image exists (404), it creates the file with authenticated-user read access and owner-only update/delete permissions. It no longer deletes the old image before attempting a replacement, so a failed update does not intentionally remove the current picture.
 
-**Required before launch:** change replacement to a non-destructive versioned upload flow, with a trusted shared profile-photo pointer or another verified approach. Test upload, cross-account read, replacement failure, and deletion with two accounts.
+**Required before launch:** verify the deployed Appwrite SDK behaviour, bucket Create permission, File Security setting, authenticated cross-account reads, owner-only updates/deletes, and replacement failure handling with two real accounts.
 
 ### 4. Several features remain previews or incomplete integrations
 
@@ -42,7 +42,8 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - The cloud hydration flow records the current Appwrite user ID and clears cached shared academic records when a different account signs in; sign-out resets the hydration flag.
 - Private profile details are stored in account-specific device-only keys. On account changes, the prior account's profile is retained under its own local key when its owner is known, the new account's profile is restored, and stale form fields are cleared before the new workspace is shown. Unassigned legacy profile data is not exposed to the first authenticated account.
 - Local discussion and support previews are cleared on account changes so one user's device-only preview content is not shown to another user.
-- Static validation now checks role gating, cloud cache isolation, account-scoped device-only profile storage, and clearing of local previews.
+- Profile-photo replacement now updates the existing stable-ID file in place; it creates a new file only when the old file is missing, rather than deleting the old photo first.
+- Static validation now checks role gating, cloud cache isolation, account-scoped device-only profile storage, clearing of local previews, and non-destructive profile-photo replacement.
 - This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
 
 ## Verification already observed
