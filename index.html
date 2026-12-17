@@ -699,7 +699,24 @@ body.large-text{font-size:18px}
     if(currentUrl)URL.revokeObjectURL(currentUrl);
     currentUrl=URL.createObjectURL(blob);paint(currentUrl);
   }
-  readPhoto().then(blob=>{if(blob)showBlob(blob);}).catch(error=>{
+  async function restoreDevicePhoto(){
+    // Migrate an older locally stored image, but never restore a cloud URL.
+    let legacy='';
+    try{legacy=localStorage.getItem('ch_profile_photo')||'';}catch{}
+    if(legacy.startsWith('data:image/')){
+      try{
+        const response=await fetch(legacy),blob=await response.blob();
+        await storePhoto(blob);
+        try{localStorage.removeItem('ch_profile_photo');}catch{}
+      }catch(error){console.warn('Legacy local photo migration failed:',error);}
+    }else if(legacy){
+      // Old releases cached cloud URLs here; discard them to enforce device-only storage.
+      try{localStorage.removeItem('ch_profile_photo');}catch{}
+    }
+    const blob=await readPhoto();
+    if(blob)showBlob(blob);
+  }
+  restoreDevicePhoto().catch(error=>{
     console.warn('Could not restore device profile picture:',error);
     if(help)help.textContent='Device storage could not be opened. Check browser storage settings.';
   });
