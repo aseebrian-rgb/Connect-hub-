@@ -1,0 +1,56 @@
+# ConnectHub release blockers and verification plan
+
+Last reviewed: 2026-12-17  
+Branch: `feature/device-private-data-and-cloud-sharing`
+
+This document records issues confirmed by source inspection. It is not a claim that the live Appwrite project has been tested.
+
+## Release blockers
+
+### 1. Roles are not authoritative
+
+The current browser stores the selected account role in `localStorage` under `ch_account_role`. The dashboard role selector lets a signed-in user switch between Student, Lecturer, and Administrator views. On sign-in, the app reuses that browser value. These are presentation choices, not verified roles.
+
+**Required before launch:** store role and verification status in a trusted server-controlled record; read it after authentication; do not let a browser choice grant privileges. Lecturer access must remain pending until institutional checks and administrator approval. Administrator privileges must be granted only through a protected administrative process.
+
+### 2. Shared table access and university isolation are unverified
+
+The cloud hydration routine attempts to list many academic tables for every authenticated user. The generic backend `list()` and `create()` methods do not add user, course, enrolment, or university filters, and `create()` does not attach row-level permissions.
+
+Appwrite table permissions may still restrict these operations, but their live configuration has not been inspected or tested. Frontend filtering is not a security boundary.
+
+**Required before launch:** audit each table's table-level and row-level permissions; define which roles can read/create/update/delete each record type; enforce university/course/enrolment boundaries in Appwrite; test with at least two universities and student/lecturer/admin accounts. Do not grant broad authenticated-user access to private records such as submissions, grades, messages, attendance, or payment data.
+
+### 3. Profile-photo replacement can lose the old image
+
+The current upload flow deletes the existing stable-ID image before creating its replacement. If the new upload fails, the previous image has already been deleted.
+
+**Required before launch:** change replacement to a non-destructive versioned upload flow, with a trusted shared profile-photo pointer or another verified approach. Test upload, cross-account read, replacement failure, and deletion with two accounts.
+
+### 4. Several features remain previews or incomplete integrations
+
+The UI contains preview-only flows and the Support Tickets table is explicitly unconfigured (`supportTickets: null`). A successful frontend check does not prove that every feature is connected to Appwrite.
+
+**Required before launch:** label preview-only screens clearly; verify each intended feature against its real table schema and permissions; implement missing tables/workflows or keep them visibly unavailable.
+
+## Verification already observed
+
+- The frontend validation workflow passed for commit `156650bc85697a8429b2104f25b6e208ee37d5ad`.
+- That workflow checks static IDs, navigation targets, inline JavaScript syntax, PWA assets/precache entries, and language options.
+- It does **not** test live Appwrite permissions, multi-user isolation, uploads, or real feature CRUD.
+- PR #1 remains a draft; no production merge or deployment is confirmed by this review.
+
+## Minimum release test matrix
+
+- Student A cannot read or alter Student B's private records.
+- A student cannot create lectures, publish learning materials, manage attendance, create exams, or access administrator tools by changing browser storage or UI controls.
+- An unverified lecturer cannot exercise lecturer privileges; an approved lecturer can only manage their authorized university/course data.
+- An administrator can manage only the university scope assigned to them; super-admin changes are audited and require the agreed approval process.
+- Two universities cannot see each other's restricted records.
+- Profile photos are visible to authenticated users as intended, while replacement failure preserves the existing photo.
+- Sign-out invalidates the Appwrite session; signing into another account on the same device does not inherit the previous account's role or private local data.
+- Offline/device-only profile details remain on-device and are never uploaded as a side effect of cloud hydration.
+
+## Release decision
+
+**Not production-ready yet.** Keep the pull request in draft until the security model and live Appwrite tests above are complete. Do not treat passing frontend CI as evidence of backend security or production readiness.
