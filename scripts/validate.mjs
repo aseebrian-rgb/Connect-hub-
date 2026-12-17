@@ -25,8 +25,23 @@ if (!html.includes("!key.startsWith('ch_device_data_')") || !html.includes("'ch_
 if (!html.includes("Profile picture saved on this device only. No cloud backup or account upload.")) fail('Profile photo save confirmation must state its local-only behavior.');
 if (!html.includes('id="materialFile"') || !html.includes('id="assignmentFile"') || !html.includes('id="submissionFile"')) fail('Learning materials, assignments and submissions must accept local file attachments.');
 if (!html.includes("20*1024*1024") || !html.includes("indexedDB.open(FILE_DB,1)")) fail('Local attachments must be size-limited and stored in IndexedDB.');
-if (!html.includes("function makeAttachmentKey(owner,id)")) fail('Local file keys must be account-scoped.');
-if (!html.includes("attachment:'+owner+':")) fail('Local file reads must be isolated to the active workspace.');
+const attachmentKeyStart=html.indexOf('function makeAttachmentKey(owner,id){');
+const attachmentKeyEnd=attachmentKeyStart<0?-1:html.indexOf('}',attachmentKeyStart);
+const attachmentKeySource=attachmentKeyStart<0||attachmentKeyEnd<0?'':html.slice(attachmentKeyStart,attachmentKeyEnd+1);
+const ownershipStart=html.indexOf('function isAttachmentOwnedBy(key,owner){');
+const ownershipEnd=ownershipStart<0?-1:html.indexOf('}',ownershipStart);
+const ownershipSource=ownershipStart<0||ownershipEnd<0?'':html.slice(ownershipStart,ownershipEnd+1);
+if(!attachmentKeySource||!ownershipSource)fail('Account-scoped attachment helpers are missing.');
+else{
+  try{
+    const makeKey=vm.runInNewContext('('+attachmentKeySource+')');
+    const isOwned=vm.runInNewContext('('+ownershipSource+')');
+    const fileA=makeKey('account-a','file-1'),fileB=makeKey('account-b','file-1');
+    if(fileA===fileB||fileA!=='attachment:account-a:file-1'||fileB!=='attachment:account-b:file-1')throw new Error('file keys collide across accounts');
+    if(!isOwned(fileA,'account-a')||isOwned(fileA,'account-b')||isOwned('attachment:guest:file-1','account-a'))throw new Error('file ownership check accepted a different workspace');
+  }catch(error){fail('Attachment workspace isolation behavior test failed: '+error.message);}
+}
+if (!html.includes('if(!isAttachmentOwnedBy(key,owner))') || !html.includes('if(!isAttachmentOwnedBy(item.fileKey,owner))')) fail('Attachment reads and visible actions must enforce workspace ownership.');
 if (!html.includes('id="deviceFilePreview"') || !html.includes('data-local-file-key')) fail('PDF preview and local download actions must be available.');
 if (!html.includes('Files are not uploaded or included in JSON backups.')) fail('Attachment storage must be clearly described as device-only.');
 
