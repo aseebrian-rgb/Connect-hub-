@@ -648,8 +648,13 @@ body.large-text{font-size:18px}
   const key='ch_profile_photo';
   const help=document.getElementById('profilePhotoHelp');
   if(!input||!preview||!avatar)return;
+  let fallbackPreviewUrl='';
   const initials=()=>((document.getElementById('profileName')?.value||document.getElementById('authUserLabel')?.textContent||'C').trim()[0]||'C').toUpperCase();
   function paint(data){
+    if(fallbackPreviewUrl&&data!==fallbackPreviewUrl){
+      URL.revokeObjectURL(fallbackPreviewUrl);
+      fallbackPreviewUrl='';
+    }
     preview.replaceChildren();avatar.replaceChildren();
     if(data){
       const p=document.createElement('img');p.src=data;p.alt='Profile picture';p.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';
@@ -657,6 +662,9 @@ body.large-text{font-size:18px}
     }else{preview.textContent=initials();avatar.textContent=initials();}
   }
   try{paint(localStorage.getItem(key)||'');}catch{paint('');}
+  window.addEventListener('pagehide',()=>{
+    if(fallbackPreviewUrl){URL.revokeObjectURL(fallbackPreviewUrl);fallbackPreviewUrl='';}
+  });
   // Crop editor: square composition, zoom and reposition before saving.
   const crop=document.createElement('div');
   crop.id='profileCropEditor';
@@ -726,7 +734,9 @@ body.large-text{font-size:18px}
       paint(localPreview);
     }catch(localError){
       console.warn('Local profile preview could not be persisted',localError);
-      paint(URL.createObjectURL(croppedFile));
+      const previewUrl=URL.createObjectURL(croppedFile);
+      paint(previewUrl);
+      fallbackPreviewUrl=previewUrl;
     }
     if(help)help.textContent='Saving your cropped profile picture…';
     try{
