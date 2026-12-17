@@ -166,21 +166,57 @@ export const ConnectHubBackend = {
       }
       throw error;
     }
+    // Retire the legacy random-ID photo only after the new stable-ID upload succeeds.
+    const legacyFileId = user.prefs?.profilePhotoFileId;
+    if (legacyFileId && legacyFileId !== uploaded.$id) {
+      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId: legacyFileId }); }
+      catch (error) { if (Number(error?.code) !== 404) console.warn("Legacy profile photo cleanup skipped:", error?.message || error); }
+      try {
+        await account.updatePrefs({
+          prefs: Object.fromEntries(Object.entries(user.prefs || {}).filter(([key]) => key !== "profilePhotoFileId"))
+        });
+      } catch (error) {
+        console.warn("Legacy profile photo preference cleanup skipped:", error?.message || error);
+      }
+    }
     const url = storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }).toString();
     return { fileId: uploaded.$id, url };
   },
 
   async getProfilePhoto(userId) {
-    const id = userId || (await account.get()).$id;
+    const currentUser = await account.get();
+    const id = userId || currentUser.$id;
     if (!id) return "";
-    return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: id }).toString();
+    try {
+      await storage.getFile({ bucketId: STORAGE_BUCKET_ID, fileId: id });
+      return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: id }).toString();
+    } catch (error) {
+      if (Number(error?.code) !== 404) throw error;
+      // Older releases stored a random file ID in the signed-in user's prefs.
+      // Keep that image visible until the user uploads a new stable-ID photo.
+      const legacyFileId = id === currentUser.$id ? currentUser.prefs?.profilePhotoFileId : "";
+      if (!legacyFileId) return "";
+      try {
+        await storage.getFile({ bucketId: STORAGE_BUCKET_ID, fileId: legacyFileId });
+        return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: legacyFileId }).toString();
+      } catch (legacyError) {
+        if (Number(legacyError?.code) === 404) return "";
+        throw legacyError;
+      }
+    }
   },
 
   async removeProfilePhoto() {
     const user = await account.get();
-    try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId: user.$id }); }
-    catch (error) {
-      if (Number(error?.code) !== 404) throw error;
+    const fileIds = [...new Set([user.$id, user.prefs?.profilePhotoFileId].filter(Boolean))];
+    for (const fileId of fileIds) {
+      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId }); }
+      catch (error) { if (Number(error?.code) !== 404) throw error; }
+    }
+    if (user.prefs?.profilePhotoFileId) {
+      await account.updatePrefs({
+        prefs: Object.fromEntries(Object.entries(user.prefs || {}).filter(([key]) => key !== "profilePhotoFileId"))
+      });
     }
     return true;
   },
