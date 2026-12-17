@@ -47,11 +47,13 @@ The upload flow now checks for an existing stable-ID image and refuses to overwr
 
 **Required before launch:** implement a trusted, non-destructive replacement strategy with versioned file IDs and a verified shared profile-photo pointer, or another schema-supported design. Test upload, cross-account read, replacement failure and deletion with two accounts, and render other users' photos in the intended profile/discussion/message surfaces. The current profile screen proves only the signed-in user's own photo preview.
 
-### 4. AI endpoint is not protected for production use
+### 4. AI endpoint security and deployment
 
-The ConnectHub AI Appwrite Function currently accepts POST requests without verifying a signed-in ConnectHub user, checking university eligibility, or applying per-user rate limits and spending controls. The API key is kept server-side, but that alone does not prevent anonymous use or cost abuse. The GET status response also exposes whether the function has been configured.
+The AI handler now rejects POST requests unless Appwrite supplies the authenticated `x-appwrite-user-id` header. It returns a generic GET status, limits prompts to 8,000 characters, and has a regression test proving anonymous requests do not call OpenAI. This is defense in depth only: Appwrite Function Execute permission must also be set to authenticated users (never `any`). The handler still lacks durable per-user/global rate limits, quotas, spending controls and trusted university/approval checks.
 
-**Required before launch:** restrict function execution to the intended authenticated audience; validate the Appwrite user identity server-side (never trust a user ID supplied in the request body); enforce per-user and global rate limits, request quotas and spending alerts; avoid returning sensitive provider details; and test anonymous, expired-session, cross-university and high-volume requests. Keep the AI feature disabled in the public app until these controls are implemented.
+The latest recorded Appwrite Function deployment reported **Build failed**. The exact failure reason has not been retrieved, so this code change does not establish that the Function is deployed.
+
+**Required before launch:** set Execute permission to authenticated users; inspect the failed Appwrite build logs and correct its root/runtime/entrypoint/build configuration as indicated; add durable abuse controls and trusted role/university checks; then test anonymous, expired-session, cross-university and high-volume requests against the deployed Function.
 
 ### 5. Several features remain previews or incomplete integrations
 
@@ -70,7 +72,8 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - Local discussion, support, question, examination-attempt and verification previews are cleared on account changes. The app keeps the authentication gate visible and reloads before revealing the new account, preventing stale in-memory lists from remaining on screen.
 - The Appwrite SDK was checked against its current Storage API: client updateFile does not accept new file bytes. The upload flow now refuses to overwrite an existing stable-ID image and asks for explicit removal first, preserving the old photo if a replacement attempt is made.
 - Static validation checks role gating, cloud cache isolation, account-scoped device-only profile storage, clearing of local previews, and the deliberate pause on unscoped cloud reads.
-- The ConnectHub AI endpoint now has isolated automated tests for method validation, missing/empty input, request size limits, successful response parsing, and safe handling of provider errors. These tests do not deploy or exercise the live Appwrite Function.
+- The ConnectHub AI endpoint now has isolated automated tests for method validation, unauthenticated rejection, missing/empty input, request size limits, successful response parsing, and safe handling of provider errors. These tests do not deploy or exercise the live Appwrite Function.
+- The AI handler now requires Appwrite's injected authenticated-user identity header before sending prompts to OpenAI; its GET response no longer discloses whether secrets are configured. Appwrite Execute permission must still be restricted to authenticated users in the Console, and durable rate limits/quotas remain outstanding.
 - Generic Appwrite row writes now require an authenticated account session before attempting a create operation. This does not replace per-role, per-owner, course or university authorization.
 - GitHub Actions run #161 passed the updated frontend validator (including the authenticated-write guard), backend and AI function syntax checks, production build, and output checks. Run: https://github.com/aseebrian-rgb/Connect-hub-/actions/runs/50008105620
 - This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
