@@ -7,6 +7,9 @@ const backend = fs.readFileSync('appwrite-backend.js', 'utf8');
 if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !backend.includes('meetingLink:')) {
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
+if (!backend.includes('course_id: rowData.course_id || rowData.courseId || rowData.course') || !backend.includes('delete input.course;')) {
+  fail('Lecture course values must map to course_id and remove the unsupported course alias before Appwrite writes.');
+}
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
 
 const markup = html.split(/<script\b/i, 1)[0];
