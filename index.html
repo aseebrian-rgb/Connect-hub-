@@ -194,7 +194,8 @@
       const currentOwner=localStorage.getItem('ch_local_data_owner');
       const excluded=new Set(['ch_local_data_owner','ch_logged_out','ch_profile_photo']);
       const keys=Object.keys(localStorage).filter(key=>key.startsWith('ch_')&&!key.startsWith('ch_device_data_')&&!excluded.has(key));
-      if(currentOwner&&currentOwner!==owner){
+      const accountChanged=!!currentOwner&&currentOwner!==owner;
+      if(accountChanged){
         const snapshot={};keys.forEach(key=>{snapshot[key]=localStorage.getItem(key);});
         localStorage.setItem('ch_device_data_'+currentOwner,JSON.stringify(snapshot));
         keys.forEach(key=>localStorage.removeItem(key));
@@ -204,6 +205,13 @@
         Object.entries(snapshot).forEach(([key,value])=>{if(typeof value==='string')localStorage.setItem(key,value);});
         localStorage.setItem('ch_local_data_owner',owner);
       }
+      // Reload behind the authentication gate so every page re-renders from this account's local data.
+      if(accountChanged&&sessionStorage.getItem('ch_account_switch_pending')!==owner){
+        sessionStorage.setItem('ch_account_switch_pending',owner);
+        location.reload();
+        return;
+      }
+      if(sessionStorage.getItem('ch_account_switch_pending')===owner)sessionStorage.removeItem('ch_account_switch_pending');
     }
     role='Student';
     const roleControl=document.getElementById("roleSelect");roleControl.value='Student';roleControl.disabled=true;
