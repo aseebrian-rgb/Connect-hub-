@@ -132,21 +132,15 @@ export const ConnectHubBackend = {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
     if (file.size > 2 * 1024 * 1024) throw new Error("Profile pictures must be 2 MB or smaller.");
     const user = await account.get();
-    // A stable file ID lets other signed-in users retrieve the picture without
-    // exposing private account preferences or adding a column to the Users table.
+    // Preserve an existing profile photo if a replacement upload fails.
+    // This stable-ID storage design cannot atomically replace file bytes with
+    // the client SDK. Ask for explicit removal before uploading a new image.
     const fileId = user.$id;
-    // Appwrite's client updateFile changes file metadata/permissions, not file
-    // bytes. Replacement therefore requires delete + create with this stable ID.
-    // Keep the limitation explicit; do not pretend updateFile uploads new bytes.
     try {
-      await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId });
+      await storage.getFile({ bucketId: STORAGE_BUCKET_ID, fileId });
+      throw new Error("A profile picture already exists. Remove the current picture first, then upload the replacement. Your existing picture has been kept.");
     } catch (error) {
-      if (Number(error?.code) !== 404) {
-        throw new Error(
-          "Could not replace the existing profile picture. Appwrite rejected deletion: " +
-          (error?.message || "check this file's owner permissions.")
-        );
-      }
+      if (Number(error?.code) !== 404) throw error;
     }
 
     let uploaded;
