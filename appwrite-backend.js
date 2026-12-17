@@ -132,42 +132,45 @@ export const ConnectHubBackend = {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
     if (file.size > 2 * 1024 * 1024) throw new Error("Profile pictures must be 2 MB or smaller.");
     const user = await account.get();
-    // Keep a stable per-user file ID so authenticated users can resolve the
-    // same profile URL. Update the existing file in place instead of deleting
-    // it first: if replacement fails, the previous picture remains available.
+    // A stable file ID lets other signed-in users retrieve the picture without
+    // exposing private account preferences or adding a column to the Users table.
     const fileId = user.$id;
-    let uploaded;
+    // Appwrite's client updateFile changes file metadata/permissions, not file
+    // bytes. Replacement therefore requires delete + create with this stable ID.
+    // Keep the limitation explicit; do not pretend updateFile uploads new bytes.
     try {
-      uploaded = await storage.updateFile({ bucketId: STORAGE_BUCKET_ID, fileId, file });
-    } catch (updateError) {
-      if (Number(updateError?.code) !== 404) {
+      await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId });
+    } catch (error) {
+      if (Number(error?.code) !== 404) {
         throw new Error(
-          "Could not safely replace the existing profile picture: " +
-          (updateError?.message || "check the file's owner update permission.")
+          "Could not replace the existing profile picture. Appwrite rejected deletion: " +
+          (error?.message || "check this file's owner permissions.")
         );
       }
-      try {
-        uploaded = await storage.createFile({
-          bucketId: STORAGE_BUCKET_ID,
-          fileId: ID.custom(fileId),
-          file,
-          permissions: [
-            Permission.read(Role.users()),
-            Permission.update(Role.user(user.$id)),
-            Permission.delete(Role.user(user.$id))
-          ]
-        });
-      } catch (createError) {
-        const message = createError?.message || "Unknown Appwrite Storage error.";
-        if (/permission.*create|create.*permission|not authorized|unauthorized/i.test(message)) {
-          throw new Error(
-            "Appwrite denied file creation. The Storage bucket must grant All users → Create " +
-            "and File security must be enabled. File-level permissions cannot replace the " +
-            "bucket-level Create permission. Original error: " + message
-          );
-        }
-        throw createError;
+    }
+
+    let uploaded;
+    try {
+      uploaded = await storage.createFile({
+        bucketId: STORAGE_BUCKET_ID,
+        fileId: ID.custom(fileId),
+        file,
+        permissions: [
+          Permission.read(Role.users()),
+          Permission.update(Role.user(user.$id)),
+          Permission.delete(Role.user(user.$id))
+        ]
+      });
+    } catch (error) {
+      const message = error?.message || "Unknown Appwrite Storage error.";
+      if (/permission.*create|create.*permission|not authorized|unauthorized/i.test(message)) {
+        throw new Error(
+          "Appwrite denied file creation. The Storage bucket must grant All users → Create " +
+          "and File security must be enabled. File-level permissions cannot replace the " +
+          "bucket-level Create permission. Original error: " + message
+        );
       }
+      throw error;
     }
     const url = storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }).toString();
     return { fileId: uploaded.$id, url };
