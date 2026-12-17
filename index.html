@@ -265,6 +265,18 @@
     submit.disabled=true;submit.textContent="Creating account…";say("Creating your secure ConnectHub account…");
     try{
       const user=await backend.register({name,email,password});
+      // Keep the verification preview only after Appwrite confirms account creation.
+      // This is device-local and is not a university approval submission.
+      const verificationId=role==="Student"?document.getElementById("registerStudentId")?.value.trim():role==="Lecturer"?document.getElementById("registerStaffId")?.value.trim():"";
+      const verificationRequests=JSON.parse(localStorage.getItem("ch_verification_requests")||"[]");
+      verificationRequests.unshift({
+        name,email,role,
+        university:document.getElementById("registerUniversity")?.value.trim()||"",
+        identifier:verificationId,
+        status:"Pending — local preview only; not submitted to the university",
+        date:new Date().toISOString()
+      });
+      localStorage.setItem("ch_verification_requests",JSON.stringify(verificationRequests));
       localStorage.removeItem("ch_logged_out");
       localStorage.setItem("ch_account_role","Student");
       enter(user,role);
@@ -384,7 +396,7 @@ body.large-text{font-size:18px}
  const passwordField=$('registerPassword')?.closest('.field');if(passwordField&&$('verificationFields')===null)passwordField.after(extra);
  function registrationFields(){const t=registerType.value;$('studentIdField').classList.toggle('hidden',t!=='Student');$('lecturerIdField').classList.toggle('hidden',t!=='Lecturer');$('adminCodeField').classList.toggle('hidden',t!=='Administrator');$('registerStudentId').required=t==='Student';$('registerStaffId').required=t==='Lecturer';$('registerAdminCode').required=t==='Administrator'}
  registerType.addEventListener('change',registrationFields);registrationFields();
- registerForm.addEventListener('submit',e=>{const type=registerType.value, id=type==='Student'?$ ('registerStudentId').value.trim():type==='Lecturer'?$ ('registerStaffId').value.trim():$ ('registerAdminCode').value.trim();if(!id){e.preventDefault();e.stopImmediatePropagation();toast('Complete the required university verification field');return}const requests=read('verification_requests');requests.unshift({name:$('registerName').value.trim(),email:$('registerEmail').value.trim(),role:type,university:$('registerUniversity').value.trim(),identifier:id,status:'Pending university approval',date:new Date().toLocaleString()});write('verification_requests',requests);},true);
+ registerForm.addEventListener('submit',e=>{const type=registerType.value, id=type==='Student'?$ ('registerStudentId').value.trim():type==='Lecturer'?$ ('registerStaffId').value.trim():$ ('registerAdminCode').value.trim();if(!id){e.preventDefault();e.stopImmediatePropagation();toast('Complete the required university verification field');return}},true);
  // University admin can review local sample requests; these actions never verify a real identity.
  const adminPanel=$('admin')?.querySelector('.panel:last-child');
  if(adminPanel){const q=document.createElement('div');q.id='verificationQueue';q.innerHTML='<h2 style="margin-top:22px">Local verification preview</h2><div id="verificationQueueList" class="empty">No requests submitted in this browser.</div>';adminPanel.append(q)}
