@@ -251,12 +251,14 @@ export const ConnectHubBackend = {
   },
 
   async create(tableName, rowData) {
+    // Never attempt a cloud write from a guest session, even if a table was
+    // accidentally configured with permissive create permissions.
+    const user = await account.get();
     const table = await resolveTable(tableName);
     let input = rowData;
     if (tableName === "lectures") {
       // Match the exact, case-sensitive Appwrite column IDs in the existing
       // Lectures table: Lecture_id, Lecturer_id and meetingLink.
-      const user = await account.get();
       const scheduledDate = rowData.date || "";
       const description = [rowData.description || "", scheduledDate ? "Scheduled date: " + scheduledDate : ""]
         .filter(Boolean).join(" | ");
