@@ -250,7 +250,9 @@
     if(localStorage.getItem("ch_logged_out")==="1") show("login");
     else backend.currentUser().then(user=>enter(user,"Student")).catch(()=>show("login"));
   } else show("login");
-  const readList=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return[]}},writeList=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  // Profile details stay on this device, but are namespaced per signed-in account.
+  const privateLocalKey=k=>k==="ch_profile"?"ch_device_profile_"+(localStorage.getItem("ch_cloud_cache_owner")||"unassigned"):k;
+  const readList=k=>{try{return JSON.parse(localStorage.getItem(privateLocalKey(k))||"[]")}catch{return[]}},writeList=(k,v)=>localStorage.setItem(privateLocalKey(k),JSON.stringify(v));
   function renderDiscussions(){const a=readList("ch_discussions");const el=document.getElementById("discussionList");el.className=a.length?"":"empty";el.innerHTML=a.length?a.map(x=>'<article class="lecture"><div class="lecture-icon">💬</div><div class="lecture-info"><strong>'+esc(x.topic)+'</strong><small>'+esc(x.author)+' · '+esc(x.date)+'</small><p>'+esc(x.body)+'</p></div></article>').join(""):"No discussions yet. Start the conversation.";}
   document.getElementById("discussionForm").addEventListener("submit",e=>{e.preventDefault();const a=readList("ch_discussions");a.unshift({topic:discussionTopic.value.trim(),body:discussionBody.value.trim(),author:localStorage.getItem("ch_preview_name")||"Preview user",date:new Date().toLocaleString()});writeList("ch_discussions",a);e.target.reset();renderDiscussions();});
   document.getElementById("supportForm").addEventListener("submit",e=>{e.preventDefault();const a=readList("ch_support");a.unshift({subject:supportSubject.value,message:supportMessage.value,date:new Date().toISOString()});writeList("ch_support",a);e.target.reset();alert("Support request saved in this browser preview.");});
@@ -514,10 +516,23 @@ body.large-text{font-size:18px}
       const cacheKeys = [...features.map(feature => "ch_" + feature),
         "ch_enrolled_courses","ch_notifications","ch_academicCalendar"];
       const previousOwner = localStorage.getItem("ch_cloud_cache_owner");
-      if (previousOwner !== user.$id) {
+      const ownerChanged = previousOwner !== user.$id;
+      if (ownerChanged) {
         // Never show one account's cached academic records to another account.
-        // Leave device-only preferences and private profile details untouched.
         for (const key of cacheKeys) localStorage.removeItem(key);
+        // Migrate the legacy unscoped profile to its known previous owner only.
+        // If there was no owner marker, discard the unassigned profile rather
+        // than risk exposing one person's private details to the first account.
+        const legacyProfile = localStorage.getItem("ch_profile");
+        if (previousOwner && legacyProfile && !localStorage.getItem("ch_device_profile_" + previousOwner)) {
+          localStorage.setItem("ch_device_profile_" + previousOwner, legacyProfile);
+        }
+        localStorage.removeItem("ch_profile");
+        const thisUsersProfile = localStorage.getItem("ch_device_profile_" + user.$id);
+        if (thisUsersProfile) localStorage.setItem("ch_profile", thisUsersProfile);
+        localStorage.removeItem("ch_discussions");
+        localStorage.removeItem("ch_support");
+        localStorage.removeItem("ch_preview_name");
         localStorage.setItem("ch_cloud_cache_owner", user.$id);
         sessionStorage.removeItem("ch_cloud_hydrated");
       } else if (sessionStorage.getItem("ch_cloud_hydrated") === "1") {
@@ -540,8 +555,8 @@ body.large-text{font-size:18px}
           console.warn("ConnectHub cloud read skipped for " + feature + ":", error?.message || error);
         }
       }
-      if (successfulReads > 0) sessionStorage.setItem("ch_cloud_hydrated", "1");
-      if (changed) location.reload();
+      if (ownerChanged || successfulReads > 0) sessionStorage.setItem("ch_cloud_hydrated", "1");
+      if (ownerChanged || changed) location.reload();
     })();
     try { await cloudHydrationPromise; }
     finally { cloudHydrationPromise = null; }
