@@ -66,6 +66,7 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - Static validation checks role gating, cloud cache isolation, account-scoped device-only profile storage, clearing of local previews, and the deliberate pause on unscoped cloud reads.
 - The ConnectHub AI endpoint now has isolated automated tests for method validation, missing/empty input, request size limits, successful response parsing, and safe handling of provider errors. These tests do not deploy or exercise the live Appwrite Function.
 - Generic Appwrite row writes now require an authenticated account session before attempting a create operation. This does not replace per-role, per-owner, course or university authorization.
+- GitHub Actions run #161 passed the updated frontend validator (including the authenticated-write guard), backend and AI function syntax checks, production build, and output checks. Run: https://github.com/aseebrian-rgb/Connect-hub-/actions/runs/50008105620
 - This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
 
 ## Verification already observed
