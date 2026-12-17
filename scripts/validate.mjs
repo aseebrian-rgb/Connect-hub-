@@ -23,6 +23,13 @@ if (html.includes('ConnectHubBackend.uploadProfilePhoto(') || html.includes('Con
 if (!html.includes('id="deviceDataPanel"') || !html.includes('id="exportDeviceData"') || !html.includes('id="chooseDeviceImport"')) fail('Device-only workspace export and restore controls must be present.');
 if (!html.includes("!key.startsWith('ch_device_data_')") || !html.includes("'ch_profile_photo'")) fail('Device backups must exclude other accounts and profile photos.');
 if (!html.includes("Profile picture saved on this device only. No cloud backup or account upload.")) fail('Profile photo save confirmation must state its local-only behavior.');
+if (!html.includes('id="materialFile"') || !html.includes('id="assignmentFile"') || !html.includes('id="submissionFile"')) fail('Learning materials, assignments and submissions must accept local file attachments.');
+if (!html.includes("20*1024*1024") || !html.includes("indexedDB.open(FILE_DB,1)")) fail('Local attachments must be size-limited and stored in IndexedDB.');
+if (!html.includes("function makeAttachmentKey(owner,id)")) fail('Local file keys must be account-scoped.');
+if (!html.includes("attachment:'+owner+':")) fail('Local file reads must be isolated to the active workspace.');
+if (!html.includes('id="deviceFilePreview"') || !html.includes('data-local-file-key')) fail('PDF preview and local download actions must be available.');
+if (!html.includes('Files are not uploaded or included in JSON backups.')) fail('Attachment storage must be clearly described as device-only.');
+
 const photoKeyStart=html.indexOf('function makePhotoStorageKey(owner){');
 const photoKeyEnd=photoKeyStart<0?-1:html.indexOf('}',photoKeyStart);
 const photoKeySource=photoKeyStart<0||photoKeyEnd<0?'':html.slice(photoKeyStart,photoKeyEnd+1);
