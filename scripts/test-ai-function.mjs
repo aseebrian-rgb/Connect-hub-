@@ -39,6 +39,17 @@ test("POST rejects unauthenticated requests before calling OpenAI", async () => 
   assert.equal(called, false);
 });
 
+test("POST rejects an identity header without an Appwrite user JWT", async () => {
+  process.env.OPENAI_API_KEY = "test-key";
+  process.env.OPENAI_MODEL = "test-model";
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("must not be called"); };
+  const res = responseRecorder();
+  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1" }, bodyJson: { message: "Help me study." } }, res, log() {}, error() {} });
+  assert.equal(res.status, 401);
+  assert.equal(called, false);
+});
+
 test("POST rejects unsupported methods and empty prompts", async () => {
   const methodRes = responseRecorder();
   await handler({ req: { method: "PUT" }, res: methodRes, log() {}, error() {} });
@@ -47,7 +58,7 @@ test("POST rejects unsupported methods and empty prompts", async () => {
   process.env.OPENAI_API_KEY = "test-key";
   process.env.OPENAI_MODEL = "test-model";
   const emptyRes = responseRecorder();
-  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1" }, bodyJson: { message: "  " } }, res: emptyRes, log() {}, error() {} });
+  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1", "x-appwrite-user-jwt": "test-user-jwt" }, bodyJson: { message: "  " } }, res: emptyRes, log() {}, error() {} });
   assert.equal(emptyRes.status, 400);
 });
 
