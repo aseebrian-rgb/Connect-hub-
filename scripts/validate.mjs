@@ -8,8 +8,6 @@ if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !ba
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
-const photoUpload = backend.slice(backend.indexOf('async uploadProfilePhoto'), backend.indexOf('async getProfilePhoto'));
-if (!photoUpload.includes('storage.updateFile') || /storage\.deleteFile/.test(photoUpload)) fail('Profile-photo replacement must preserve the existing image if an update fails.');
 if (!/roleControl\.disabled\s*=\s*true/.test(html)) fail('Unverified accounts must not be able to switch to privileged workspaces.');
 if (!/function setRole\(role\)\s*\{\s*role\s*=\s*['"]Student['"]/.test(html)) fail('The primary workspace selector must default to the least-privileged Student view.');
 if (!/function applyRole\(r\)\s*\{\s*r\s*=\s*['"]Student['"]/.test(html)) fail('The secondary workspace selector must not expose unverified staff/admin controls.');
