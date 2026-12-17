@@ -25,7 +25,7 @@ Appwrite table permissions may still restrict these operations, but their live c
 
 The current upload flow deletes the existing stable-ID image before creating its replacement. Appwrite's client updateFile operation changes file metadata and permissions, not the file bytes, so it cannot safely replace the image contents in place. If the new upload fails after deletion, the previous image may be lost.
 
-**Required before launch:** implement a trusted, non-destructive replacement strategy with a shared profile-photo pointer, or another verified storage design. Test upload, cross-account read, replacement failure and deletion with two accounts.
+**Required before launch:** implement a trusted, non-destructive replacement strategy with a shared profile-photo pointer, or another verified storage design. Test upload, cross-account read, replacement failure and deletion with two accounts, and render other users' photos in the intended profile/discussion/message surfaces. The current profile screen proves only the signed-in user's own photo preview.
 
 ### 4. Several features remain previews or incomplete integrations
 
