@@ -376,6 +376,9 @@ body.large-text{font-size:18px}
    const section=dashboardSections.find(item=>item.id===id);
    if(section)dashboardContentGrid.appendChild(section.node);
  });
+ [...dashboardContentGrid.children].forEach(child=>{
+   if(!child.classList.contains('panel')&&!child.querySelector('.panel'))child.remove();
+ });
  let hiddenDashboardSections=[];
  try{hiddenDashboardSections=JSON.parse(localStorage.getItem('ch_dashboard_hidden')||'[]');}catch{}
  let dashboardOrder=[];
