@@ -712,7 +712,23 @@ body.large-text{font-size:18px}
     if(blob.size>10*1024*1024){alert('The cropped picture exceeds 10 MB. Please reduce the zoom or choose another image.');return;}
     const croppedFile=new File([blob],'connecthub-profile.jpg',{type:'image/jpeg',lastModified:Date.now()});
     closeCrop();
-    if(help)help.textContent='Uploading your cropped profile picture…';
+    // Keep a compressed local preview even when cloud storage is unavailable.
+    // The 512px crop is small enough for normal browser storage quotas.
+    let localPreview='';
+    try{
+      localPreview=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result||''));
+        reader.onerror=()=>reject(new Error('Could not prepare a local profile preview.'));
+        reader.readAsDataURL(croppedFile);
+      });
+      localStorage.setItem(key,localPreview);
+      paint(localPreview);
+    }catch(localError){
+      console.warn('Local profile preview could not be persisted',localError);
+      paint(URL.createObjectURL(croppedFile));
+    }
+    if(help)help.textContent='Saving your cropped profile picture…';
     try{
       if(!window.ConnectHubBackend?.uploadProfilePhoto)throw new Error('Cloud storage is not ready. Please sign in again and retry.');
       const result=await window.ConnectHubBackend.uploadProfilePhoto(croppedFile);
@@ -721,8 +737,9 @@ body.large-text{font-size:18px}
       const notice=document.querySelector('#profile .notice');
       if(notice)notice.textContent='Your cropped profile picture is stored in ConnectHub cloud storage. Other profile details remain a local preview for now.';
     }catch(error){
-      if(help)help.textContent='Cloud upload failed: '+(error?.message||'Please try again.');
-      alert('Your cropped picture could not be saved: '+(error?.message||'Please check your connection and Storage permissions.'));
+      if(localPreview){try{localStorage.setItem(key,localPreview);}catch{}paint(localPreview);}
+      if(help)help.textContent='Cloud upload failed. Your picture is saved as a local preview: '+(error?.message||'Please try again.');
+      alert('Cloud upload failed, but your cropped picture remains saved on this device. '+(error?.message||'Please check your connection and Storage permissions.'));
     }
   });
   input.addEventListener('change',()=>{
