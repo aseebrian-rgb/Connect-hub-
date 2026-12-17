@@ -37,7 +37,7 @@ The existing production site has not been changed by this development branch. Gi
 
 ## Automated checks
 
-GitHub Actions runs `npm test` and `npm run build`, checks Appwrite backend module syntax, and checks the ConnectHub AI function syntax. The frontend validator also checks static IDs, navigation targets, PWA assets, offline cache boundaries and production build output. These automated checks do not replace live Appwrite permission, account-isolation, storage or deployment tests.
+GitHub Actions runs frontend validation plus isolated unit tests for the ConnectHub AI endpoint, `npm run build`, Appwrite backend module syntax, and ConnectHub AI function syntax. The frontend validator also checks static IDs, navigation targets, PWA assets, offline cache boundaries and production build output. These automated checks do not replace live Appwrite permission, account-isolation, storage or deployment tests.
 
 ## Deployment
 
