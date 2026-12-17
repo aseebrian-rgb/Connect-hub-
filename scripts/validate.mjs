@@ -36,7 +36,22 @@ else {
 }
 if (!html.includes('put(blob,photoStorageKey())') || !html.includes('.get(photoStorageKey())') || !html.includes('delete(photoStorageKey())')) fail('Profile photo reads, writes and removal must use the account-scoped key.');
 if (!html.includes("window.addEventListener('connecthub-authenticated',restorePhotoSafely)")) fail('The profile photo must reload from the signed-in account workspace after authentication.');
-if (!html.includes("else{\n      if(currentUrl)URL.revokeObjectURL(currentUrl);\n      currentUrl='';\n      paint('');\n    }")) fail('An account with no saved profile photo must clear any previous workspace preview.');
+const displayStart=html.indexOf('function displayDevicePhoto(blob,show,clear){');
+const displayEnd=displayStart<0?-1:html.indexOf('\n  }',displayStart);
+const displaySource=displayStart<0||displayEnd<0?'':html.slice(displayStart,displayEnd+4);
+if(!displaySource)fail('Device photo display helper is missing.');
+else{
+  try{
+    const display=vm.runInNewContext('('+displaySource+')');
+    let shown=null,cleared=0;
+    const photo={id:'saved-photo'};
+    display(photo,value=>{shown=value;},()=>{cleared++;});
+    if(shown!==photo||cleared!==0)throw new Error('saved photo was not displayed');
+    shown=null;
+    display(null,value=>{shown=value;},()=>{cleared++;});
+    if(shown!==null||cleared!==1)throw new Error('empty workspace did not clear the previous photo');
+  }catch(error){fail('Device photo restore behavior test failed: '+error.message);}
+}
 
 
 

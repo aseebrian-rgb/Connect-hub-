@@ -792,6 +792,15 @@ body.large-text{font-size:18px}
     if(currentUrl)URL.revokeObjectURL(currentUrl);
     currentUrl=URL.createObjectURL(blob);paint(currentUrl);
   }
+  function clearDevicePhotoPreview(){
+    if(currentUrl)URL.revokeObjectURL(currentUrl);
+    currentUrl='';
+    paint('');
+  }
+  function displayDevicePhoto(blob,show,clear){
+    if(blob){show(blob);return true;}
+    clear();return false;
+  }
   async function restoreDevicePhoto(){
     // Migrate an older locally stored image, but never restore a cloud URL.
     let legacy='';
@@ -807,18 +816,11 @@ body.large-text{font-size:18px}
       try{localStorage.removeItem('ch_profile_photo');}catch{}
     }
     const blob=await readPhoto();
-    if(blob)showBlob(blob);
-    else{
-      if(currentUrl)URL.revokeObjectURL(currentUrl);
-      currentUrl='';
-      paint('');
-    }
+    displayDevicePhoto(blob,showBlob,clearDevicePhotoPreview);
   }
   const restorePhotoSafely=()=>restoreDevicePhoto().catch(error=>{
     console.warn('Could not restore device profile picture:',error);
-    if(currentUrl)URL.revokeObjectURL(currentUrl);
-    currentUrl='';
-    paint('');
+    clearDevicePhotoPreview();
     if(help)help.textContent='Device storage could not be opened. Check browser storage settings.';
   });
   restorePhotoSafely();
