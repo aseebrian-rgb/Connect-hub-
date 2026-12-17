@@ -84,6 +84,9 @@
 </div>
 <script>
   const pages=[...document.querySelectorAll('.page')], nav=[...document.querySelectorAll('[data-page]')];
+  // Until roles are backed by trusted server-side verification, expose only the student workspace.
+  const roleControl=document.getElementById('roleSelect');
+  if(roleControl){roleControl.value='Student';roleControl.disabled=true;roleControl.title='Staff and administrator access is enabled only after university verification.';}
   const keys={lectures:'ch_lectures',materials:'ch_materials',timetable:'ch_timetable',assignments:'ch_assignments',exams:'ch_exams'};
   const read=k=>{try{return JSON.parse(localStorage.getItem(keys[k])||'[]')}catch{return []}};
   const save=(k,v)=>localStorage.setItem(keys[k],JSON.stringify(v));
@@ -113,6 +116,7 @@
   document.getElementById('quickAction').addEventListener('click',()=>go('learning'));
   document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
   function setRole(role){
+    role='Student';
     document.getElementById('roleGreeting').textContent=role.toUpperCase()+' WORKSPACE';
     const staff=role==='Lecturer'||role==='Administrator';
     ['lectureFormWrap','materialCreate','timetableCreate','assignmentCreate','examCreate'].forEach(id=>document.getElementById(id).style.display=staff?'block':'none');
@@ -181,12 +185,13 @@
     const name=user.name||user.email?.split("@")[0]||"ConnectHub user";
     gate.classList.add("hidden");
     signOutButton.hidden=false;
+    role='Student';
     document.getElementById("roleSelect").value=role;setRole(role);
     const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);
     const avatar=document.querySelector(".avatar");if(avatar)avatar.textContent=(name.trim()[0]||"C").toUpperCase();
     const title=document.querySelector("#dashboard .welcome h1");if(title)title.textContent="Welcome to ConnectHub, "+name+" 👋";
     document.getElementById("profileName").value=name;
-    localStorage.setItem("ch_account_role",role);
+    localStorage.setItem("ch_account_role","Student");
     window.dispatchEvent(new CustomEvent("connecthub-authenticated"));
   }
   function authError(error){
@@ -207,7 +212,7 @@
     try{
       const user=await backend.login({email:document.getElementById("loginEmail").value.trim(),password:document.getElementById("loginPassword").value});
       localStorage.removeItem("ch_logged_out");
-      enter(user,localStorage.getItem("ch_account_role")||"Student");
+      enter(user,"Student");
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
     }catch(error){say(authError(error));}
     finally{submit.disabled=false;submit.textContent="Sign in securely";}
@@ -225,7 +230,7 @@
     try{
       const user=await backend.register({name,email,password});
       localStorage.removeItem("ch_logged_out");
-      localStorage.setItem("ch_account_role",role);
+      localStorage.setItem("ch_account_role","Student");
       enter(user,role);
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
       say(role==="Lecturer"?"Account created. Lecturer verification is still required before lecturer privileges are granted.":"Your account has been created successfully.",true);
@@ -237,13 +242,13 @@
     if(localStorage.getItem("ch_logged_out")==="1"){show("login");return;}
     try{
       const user=await backend.currentUser();
-      enter(user,localStorage.getItem("ch_account_role")||"Student");
+      enter(user,"Student");
     }catch{show("login");}
   },{once:true});
   if(window.ConnectHubBackend){
     backend=window.ConnectHubBackend;
     if(localStorage.getItem("ch_logged_out")==="1") show("login");
-    else backend.currentUser().then(user=>enter(user,localStorage.getItem("ch_account_role")||"Student")).catch(()=>show("login"));
+    else backend.currentUser().then(user=>enter(user,"Student")).catch(()=>show("login"));
   } else show("login");
   const readList=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return[]}},writeList=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   function renderDiscussions(){const a=readList("ch_discussions");const el=document.getElementById("discussionList");el.className=a.length?"":"empty";el.innerHTML=a.length?a.map(x=>'<article class="lecture"><div class="lecture-icon">💬</div><div class="lecture-info"><strong>'+esc(x.topic)+'</strong><small>'+esc(x.author)+' · '+esc(x.date)+'</small><p>'+esc(x.body)+'</p></div></article>').join(""):"No discussions yet. Start the conversation.";}
@@ -291,7 +296,7 @@ body.large-text{font-size:18px}
  const examPanel=$('exams').querySelector('.panel:last-child');
  if(examPanel&&!$('examBuilder')){const p=document.createElement('div');p.className='panel';p.id='examBuilder';p.innerHTML='<h2>Examination question builder preview</h2><form id="questionForm"><div class="field"><label>Question</label><textarea id="questionText" rows="2" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><div class="field"><label>Question type</label><select id="questionType"><option>Multiple choice</option><option>Short answer</option><option>Long answer</option></select></div><div class="form-row"><div class="field"><label>Option A (if applicable)</label><input id="optionA"></div><div class="field"><label>Option B</label><input id="optionB"></div></div><div class="form-row"><div class="field"><label>Option C</label><input id="optionC"></div><div class="field"><label>Option D</label><input id="optionD"></div></div><button class="primary">Add question</button></form><div id="questionList" class="empty" style="margin-top:14px">No questions created.</div></div>';examPanel.after(p)}
  const role=$('roleSelect');
- function applyRole(r){const student=r==='Student', lecturer=r==='Lecturer', admin=r==='Administrator';$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display=admin||lecturer?'flex':'none';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
+ function applyRole(r){r='Student';const student=r==='Student', lecturer=r==='Lecturer', admin=r==='Administrator';$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display=admin||lecturer?'flex':'none';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
  role.addEventListener('change',()=>{applyRole(role.value);toast(role.value+' preview selected')});
  // Course catalogue
  $('courseForm').addEventListener('submit',e=>{e.preventDefault();const a=read('courses');a.unshift({code:$('courseCode').value.trim(),title:$('courseTitle').value.trim()});write('courses',a);e.target.reset();renderCourses();toast('Course preview added')});
@@ -335,7 +340,7 @@ body.large-text{font-size:18px}
  const toast=(msg)=>{let t=$('chToast');if(!t){t=document.createElement('div');t.id='chToast';t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=msg;clearTimeout(window.chToastTimer);window.chToastTimer=setTimeout(()=>t.remove(),2800)};
  // Registration collects the institution-specific identifier needed for later verification.
  const registerType=$('registerType'), registerForm=$('registerForm');
- if(registerType&&!registerType.querySelector('option[value="Administrator"]'))registerType.add(new Option('University administrator (requires approval)','Administrator'));
+
  const extra=document.createElement('div');extra.id='verificationFields';
  extra.innerHTML='<div class="field"><label for="registerUniversity">University / institution</label><input id="registerUniversity" required placeholder="Your university"></div><div class="field" id="studentIdField"><label for="registerStudentId">Student registration number</label><input id="registerStudentId" placeholder="Your registration number"></div><div class="field hidden" id="lecturerIdField"><label for="registerStaffId">Staff ID</label><input id="registerStaffId" placeholder="Your staff identification number"></div><div class="field hidden" id="adminCodeField"><label for="registerAdminCode">Administrator approval reference</label><input id="registerAdminCode" placeholder="Provided by your university"></div><p class="notice">Preview only: the university will need to verify institutional details and approve access during the real account phase.</p>';
  const passwordField=$('registerPassword')?.closest('.field');if(passwordField&&$('verificationFields')===null)passwordField.after(extra);
