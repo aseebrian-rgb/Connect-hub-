@@ -19,7 +19,10 @@ if (/afterSubmit\([\"']supportForm[\"']/.test(html)) fail('Device-only support r
 if (!/const sync = async \(\) => \{\s*notify\(["']Saved on this device\. Cloud backup is disabled\.["']\);\s*\};/.test(html) || /ConnectHubBackend\.saveFeature\(/.test(html)) fail('Device-only academic data must never be sent to Appwrite cloud storage.');
 const photoUpload = backend.slice(backend.indexOf('async uploadProfilePhoto('), backend.indexOf('async getProfilePhoto('));
 if (!photoUpload.includes('storage.getFile(') || !photoUpload.includes('Remove the current picture first')) fail('Profile photo replacement must preserve an existing file until the user explicitly removes it.');
-if (/storage\.deleteFile\(/.test(photoUpload)) fail('Profile photo upload must not delete the existing image before a replacement is safely available.');
+const photoCreateIndex = photoUpload.indexOf('uploaded = await storage.createFile(');
+const photoCleanupIndex = photoUpload.indexOf('await storage.deleteFile(');
+if (photoCleanupIndex !== -1 && (photoCreateIndex === -1 || photoCleanupIndex < photoCreateIndex)) fail('Profile photo upload must not delete the existing image before a replacement is safely available.');
+if (!backend.includes('user.prefs?.profilePhotoFileId') || !backend.includes('legacyFileId')) fail('Legacy profile photos must remain readable and removable after the stable-ID migration.');
 if (!/roleControl\.disabled\s*=\s*true/.test(html)) fail('Unverified accounts must not be able to switch to privileged workspaces.');
 if (!/function setRole\(role\)\s*\{\s*role\s*=\s*['"]Student['"]/.test(html)) fail('The primary workspace selector must default to the least-privileged Student view.');
 if (!/function applyRole\(r\)\s*\{\s*r\s*=\s*['"]Student['"]/.test(html)) fail('The secondary workspace selector must not expose unverified staff/admin controls.');
