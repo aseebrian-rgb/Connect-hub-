@@ -68,6 +68,10 @@ for (const icon of manifest.icons || []) {
   if (!fs.existsSync(iconPath)) fail('PWA icon is missing: ' + icon.src);
 }
 const sw = fs.readFileSync('sw.js', 'utf8');
+try { new Function(sw); } catch (error) { fail('Service worker has a syntax error: ' + error.message); }
+if (!/url\.origin\s*!==\s*self\.location\.origin/.test(sw)) fail('Service worker must bypass cross-origin API requests.');
+if (!/if\(request\.mode===['"]navigate['"]\)/.test(sw)) fail('Offline HTML fallback must be limited to navigation requests.');
+if (/catch\(\(\)=>caches\.match\(['"]\.\/'/.test(sw)) fail('Service worker must not return the app shell as an API response.');
 const precache = sw.match(/const FILES=\[([^\]]*)\]/);
 if (!precache) fail('Service worker precache list was not found.');
 else {
