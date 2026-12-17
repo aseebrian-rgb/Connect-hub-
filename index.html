@@ -389,7 +389,10 @@ body.large-text{font-size:18px}
  layoutPanel.innerHTML='<h2>Dashboard layout</h2><p class="muted">Choose which dashboard sections appear and change their order. These settings stay on this device.</p>';
  function saveDashboardOrder(){localStorage.setItem('ch_dashboard_order',JSON.stringify([...document.querySelectorAll('#dashboard .content-grid .panel[data-dashboard-section]')].map(node=>node.dataset.dashboardSection)));}
  function moveDashboardSection(section,direction){
-   const group=dashboardSections.filter(item=>item.node.parentElement===section.node.parentElement);
+   const group=[...section.node.parentElement.children]
+     .filter(node=>node.dataset.dashboardSection)
+     .map(node=>dashboardSections.find(item=>item.node===node))
+     .filter(Boolean);
    const index=group.indexOf(section),neighbor=group[index+direction];
    if(!neighbor)return;
    if(direction<0)section.node.parentElement.insertBefore(section.node,neighbor.node);
