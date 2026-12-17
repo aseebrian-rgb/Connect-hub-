@@ -11,6 +11,8 @@ if (!backend.includes('course_id: rowData.course_id || rowData.courseId || rowDa
   fail('Lecture course values must map to course_id and remove the unsupported course alias before Appwrite writes.');
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
+if (/profiles:\s*["']users|verification:\s*["']users/.test(backend)) fail('Profile and verification data must not be stored in the shared Users table.');
+if (!backend.includes('Profile and verification cloud storage is disabled until a user-scoped schema and access rules are configured.')) fail('Profile and verification cloud writes must fail closed until user-scoped storage is configured.');
 
 const markup = html.split(/<script\b/i, 1)[0];
 const staticIds = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
