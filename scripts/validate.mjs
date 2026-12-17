@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const fail = message => { console.error('FAIL:', message); process.exitCode = 1; };
 const html = fs.readFileSync('index.html', 'utf8');
@@ -19,8 +20,53 @@ if (!roleMarkup.includes('disabled') || roleMarkup.includes('value="Lecturer"') 
 if (!html.includes("function setRole(role){\n    role='Student';") || !html.includes("function applyRole(r){r='Student'")) fail('Role previews must not grant unverified staff or administrator controls.');
 if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) fail('Device-only records must be separated when multiple accounts use one device.');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
-if (!serviceWorker.includes('if(url.origin!==self.location.origin)return;')) fail('Service worker must bypass cross-origin API and CDN requests.');
-if (!serviceWorker.includes("if(request.mode==='navigate')")) fail('Offline app-shell fallback must be limited to navigation requests.');
+const swListeners = {};
+const shellResponse = { source: 'cached-app-shell' };
+const swContext = {
+  self: {
+    location: { origin: 'https://connecthub.test' },
+    addEventListener: (name, handler) => { swListeners[name] = handler; },
+    skipWaiting: () => Promise.resolve(),
+    clients: { claim: () => Promise.resolve() }
+  },
+  caches: {
+    open: async () => ({ addAll: async () => {}, put: async () => {} }),
+    keys: async () => [],
+    delete: async () => true,
+    match: async key => key === './index.html' ? shellResponse : null
+  },
+  fetch: async () => { throw new Error('offline test'); },
+  URL,
+  Promise
+};
+try {
+  vm.runInNewContext(serviceWorker, swContext);
+  const fetchHandler = swListeners.fetch;
+  if (typeof fetchHandler !== 'function') throw new Error('fetch handler missing');
+  let crossOriginIntercepted = false;
+  fetchHandler({
+    request: { method: 'GET', url: 'https://fra.cloud.appwrite.io/v1/account', mode: 'cors' },
+    respondWith: () => { crossOriginIntercepted = true; }
+  });
+  if (crossOriginIntercepted) throw new Error('cross-origin API request was intercepted');
+  let navigationResponse;
+  fetchHandler({
+    request: { method: 'GET', url: 'https://connecthub.test/dashboard', mode: 'navigate' },
+    respondWith: promise => { navigationResponse = promise; }
+  });
+  const offlineNavigation = await navigationResponse;
+  if (offlineNavigation !== shellResponse) throw new Error('offline navigation did not receive the cached app shell');
+  let assetResponse;
+  fetchHandler({
+    request: { method: 'GET', url: 'https://connecthub.test/appwrite-backend.js', mode: 'cors' },
+    respondWith: promise => { assetResponse = promise; }
+  });
+  let assetResolved = false;
+  try { await assetResponse; assetResolved = true; } catch {}
+  if (assetResolved) throw new Error('non-navigation request incorrectly received the app shell while offline');
+} catch (error) {
+  fail('Service worker behavior test failed: ' + error.message);
+}
 
 
 
