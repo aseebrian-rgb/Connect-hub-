@@ -11,6 +11,9 @@ if (!/async create\(tableName, rowData\)\s*\{\s*\/\/ Never attempt a cloud write
 if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !backend.includes('meetingLink:')) {
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
+if (!/delete input\\.course;/.test(backend) || !/course_id:\s*rowData\.course_id\s*\|\|\s*rowData\.courseId\s*\|\|\s*rowData\.course/.test(backend)) {
+  fail('Lecture course values must map to course_id without sending the unsupported course alias.');
+}
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
 if (/afterSubmit\([\"']supportForm[\"']/.test(html)) fail('Device-only support requests must not be sent to the unconfigured cloud Support Tickets table.');
 const photoUpload = backend.slice(backend.indexOf('async uploadProfilePhoto('), backend.indexOf('async getProfilePhoto('));
