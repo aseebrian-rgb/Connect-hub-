@@ -15,6 +15,10 @@ The proposed role and data-domain permissions are documented in [DATA_ACCESS_POL
 - The separate Appwrite Sites deployment check for development commit `c7f8994` reported **Build failed**: https://appwrite.io/projects/6b05a3a3001963e322ab/sites/6b1575f900243b4ce452/deployments/6b23988745f8ee3d5848
 - The detailed Appwrite deployment logs are not available through the connected GitHub repository access. The failure reason is therefore unconfirmed. Inspect the Appwrite deployment log before treating any branch preview as deployed. No production merge or deployment was performed.
 
+## Cloud academic reads deliberately paused
+
+The authenticated browser was previously requesting unfiltered lists from every academic table during hydration. Because the live Appwrite row-level permissions and university/course relationships have not been verified, this could disclose records across students or institutions. Automatic academic-table hydration is now disabled until each feature has a trusted, server-validated scope and passes the two-account permission tests. This is a privacy safeguard, not completion of cloud synchronization. Local preview/device functionality remains available; cloud reads must be re-enabled feature by feature after the access policy is implemented.
+
 ## Recent code audit fixes
 
 - Service worker caching is now restricted to the static same-origin app shell. Cross-origin Appwrite/CDN/API requests bypass the cache, and the offline HTML fallback is limited to navigation requests. This avoids serving cached account-specific API responses or HTML in place of an API response.
