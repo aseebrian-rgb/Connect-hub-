@@ -527,7 +527,7 @@ body.large-text{font-size:18px}
   afterSubmit("submissionForm", "submissions", "submissions");
   afterSubmit("questionForm", "questions", "questions");
   afterSubmit("discussionForm", "discussions", "discussions");
-  afterSubmit("supportForm", "support", "support");
+  // Support tickets remain device-only until the Appwrite Support tickets table is created and secured.
   // Persist course enrolments and lecturer feedback after their local UI handlers finish.
   document.addEventListener("click", event => {
     if (event.target?.closest("[data-enrol]")) {
