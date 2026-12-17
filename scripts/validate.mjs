@@ -8,6 +8,11 @@ if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !ba
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
+if (!/roleControl\.disabled\s*=\s*true/.test(html)) fail('Unverified accounts must not be able to switch to privileged workspaces.');
+if (!/function setRole\(role\)\s*\{\s*role\s*=\s*['"]Student['"]/.test(html)) fail('The primary workspace selector must default to the least-privileged Student view.');
+if (!/function applyRole\(r\)\s*\{\s*r\s*=\s*['"]Student['"]/.test(html)) fail('The secondary workspace selector must not expose unverified staff/admin controls.');
+if (/option[^>]+value=['"]Administrator['"]/.test(html)) fail('Self-registration must not offer an Administrator account type.');
+
 
 const markup = html.split(/<script\b/i, 1)[0];
 const staticIds = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
