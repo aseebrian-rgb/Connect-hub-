@@ -21,11 +21,11 @@ Appwrite table permissions may still restrict these operations, but their live c
 
 **Required before launch:** audit each table's table-level and row-level permissions; define which roles can read/create/update/delete each record type; enforce university/course/enrolment boundaries in Appwrite; test with at least two universities and student/lecturer/admin accounts. Do not grant broad authenticated-user access to private records such as submissions, grades, messages, attendance, or payment data.
 
-### 3. Profile-photo permissions and live replacement still need testing
+### 3. Profile-photo replacement can lose the old image
 
-The client now attempts to update the existing stable-ID profile image in place. If no image exists (404), it creates the file with authenticated-user read access and owner-only update/delete permissions. It no longer deletes the old image before attempting a replacement, so a failed update does not intentionally remove the current picture.
+The current upload flow deletes the existing stable-ID image before creating its replacement. Appwrite's client updateFile operation changes file metadata and permissions, not the file bytes, so it cannot safely replace the image contents in place. If the new upload fails after deletion, the previous image may be lost.
 
-**Required before launch:** verify the deployed Appwrite SDK behaviour, bucket Create permission, File Security setting, authenticated cross-account reads, owner-only updates/deletes, and replacement failure handling with two real accounts.
+**Required before launch:** implement a trusted, non-destructive replacement strategy with a shared profile-photo pointer, or another verified storage design. Test upload, cross-account read, replacement failure and deletion with two accounts.
 
 ### 4. Several features remain previews or incomplete integrations
 
@@ -38,11 +38,11 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - Commit `54316d5` forces the visible workspace to Student until trusted role verification is implemented and disables the role selector.
 - Commit `4b0e8de` removes the unverified Lecturer/Administrator dashboard choices; lecturer registration remains possible but is kept in the Student workspace.
 - Commit `3b1f253` adds static validation checks to prevent accidental removal of the temporary least-privilege guard.
-- GitHub Actions run #135 passed the frontend validator (including role gating, account-cache isolation, account-scoped device-only profile data, clearing old account caches before revealing the workspace, local-preview cleanup and non-destructive profile-photo replacement), Appwrite backend module syntax, production build, and build-output checks. Run: https://github.com/aseebrian-rgb/Connect-hub-/actions/runs/50006625467
+- GitHub Actions run #135 passed the frontend validator (including role gating, account-cache isolation, account-scoped device-only profile data, clearing old account caches before revealing the workspace, local-preview cleanup), Appwrite backend module syntax, production build, and build-output checks. Run: https://github.com/aseebrian-rgb/Connect-hub-/actions/runs/50006625467
 - The cloud hydration flow records the current Appwrite user ID and clears cached shared academic records when a different account signs in; sign-out resets the hydration flag.
 - Private profile details are stored in account-specific device-only keys. On account changes, the prior account's profile is retained under its own local key when its owner is known, the new account's profile is restored, and stale form fields are cleared before the new workspace is shown. Unassigned legacy profile data is not exposed to the first authenticated account.
 - Local discussion and support previews are cleared on account changes so one user's device-only preview content is not shown to another user.
-- Profile-photo replacement now updates the existing stable-ID file in place; it creates a new file only when the old file is missing, rather than deleting the old photo first.
+- The Appwrite SDK was checked against its current Storage API: client updateFile does not accept new file bytes, so the destructive stable-ID replacement limitation remains documented rather than shipping an invalid workaround.
 - Static validation now checks role gating, cloud cache isolation, account-scoped device-only profile storage, clearing of local previews, and non-destructive profile-photo replacement.
 - This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
 
