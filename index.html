@@ -336,7 +336,7 @@ body.large-text{font-size:18px}
  const addNav=(id,label,ico)=>{if(document.querySelector('[data-page="'+id+'"]'))return;const b=document.createElement('button');b.dataset.page=id;b.innerHTML='<span class="ico">'+ico+'</span>'+label;document.querySelector('.nav[aria-label="Main navigation"]').append(b);b.addEventListener('click',()=>go(id))};
  const go=id=>{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(n=>{n.classList.toggle('active',n.dataset.page===id);if(n.dataset.page===id)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})};
  addPage('courses','Course catalogue','Browse your university course spaces. This is a local interface preview.','<div class="panel"><form id="courseForm"><div class="form-row"><div class="field"><label>Course / unit code</label><input id="courseCode" required placeholder="PHY 101"></div><div class="field"><label>Course title</label><input id="courseTitle" required placeholder="General Physics"></div></div><button class="primary">Add course preview</button></form></div><div class="panel"><h2>Available courses</h2><div id="courseList" class="empty">No courses added yet.</div></div>');
- addPage('attendance','Attendance','Review attendance records and class participation.','<div class="panel"><h2>Attendance overview</h2><div id="attendanceList" class="empty">No attendance records are available in this preview.</div></div><div class="panel" id="attendanceManage"><h2>Record attendance</h2><form id="attendanceForm"><div class="form-row"><div class="field"><label>Course / unit</label><input id="attCourse" required placeholder="PHY 101"></div><div class="field"><label>Class date</label><input id="attDate" type="date" required></div></div><div class="field"><label>Student / registration number</label><input id="attStudent" required placeholder="Student name or registration number"></div><div class="field"><label>Status</label><select id="attStatus"><option>Present</option><option>Absent</option><option>Late</option></select></div><button class="primary">Save attendance preview</button></form></div>');
+ addPage('attendance','Attendance','Review attendance records and class participation.','<div class="panel"><h2>Attendance overview</h2><div id="attendanceList" class="empty">No attendance records are available in this preview.</div></div><div class="panel" id="attendanceManage" style="display:none"><h2>Record attendance</h2><form id="attendanceForm"><div class="form-row"><div class="field"><label>Course / unit</label><input id="attCourse" required placeholder="PHY 101"></div><div class="field"><label>Class date</label><input id="attDate" type="date" required></div></div><div class="field"><label>Student / registration number</label><input id="attStudent" required placeholder="Student name or registration number"></div><div class="field"><label>Status</label><select id="attStatus"><option>Present</option><option>Absent</option><option>Late</option></select></div><button class="primary">Save attendance preview</button></form></div>');
  addPage('messages','Messages','A simple local conversation interface for the frontend preview.','<div class="panel"><form id="messageForm"><div class="field"><label>Recipient</label><input id="messageTo" required placeholder="Lecturer or student"></div><div class="field"><label>Message</label><textarea id="messageBody" rows="3" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><button class="primary">Send preview message</button></form></div><div class="panel"><h2>Conversation activity</h2><div id="messageList" class="empty">No messages yet.</div></div>');
  addPage('admin','University administration','Administrative tools shown for interface review only.','<div class="stats"><div class="stat"><div class="stat-top"><span>Pending verification</span><span>◷</span></div><strong id="pendingCount">0</strong><small>Awaiting review (sample data)</small></div><div class="stat"><div class="stat-top"><span>Active courses</span><span>▤</span></div><strong id="adminCourseCount">0</strong><small>Local course previews</small></div></div><div class="panel"><h2>Verification review queue</h2><div class="notice">Real identity checks and approval workflows require the later backend integration. Never treat these preview records as verified accounts.</div><div id="approvalList" class="empty">No sample requests.</div></div>');
  ['courses','attendance','messages','admin'].forEach((id,i)=>addNav(id,['Courses','Attendance','Messages','Administration'][i],['▤','✓','✉','⚙'][i]));
@@ -347,7 +347,7 @@ body.large-text{font-size:18px}
  const examPanel=$('exams').querySelector('.panel:last-child');
  if(examPanel&&!$('examBuilder')){const p=document.createElement('div');p.className='panel';p.id='examBuilder';p.innerHTML='<h2>Examination question builder preview</h2><form id="questionForm"><div class="field"><label>Question</label><textarea id="questionText" rows="2" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><div class="field"><label>Question type</label><select id="questionType"><option>Multiple choice</option><option>Short answer</option><option>Long answer</option></select></div><div class="form-row"><div class="field"><label>Option A (if applicable)</label><input id="optionA"></div><div class="field"><label>Option B</label><input id="optionB"></div></div><div class="form-row"><div class="field"><label>Option C</label><input id="optionC"></div><div class="field"><label>Option D</label><input id="optionD"></div></div><button class="primary">Add question</button></form><div id="questionList" class="empty" style="margin-top:14px">No questions created.</div></div>';examPanel.after(p)}
  const role=$('roleSelect');
- function applyRole(r){r='Student';const student=true, lecturer=false, admin=false;$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display=admin||lecturer?'flex':'none';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
+ function applyRole(r){r='Student';const student=true, lecturer=false, admin=false;$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display='flex';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
  role.addEventListener('change',()=>{applyRole(role.value);toast(role.value+' preview selected')});
  // Course catalogue
  $('courseForm').addEventListener('submit',e=>{e.preventDefault();const a=read('courses');a.unshift({code:$('courseCode').value.trim(),title:$('courseTitle').value.trim()});write('courses',a);e.target.reset();renderCourses();toast('Course preview added')});
@@ -375,6 +375,85 @@ body.large-text{font-size:18px}
  const settings=$('settings').querySelector('.panel');if(!$('accessibilityPanel')){const p=document.createElement('div');p.className='panel';p.id='accessibilityPanel';p.innerHTML='<h2>Accessibility</h2><label style="display:flex;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" id="largeText"> Larger text</label><label style="display:flex;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" id="reduceMotion"> Reduce interface motion</label><p class="muted">Screen-reader labels and keyboard navigation are supported on the interface. Live captions and transcripts will be enabled when live lecture services are connected.</p>';settings.after(p)}
  $('largeText').checked=localStorage.getItem('ch_large_text')==='1';document.body.classList.toggle('large-text',$('largeText').checked);$('largeText').addEventListener('change',e=>{document.body.classList.toggle('large-text',e.target.checked);localStorage.setItem('ch_large_text',e.target.checked?'1':'0')});
  $('reduceMotion').checked=localStorage.getItem('ch_reduce_motion')==='1';$('reduceMotion').addEventListener('change',e=>{localStorage.setItem('ch_reduce_motion',e.target.checked?'1':'0');document.documentElement.style.scrollBehavior=e.target.checked?'auto':'';toast('Motion preference saved')});
+ // Personalise the dashboard: hide or reorder its four content panels on this device.
+ const dashboardPanelIds=['upcoming-lectures','your-learning','quick-access','stay-connected'];
+ const dashboardPanels=[...document.querySelectorAll('#dashboard .content-grid .panel')];
+ const dashboardSections=dashboardPanels.map((node,index)=>{
+   const id=dashboardPanelIds[index]||('dashboard-panel-'+index);
+   node.dataset.dashboardSection=id;
+   return {id,label:node.querySelector('h2')?.textContent.trim()||id,node};
+ });
+ const dashboardContentGrid=document.querySelector('#dashboard .content-grid');
+ ['upcoming-lectures','quick-access','your-learning','stay-connected'].forEach(id=>{
+   const section=dashboardSections.find(item=>item.id===id);
+   if(section)dashboardContentGrid.appendChild(section.node);
+ });
+ [...dashboardContentGrid.children].forEach(child=>{
+   if(!child.classList.contains('panel')&&!child.querySelector('.panel'))child.remove();
+ });
+ let hiddenDashboardSections=[];
+ try{
+   const savedHidden=JSON.parse(localStorage.getItem('ch_dashboard_hidden')||'[]');
+   if(Array.isArray(savedHidden))hiddenDashboardSections=[...new Set(savedHidden.filter(id=>dashboardPanelIds.includes(id)))];
+ }catch{}
+ let dashboardOrder=[];
+ try{
+   const savedOrder=JSON.parse(localStorage.getItem('ch_dashboard_order')||'[]');
+   if(Array.isArray(savedOrder))dashboardOrder=[...new Set(savedOrder.filter(id=>dashboardPanelIds.includes(id)))];
+ }catch{}
+ if(!dashboardOrder.length)dashboardOrder=['upcoming-lectures','quick-access','your-learning','stay-connected'];
+ dashboardSections.forEach(section=>{section.node.hidden=hiddenDashboardSections.includes(section.id);});
+ const dashboardParents=[...new Set(dashboardSections.map(section=>section.node.parentElement))];
+ dashboardParents.forEach(parent=>{
+   const group=dashboardSections.filter(section=>section.node.parentElement===parent);
+   group.sort((a,b)=>{
+     const ai=dashboardOrder.indexOf(a.id),bi=dashboardOrder.indexOf(b.id);
+     return (ai<0?999:ai)-(bi<0?999:bi);
+   });
+   group.forEach(section=>parent.appendChild(section.node));
+ });
+ const layoutPanel=document.createElement('div');
+ layoutPanel.className='panel';layoutPanel.id='dashboardLayoutPanel';
+ layoutPanel.innerHTML='<h2>Dashboard layout</h2><p class="muted">Choose which dashboard sections appear and change their order. These settings stay on this device.</p>';
+ function saveDashboardOrder(){localStorage.setItem('ch_dashboard_order',JSON.stringify([...document.querySelectorAll('#dashboard .content-grid .panel[data-dashboard-section]')].map(node=>node.dataset.dashboardSection)));}
+ function reorderDashboardNodes(parent,node,direction){
+   const group=[...parent.children].filter(item=>item.dataset.dashboardSection);
+   const index=group.indexOf(node),neighbor=group[index+direction];
+   if(!neighbor)return false;
+   if(direction<0)parent.insertBefore(node,neighbor);else parent.insertBefore(neighbor,node);
+   return true;
+ }
+ function moveDashboardSection(section,direction){
+   if(!reorderDashboardNodes(section.node.parentElement,section.node,direction))return;
+   saveDashboardOrder();toast(section.label+' moved');
+ }
+ dashboardSections.forEach(section=>{
+   const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)';
+   const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:9px;flex:1';
+   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=!hiddenDashboardSections.includes(section.id);
+   checkbox.addEventListener('change',()=>{
+     section.node.hidden=!checkbox.checked;
+     hiddenDashboardSections=dashboardSections.filter(item=>item.node.hidden).map(item=>item.id);
+     localStorage.setItem('ch_dashboard_hidden',JSON.stringify(hiddenDashboardSections));
+   });
+   label.append(checkbox,document.createTextNode(section.label));
+   const controls=document.createElement('div');controls.style.cssText='display:flex;gap:6px';
+   [['↑',-1,'Move '+section.label+' up'],['↓',1,'Move '+section.label+' down']].forEach(([symbol,direction,aria])=>{
+     const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=symbol;button.setAttribute('aria-label',aria);button.style.cssText='min-width:38px;padding:6px 10px';
+     button.addEventListener('click',()=>moveDashboardSection(section,direction));
+     controls.append(button);
+   });
+   row.append(label,controls);layoutPanel.append(row);
+ });
+ settings.after(layoutPanel);
+ const lowDataRow=document.createElement('label');lowDataRow.style.cssText='display:flex;align-items:center;gap:10px;margin:16px 0 4px';
+ const lowDataToggle=document.createElement('input');lowDataToggle.type='checkbox';lowDataToggle.id='lowDataMode';lowDataToggle.checked=localStorage.getItem('ch_low_data')==='1';
+ lowDataRow.append(lowDataToggle,document.createTextNode('Low-data mode (use 360p for new live lecture rooms)'));
+ layoutPanel.append(lowDataRow);
+ const lowDataStyle=document.createElement('style');lowDataStyle.textContent='body.low-data *{animation:none!important;transition:none!important}body.low-data .panel,body.low-data .stat,body.low-data .feature{box-shadow:none!important}';document.head.append(lowDataStyle);
+ function applyLowData(enabled){document.body.classList.toggle('low-data',enabled);localStorage.setItem('ch_low_data',enabled?'1':'0');const quality=$('lectureQuality');if(quality)quality.value=enabled?'360':'720';}
+ applyLowData(lowDataToggle.checked);
+ lowDataToggle.addEventListener('change',()=>{applyLowData(lowDataToggle.checked);toast(lowDataToggle.checked?'Low-data mode enabled':'Low-data mode disabled')});
  // Add dashboard shortcuts for the additional areas.
  const q=$('dashboard').querySelector('.quick-grid');[['courses','Course catalogue','Browse units','📘'],['attendance','Attendance','Class participation','✓'],['messages','Messages','Contact your community','✉']].forEach(x=>{const b=document.createElement('button');b.className='feature';b.dataset.goto=x[0];b.innerHTML='<div class="ficon">'+x[3]+'</div><strong>'+x[1]+'</strong><small>'+x[2]+'</small>';b.addEventListener('click',()=>go(x[0]));q.append(b)});
  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
@@ -663,7 +742,8 @@ body.large-text{font-size:18px}
   const help=document.getElementById('profilePhotoHelp');
   const DB_NAME='connecthub-device-profile';
   const STORE='settings';
-  const PHOTO_KEY='profile-photo';
+  function makePhotoStorageKey(owner){return 'profile-photo:'+(owner||'guest');}
+  const photoStorageKey=()=>makePhotoStorageKey(localStorage.getItem('ch_local_data_owner'));
   if(!input||!preview||!avatar)return;
   const initials=()=>((document.getElementById('profileName')?.value||document.getElementById('authUserLabel')?.textContent||'C').trim()[0]||'C').toUpperCase();
   function paint(data){
@@ -685,7 +765,7 @@ body.large-text{font-size:18px}
     const db=await openDb();
     return new Promise((resolve,reject)=>{
       const tx=db.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).put(blob,PHOTO_KEY);
+      tx.objectStore(STORE).put(blob,photoStorageKey());
       tx.oncomplete=()=>{db.close();resolve();};
       tx.onerror=()=>{db.close();reject(tx.error||new Error('Could not save the picture on this device.'));};
       tx.onabort=()=>{db.close();reject(tx.error||new Error('Device storage cancelled the save.'));};
@@ -694,7 +774,7 @@ body.large-text{font-size:18px}
   async function readPhoto(){
     const db=await openDb();
     return new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readonly'),request=tx.objectStore(STORE).get(PHOTO_KEY);
+      const tx=db.transaction(STORE,'readonly'),request=tx.objectStore(STORE).get(photoStorageKey());
       request.onsuccess=()=>{db.close();resolve(request.result||null);};
       request.onerror=()=>{db.close();reject(request.error||new Error('Could not read the saved picture.'));};
     });
@@ -702,7 +782,7 @@ body.large-text{font-size:18px}
   async function removePhoto(){
     const db=await openDb();
     return new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(PHOTO_KEY);
+      const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(photoStorageKey());
       tx.oncomplete=()=>{db.close();resolve();};
       tx.onerror=()=>{db.close();reject(tx.error||new Error('Could not remove the saved picture.'));};
     });
@@ -711,6 +791,15 @@ body.large-text{font-size:18px}
   function showBlob(blob){
     if(currentUrl)URL.revokeObjectURL(currentUrl);
     currentUrl=URL.createObjectURL(blob);paint(currentUrl);
+  }
+  function clearDevicePhotoPreview(){
+    if(currentUrl)URL.revokeObjectURL(currentUrl);
+    currentUrl='';
+    paint('');
+  }
+  function displayDevicePhoto(blob,show,clear){
+    if(blob){show(blob);return true;}
+    clear();return false;
   }
   async function restoreDevicePhoto(){
     // Migrate an older locally stored image, but never restore a cloud URL.
@@ -727,12 +816,16 @@ body.large-text{font-size:18px}
       try{localStorage.removeItem('ch_profile_photo');}catch{}
     }
     const blob=await readPhoto();
-    if(blob)showBlob(blob);
+    displayDevicePhoto(blob,showBlob,clearDevicePhotoPreview);
   }
-  restoreDevicePhoto().catch(error=>{
+  const restorePhotoSafely=()=>restoreDevicePhoto().catch(error=>{
     console.warn('Could not restore device profile picture:',error);
+    clearDevicePhotoPreview();
     if(help)help.textContent='Device storage could not be opened. Check browser storage settings.';
   });
+  restorePhotoSafely();
+  // The account-local owner is set during sign-in; reload the correct IndexedDB photo then.
+  window.addEventListener('connecthub-authenticated',restorePhotoSafely);
   window.addEventListener('pagehide',()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);});
   const crop=document.createElement('div');crop.id='profileCropEditor';
   crop.innerHTML=`
