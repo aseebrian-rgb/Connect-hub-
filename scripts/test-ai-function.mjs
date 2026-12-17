@@ -45,7 +45,7 @@ test("POST rejects an identity header without an Appwrite user JWT", async () =>
   let called = false;
   globalThis.fetch = async () => { called = true; throw new Error("must not be called"); };
   const res = responseRecorder();
-  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1" }, bodyJson: { message: "Help me study." } }, res, log() {}, error() {} });
+  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1", "x-appwrite-user-jwt": "test-user-jwt" }, bodyJson: { message: "Help me study." } }, res, log() {}, error() {} });
   assert.equal(res.status, 401);
   assert.equal(called, false);
 });
@@ -68,7 +68,7 @@ test("POST rejects oversized prompts before calling OpenAI", async () => {
   let called = false;
   globalThis.fetch = async () => { called = true; throw new Error("must not be called"); };
   const res = responseRecorder();
-  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1" }, bodyJson: { message: "x".repeat(8001) } }, res, log() {}, error() {} });
+  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1", "x-appwrite-user-jwt": "test-user-jwt" }, bodyJson: { message: "x".repeat(8001) } }, res, log() {}, error() {} });
   assert.equal(res.status, 413);
   assert.equal(called, false);
 });
@@ -87,7 +87,7 @@ test("POST sends the configured model and returns generated text", async () => {
     };
   };
   const res = responseRecorder();
-  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1" }, bodyJson: { message: "Explain refraction." } }, res, log() {}, error() {} });
+  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1", "x-appwrite-user-jwt": "test-user-jwt" }, bodyJson: { message: "Explain refraction." } }, res, log() {}, error() {} });
   assert.equal(request.url, "https://api.openai.com/v1/responses");
   assert.equal(request.options.headers.Authorization, "Bearer test-key");
   assert.equal(JSON.parse(request.options.body).model, "test-model");
@@ -99,7 +99,7 @@ test("POST converts provider errors into a safe response", async () => {
   process.env.OPENAI_MODEL = "test-model";
   globalThis.fetch = async () => ({ ok: false, status: 429, async json() { return { error: "private provider detail" }; } });
   const res = responseRecorder();
-  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1" }, bodyJson: { message: "Help me study." } }, res, log() {}, error() {} });
+  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1", "x-appwrite-user-jwt": "test-user-jwt" }, bodyJson: { message: "Help me study." } }, res, log() {}, error() {} });
   assert.equal(res.status, 502);
   assert.deepEqual(res.body, { error: "The AI service could not complete the request." });
 });
