@@ -12,6 +12,7 @@ if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !ba
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
+if (/afterSubmit\([\"']supportForm[\"']/.test(html)) fail('Device-only support requests must not be sent to the unconfigured cloud Support Tickets table.');
 const photoUpload = backend.slice(backend.indexOf('async uploadProfilePhoto('), backend.indexOf('async getProfilePhoto('));
 if (!photoUpload.includes('storage.getFile(') || !photoUpload.includes('Remove the current picture first')) fail('Profile photo replacement must preserve an existing file until the user explicitly removes it.');
 if (/storage\.deleteFile\(/.test(photoUpload)) fail('Profile photo upload must not delete the existing image before a replacement is safely available.');
