@@ -23,7 +23,7 @@
       <div class="brand"><div class="brand-mark">C</div>ConnectHub</div>
     </div>
     <div class="top-actions">
-      <select class="role-select" id="roleSelect" aria-label="Choose dashboard" disabled title="Staff and administrator access requires university verification and approval"><option value="Student">Student view</option></select>
+      <select class="role-select" id="roleSelect" aria-label="Preview dashboard role" title="Frontend preview only; changing this does not grant staff or administrator permissions"><option value="Student">Student view</option><option value="Lecturer">Lecturer preview</option><option value="Administrator">Admin preview</option></select>
       <button class="secondary" id="signOutButton" type="button" hidden>Sign out</button>
       <button class="avatar" type="button" data-page="profile" title="Open my profile" aria-label="Open my profile">B</button>
     </div>
@@ -113,14 +113,14 @@
   document.getElementById('quickAction').addEventListener('click',()=>go('learning'));
   document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
   function setRole(role){
-    role='Student';
+    if(!['Student','Lecturer','Administrator'].includes(role))role='Student';
     document.getElementById('roleGreeting').textContent=role.toUpperCase()+' WORKSPACE';
     const staff=role==='Lecturer'||role==='Administrator';
     ['lectureFormWrap','materialCreate','timetableCreate','assignmentCreate','examCreate'].forEach(id=>document.getElementById(id).style.display=staff?'block':'none');
     document.getElementById('quickAction').textContent=role==='Student'?'Explore learning →':'Open live lectures →';
     document.getElementById('quickAction').onclick=()=>go(role==='Student'?'learning':'lectures');
   }
-  document.getElementById('roleSelect').addEventListener('change',e=>setRole(e.target.value));
+  document.getElementById('roleSelect').addEventListener('change',e=>{localStorage.setItem('ch_role_preview',e.target.value);setRole(e.target.value);});
   const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',e=>{
     e.preventDefault();let item;
     try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}
@@ -134,6 +134,8 @@
   bind('examForm','exams',()=>({title:examTitle.value.trim(),course:examCourse.value.trim(),date:examDate.value,time:examTime.value}));
   const lecturePanel=document.querySelector('#lectures .panel');
   const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
+  const savedRolePreview=localStorage.getItem('ch_role_preview')||'Student';
+  document.getElementById('roleSelect').value=['Student','Lecturer','Administrator'].includes(savedRolePreview)?savedRolePreview:'Student';
   setRole(document.getElementById('roleSelect').value);refresh();
 
   // Academic content is intentionally device-only. No Appwrite reads or writes.
