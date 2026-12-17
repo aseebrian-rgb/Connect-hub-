@@ -261,6 +261,8 @@
     try{
       const user=await backend.register({name,email,password});
       localStorage.removeItem("ch_logged_out");
+      // Switch to the new account's local workspace before recording its request.
+      enter(user,"Student");
       localStorage.setItem("ch_requested_role",role);
       localStorage.setItem("ch_account_role","Student");
       const university=document.getElementById("registerUniversity")?.value.trim()||"";
@@ -270,7 +272,6 @@
         requests.unshift({name,email,role,university,identifier:identifier||"",status:"Pending university approval",date:new Date().toLocaleString()});
         localStorage.setItem("ch_verification_requests",JSON.stringify(requests));
       }
-      enter(user,"Student");
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
       say(role==="Student"?"Your account has been created successfully.":"Account created. Your "+role+" access request is pending university verification. Student-level access is enabled until approval.",true);
     }catch(error){say(authError(error));}
