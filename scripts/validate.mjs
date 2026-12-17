@@ -21,6 +21,8 @@ if (!html.includes("function setRole(role){\n    role='Student';") || !html.incl
 if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) fail('Device-only records must be separated when multiple accounts use one device.');
 if (!html.includes('id=\'dashboardLayoutPanel\'') || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
 if (!html.includes("querySelectorAll('#dashboard .content-grid .panel[data-dashboard-section]')")) fail('Dashboard section ordering must persist the actual visible DOM order.');
+if (!html.includes("dashboardContentGrid.appendChild(section.node)")) fail('Dashboard panels must share a reorderable grid container.');
+
 
 if (!html.includes('id=\'lowDataMode\'') || !html.includes('ch_low_data')) fail('Low-data mode must be available and persist on this device.');
 if (!html.includes("document.querySelector('[data-page=\"attendance\"]').style.display='flex';")) fail('Students must be able to open their attendance overview.');

@@ -370,6 +370,12 @@ body.large-text{font-size:18px}
    node.dataset.dashboardSection=id;
    return {id,label:node.querySelector('h2')?.textContent.trim()||id,node};
  });
+ // Put all four panels in one grid so every section can be moved up or down.
+ const dashboardContentGrid=document.querySelector('#dashboard .content-grid');
+ ['upcoming-lectures','quick-access','your-learning','stay-connected'].forEach(id=>{
+   const section=dashboardSections.find(item=>item.id===id);
+   if(section)dashboardContentGrid.appendChild(section.node);
+ });
  let hiddenDashboardSections=[];
  try{hiddenDashboardSections=JSON.parse(localStorage.getItem('ch_dashboard_hidden')||'[]');}catch{}
  let dashboardOrder=[];
