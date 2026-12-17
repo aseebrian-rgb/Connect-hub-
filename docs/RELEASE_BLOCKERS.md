@@ -9,6 +9,12 @@ This document records issues confirmed by source inspection. It is not a claim t
 
 The proposed role and data-domain permissions are documented in [DATA_ACCESS_POLICY.md](./DATA_ACCESS_POLICY.md). It is a policy baseline only; the live Appwrite schema and permissions have not yet been audited or verified.
 
+## Deployment status
+
+- GitHub Actions run #144 passed frontend validation, Appwrite backend module syntax, production build and build-output checks.
+- The separate Appwrite Sites deployment check for development commit `c7f8994` reported **Build failed**: https://appwrite.io/projects/6b05a3a3001963e322ab/sites/6b1575f900243b4ce452/deployments/6b23988745f8ee3d5848
+- The detailed Appwrite deployment logs are not available through the connected GitHub repository access. The failure reason is therefore unconfirmed. Inspect the Appwrite deployment log before treating any branch preview as deployed. No production merge or deployment was performed.
+
 ## Release blockers
 
 ### 1. Roles are not authoritative
