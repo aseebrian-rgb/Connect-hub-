@@ -383,6 +383,7 @@ body.large-text{font-size:18px}
  try{hiddenDashboardSections=JSON.parse(localStorage.getItem('ch_dashboard_hidden')||'[]');}catch{}
  let dashboardOrder=[];
  try{dashboardOrder=JSON.parse(localStorage.getItem('ch_dashboard_order')||'[]');}catch{}
+ if(!dashboardOrder.length)dashboardOrder=['upcoming-lectures','quick-access','your-learning','stay-connected'];
  dashboardSections.forEach(section=>{section.node.hidden=hiddenDashboardSections.includes(section.id);});
  const dashboardParents=[...new Set(dashboardSections.map(section=>section.node.parentElement))];
  dashboardParents.forEach(parent=>{
