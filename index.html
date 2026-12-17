@@ -136,6 +136,12 @@
   const FILE_DB='connecthub-device-profile',FILE_STORE='settings';
   function makeAttachmentKey(owner,id){return 'attachment:'+(owner||'guest')+':'+id;}
   function isAttachmentOwnedBy(key,owner){return typeof key==='string'&&key.startsWith('attachment:'+(owner||'guest')+':');}
+  function isAllowedAttachment(file,scope){
+    if(!file||typeof file.name!=='string')return false;
+    const extension=file.name.split('.').pop().toLowerCase();
+    const allowed=scope==='submissions'?['pdf','doc','docx','ppt','pptx','txt']:['pdf','doc','docx','ppt','pptx'];
+    return allowed.includes(extension);
+  }
   function openAttachmentDb(){
     return new Promise((resolve,reject)=>{
       const request=indexedDB.open(FILE_DB,1);
@@ -228,6 +234,7 @@
     try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}
     const fileInput=e.target.querySelector('input[type="file"]'),file=fileInput?.files?.[0];
     if(key==='materials'&&!item.url&&!file){alert('Add a resource link or upload a file.');return;}
+    if(file&&!isAllowedAttachment(file,key)){alert('Choose a PDF, Word or PowerPoint file.');return;}
     if(file){
       if(file.size>20*1024*1024){alert('Files must be 20 MB or smaller.');return;}
       try{item.fileKey=await saveDeviceAttachment(file);item.fileName=file.name;item.fileType=file.type;item.fileSize=file.size;item.file=file.name;}
@@ -459,6 +466,7 @@ body.large-text{font-size:18px}
  // Coursework submission saves metadata only.
  $('submissionForm').addEventListener('submit',async e=>{
    e.preventDefault();const f=$('submissionFile').files[0],a=read('submissions');
+   if(f&&!isAllowedAttachment(f,'submissions')){alert('Choose a PDF, Word, PowerPoint or TXT file.');return;}
    if(f&&f.size>20*1024*1024){alert('Files must be 20 MB or smaller.');return;}
    let fileKey='';
    if(f){try{fileKey=await saveDeviceAttachment(f);}catch(error){alert(error?.message||'Could not save the attachment on this device.');return;}}

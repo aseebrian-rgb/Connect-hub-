@@ -43,6 +43,18 @@ else{
 }
 if (!html.includes('if(!isAttachmentOwnedBy(key,owner))') || !html.includes('if(!isAttachmentOwnedBy(item.fileKey,owner))')) fail('Attachment reads and visible actions must enforce workspace ownership.');
 if (!html.includes('id="deviceFilePreview"') || !html.includes('data-local-file-key')) fail('PDF preview and local download actions must be available.');
+const allowedStart=html.indexOf('function isAllowedAttachment(file,scope){');
+const allowedEnd=allowedStart<0?-1:html.indexOf('\n  }',allowedStart);
+const allowedSource=allowedStart<0||allowedEnd<0?'':html.slice(allowedStart,allowedEnd+4);
+if(!allowedSource)fail('Local attachment type validation is missing.');
+else{
+  try{
+    const isAllowed=vm.runInNewContext('('+allowedSource+')');
+    if(!isAllowed({name:'notes.pdf'},'materials')||!isAllowed({name:'slides.pptx'},'assignments')||isAllowed({name:'payload.exe'},'materials')||isAllowed({name:'essay.txt'},'materials')||!isAllowed({name:'essay.txt'},'submissions'))throw new Error('file extension allow-list did not enforce the intended formats');
+  }catch(error){fail('Attachment type validation behavior test failed: '+error.message);}
+}
+if (!html.includes("if(file&&!isAllowedAttachment(file,key))") || !html.includes("if(f&&!isAllowedAttachment(f,'submissions'))")) fail('All attachment forms must enforce the allowed file types.');
+
 if (!html.includes('Files are not uploaded or included in JSON backups.')) fail('Attachment storage must be clearly described as device-only.');
 
 const photoKeyStart=html.indexOf('function makePhotoStorageKey(owner){');
