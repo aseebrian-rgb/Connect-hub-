@@ -65,6 +65,10 @@ Appwrite manages `$id`, `$createdAt` and `$updatedAt`; do not create those as cu
 - Appwrite email/password registration and sign-in use the configured project.
 - The frontend checks whether Appwrite is reachable; the signed-in database read probe checks only basic access to one Lectures row. It does not prove university isolation or permission correctness.
 - Automatic academic-table hydration is deliberately paused until feature-specific, server-validated access scopes are implemented and tested.
-- Lecture, material, timetable, assignment and examination forms attempt cloud saves and show the actual Appwrite error if a save fails.
-- Live lecture scheduling stores a meeting URL. In-app audio/video streaming, recording, captions and transcripts are not implemented yet.
+- Academic records, discussions, messages, submissions, timetable, support requests and private profile details are device-only. They are not backed up to Appwrite. Profile pictures are the explicitly shared Storage exception.
+- Live lecture scheduling is currently a local/device-only workflow; the generated meeting URL does not prove that a hosted ConnectHub streaming service exists. In-app audio/video streaming, recording, captions and transcripts are not implemented yet.
 - Some other workflows are still local previews or metadata-only. A green frontend build does not prove that Appwrite permissions and every table schema are correct.
+
+## ConnectHub AI Function
+
+The AI Function source is in `functions/connecthub-ai`. Configure its root directory as `functions/connecthub-ai`, entrypoint `src/main.js`, Node.js 22 runtime, and build command `npm install`. Set Execute permission to authenticated users only (never `any`). Configure `OPENAI_API_KEY` and `OPENAI_MODEL` as server-side environment variables. The handler requires Appwrite's injected `x-appwrite-user-id` header. See `functions/connecthub-ai/README.md` for remaining production controls. The Function has not yet passed a confirmed live deployment test.
