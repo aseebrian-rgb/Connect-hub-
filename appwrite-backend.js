@@ -271,6 +271,9 @@ export const ConnectHubBackend = {
       // These are UI aliases, not Appwrite column IDs in this table.
       delete input.lecture_id;
       delete input.lecturer_id;
+      // The Appwrite table uses course_id, not the form's course field.
+      delete input.course;
+      delete input.courseId;
       delete input.meeting_url;
       delete input.meetingUrl;
       delete input.date;
