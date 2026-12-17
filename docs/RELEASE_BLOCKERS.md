@@ -41,11 +41,11 @@ Appwrite table permissions may still restrict these operations, but their live c
 
 **Required before launch:** audit each table's table-level and row-level permissions; define which roles can read/create/update/delete each record type; enforce university/course/enrolment boundaries in Appwrite; test with at least two universities and student/lecturer/admin accounts. Do not grant broad authenticated-user access to private records such as submissions, grades, messages, attendance, or payment data.
 
-### 3. Profile-photo replacement can lose the old image
+### 3. Profile-photo replacement workflow is limited
 
-The current upload flow deletes the existing stable-ID image before creating its replacement. Appwrite's client updateFile operation changes file metadata and permissions, not the file bytes, so it cannot safely replace the image contents in place. If the new upload fails after deletion, the previous image may be lost.
+The upload flow now checks for an existing stable-ID image and refuses to overwrite it. This preserves the current photo instead of deleting it before a replacement upload succeeds. Users must explicitly remove the existing picture before uploading a new one. This is a safe interim behavior, not a seamless replacement workflow.
 
-**Required before launch:** implement a trusted, non-destructive replacement strategy with a shared profile-photo pointer, or another verified storage design. Test upload, cross-account read, replacement failure and deletion with two accounts, and render other users' photos in the intended profile/discussion/message surfaces. The current profile screen proves only the signed-in user's own photo preview.
+**Required before launch:** implement a trusted, non-destructive replacement strategy with versioned file IDs and a verified shared profile-photo pointer, or another schema-supported design. Test upload, cross-account read, replacement failure and deletion with two accounts, and render other users' photos in the intended profile/discussion/message surfaces. The current profile screen proves only the signed-in user's own photo preview.
 
 ### 4. AI endpoint is not protected for production use
 
@@ -68,7 +68,7 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - Automatic bulk cloud hydration is deliberately disabled because current generic list calls have no verified university/course/user scoping. Account-switch cache cleanup remains in place, but cloud reads must be reintroduced feature by feature after trusted row-level authorization is implemented.
 - Private profile details are stored in account-specific device-only keys. On account changes, the prior account's profile is retained under its own local key when its owner is known, the new account's profile is restored, and stale form fields are cleared before the new workspace is shown. Unassigned legacy profile data is not exposed to the first authenticated account.
 - Local discussion, support, question, examination-attempt and verification previews are cleared on account changes. The app keeps the authentication gate visible and reloads before revealing the new account, preventing stale in-memory lists from remaining on screen.
-- The Appwrite SDK was checked against its current Storage API: client updateFile does not accept new file bytes, so the destructive stable-ID replacement limitation remains documented rather than shipping an invalid workaround.
+- The Appwrite SDK was checked against its current Storage API: client updateFile does not accept new file bytes. The upload flow now refuses to overwrite an existing stable-ID image and asks for explicit removal first, preserving the old photo if a replacement attempt is made.
 - Static validation checks role gating, cloud cache isolation, account-scoped device-only profile storage, clearing of local previews, and the deliberate pause on unscoped cloud reads.
 - The ConnectHub AI endpoint now has isolated automated tests for method validation, missing/empty input, request size limits, successful response parsing, and safe handling of provider errors. These tests do not deploy or exercise the live Appwrite Function.
 - Generic Appwrite row writes now require an authenticated account session before attempting a create operation. This does not replace per-role, per-owner, course or university authorization.
