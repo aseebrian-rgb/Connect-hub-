@@ -38,7 +38,7 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - Commit `54316d5` forces the visible workspace to Student until trusted role verification is implemented and disables the role selector.
 - Commit `4b0e8de` removes the unverified Lecturer/Administrator dashboard choices; lecturer registration remains possible but is kept in the Student workspace.
 - Commit `3b1f253` adds static validation checks to prevent accidental removal of the temporary least-privilege guard.
-- GitHub Actions run #120 passed validation, Appwrite backend module syntax, production build, and build-output checks for the updated PR.
+- GitHub Actions run #122 passed the frontend validator (including role-gating and account-cache isolation checks), Appwrite backend module syntax, production build, and build-output checks.
 - The cloud hydration flow now records the current Appwrite user ID and clears cached shared academic records when a different account signs in; sign-out resets the hydration flag. Device-only preferences and private profile details are not cleared by this account-switch cleanup.
 - Static validation now checks the account-cache isolation guard.
 - This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
