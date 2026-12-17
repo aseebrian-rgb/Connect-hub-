@@ -23,6 +23,40 @@ if (html.includes('ConnectHubBackend.uploadProfilePhoto(') || html.includes('Con
 if (!html.includes('id="deviceDataPanel"') || !html.includes('id="exportDeviceData"') || !html.includes('id="chooseDeviceImport"')) fail('Device-only workspace export and restore controls must be present.');
 if (!html.includes("!key.startsWith('ch_device_data_')") || !html.includes("'ch_profile_photo'")) fail('Device backups must exclude other accounts and profile photos.');
 if (!html.includes("Profile picture saved on this device only. No cloud backup or account upload.")) fail('Profile photo save confirmation must state its local-only behavior.');
+if (!html.includes('id="materialFile"') || !html.includes('id="assignmentFile"') || !html.includes('id="submissionFile"')) fail('Learning materials, assignments and submissions must accept local file attachments.');
+if (!html.includes("20*1024*1024") || !html.includes("indexedDB.open(FILE_DB,1)")) fail('Local attachments must be size-limited and stored in IndexedDB.');
+const attachmentKeyStart=html.indexOf('function makeAttachmentKey(owner,id){');
+const attachmentKeyEnd=attachmentKeyStart<0?-1:html.indexOf('}',attachmentKeyStart);
+const attachmentKeySource=attachmentKeyStart<0||attachmentKeyEnd<0?'':html.slice(attachmentKeyStart,attachmentKeyEnd+1);
+const ownershipStart=html.indexOf('function isAttachmentOwnedBy(key,owner){');
+const ownershipEnd=ownershipStart<0?-1:html.indexOf('}',ownershipStart);
+const ownershipSource=ownershipStart<0||ownershipEnd<0?'':html.slice(ownershipStart,ownershipEnd+1);
+if(!attachmentKeySource||!ownershipSource)fail('Account-scoped attachment helpers are missing.');
+else{
+  try{
+    const makeKey=vm.runInNewContext('('+attachmentKeySource+')');
+    const isOwned=vm.runInNewContext('('+ownershipSource+')');
+    const fileA=makeKey('account-a','file-1'),fileB=makeKey('account-b','file-1');
+    if(fileA===fileB||fileA!=='attachment:account-a:file-1'||fileB!=='attachment:account-b:file-1')throw new Error('file keys collide across accounts');
+    if(!isOwned(fileA,'account-a')||isOwned(fileA,'account-b')||isOwned('attachment:guest:file-1','account-a'))throw new Error('file ownership check accepted a different workspace');
+  }catch(error){fail('Attachment workspace isolation behavior test failed: '+error.message);}
+}
+if (!html.includes('if(!isAttachmentOwnedBy(key,owner))') || !html.includes('if(!isAttachmentOwnedBy(item.fileKey,owner))')) fail('Attachment reads and visible actions must enforce workspace ownership.');
+if (!html.includes('id="deviceFilePreview"') || !html.includes('data-local-file-key')) fail('PDF preview and local download actions must be available.');
+const allowedStart=html.indexOf('function isAllowedAttachment(file,scope){');
+const allowedEnd=allowedStart<0?-1:html.indexOf('\n  }',allowedStart);
+const allowedSource=allowedStart<0||allowedEnd<0?'':html.slice(allowedStart,allowedEnd+4);
+if(!allowedSource)fail('Local attachment type validation is missing.');
+else{
+  try{
+    const isAllowed=vm.runInNewContext('('+allowedSource+')');
+    if(!isAllowed({name:'notes.pdf'},'materials')||!isAllowed({name:'slides.pptx'},'assignments')||isAllowed({name:'payload.exe'},'materials')||isAllowed({name:'essay.txt'},'materials')||!isAllowed({name:'essay.txt'},'submissions'))throw new Error('file extension allow-list did not enforce the intended formats');
+  }catch(error){fail('Attachment type validation behavior test failed: '+error.message);}
+}
+if (!html.includes("if(file&&!isAllowedAttachment(file,key))") || !html.includes("if(f&&!isAllowedAttachment(f,'submissions'))")) fail('All attachment forms must enforce the allowed file types.');
+
+if (!html.includes('Files are not uploaded or included in JSON backups.')) fail('Attachment storage must be clearly described as device-only.');
+
 const photoKeyStart=html.indexOf('function makePhotoStorageKey(owner){');
 const photoKeyEnd=photoKeyStart<0?-1:html.indexOf('}',photoKeyStart);
 const photoKeySource=photoKeyStart<0||photoKeyEnd<0?'':html.slice(photoKeyStart,photoKeyEnd+1);

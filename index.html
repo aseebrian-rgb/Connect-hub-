@@ -69,10 +69,10 @@
           </div></div><div class="panel"><h2>Stay connected</h2><p class="muted" style="font-size:13px;margin-bottom:0">Check this dashboard for course updates, lecture announcements and academic activities.</p></div></div>
         </div>
       </section>
-      <section class="page" id="learning"><div class="page-title"><h1>Learning materials</h1><p>Lecturers can add course resources. Students can open the saved resource list on this device.</p></div><div class="panel" id="materialCreate" style="display:none"><h2>Add learning material</h2><form id="materialForm"><div class="form-row"><div class="field"><label>Title</label><input id="materialTitle" required placeholder="Lecture notes"></div><div class="field"><label>Course / unit</label><input id="materialCourse" required placeholder="PHY 101"></div></div><div class="field"><label>Resource link (optional)</label><input id="materialUrl" type="url" placeholder="https://..."></div><button class="primary">Add material</button></form></div><div class="panel"><div class="panel-head"><h2>Published resources</h2></div><div id="materialList" class="empty">No learning materials have been added.</div></div></section>
+      <section class="page" id="learning"><div class="page-title"><h1>Learning materials</h1><p>Lecturers can add course resources. Students can open the saved resource list on this device.</p></div><div class="panel" id="materialCreate" style="display:none"><h2>Add learning material</h2><form id="materialForm"><div class="form-row"><div class="field"><label>Title</label><input id="materialTitle" required placeholder="Lecture notes"></div><div class="field"><label>Course / unit</label><input id="materialCourse" required placeholder="PHY 101"></div></div><div class="field"><label>Resource link (optional)</label><input id="materialUrl" type="url" placeholder="https://..."></div><div class="field"><label for="materialFile">Upload PDF, Word or PowerPoint (optional, max 20 MB)</label><input id="materialFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx"></div><p class="notice">Files are saved on this device for offline access. They are not uploaded or included in JSON backups.</p><button class="primary">Add material</button></form></div><div class="panel"><div class="panel-head"><h2>Published resources</h2></div><div id="materialList" class="empty">No learning materials have been added.</div></div></section>
       <section class="page" id="lectures"><div class="page-title"><h1>Live lectures</h1><p>Find scheduled classes and connect with your lecturers.</p></div><div class="panel"><div class="panel-head"><h2>Scheduled lecture rooms</h2><span class="pill soon" id="lectureCountBadge">0 sessions</span></div><div id="lectureEmptyState" class="empty">There are no lectures scheduled right now.</div><div id="lectureFormWrap" style="display:none;margin-top:20px"><h2 style="font-size:16px;margin-bottom:14px">Schedule a lecture</h2><form id="lectureForm"><div class="form-row"><div class="field"><label for="lectureTitle">Lecture title</label><input id="lectureTitle" required placeholder="e.g. Introduction to Physics"></div><div class="field"><label for="lectureCourse">Course / unit</label><input id="lectureCourse" required placeholder="e.g. PHY 101"></div></div><div class="form-row"><div class="field"><label for="lectureDate">Date</label><input id="lectureDate" type="date" required></div><div class="field"><label for="lectureTime">Time</label><input id="lectureTime" type="time" required></div></div><div class="field"><label for="lectureQuality">Live video quality</label><select id="lectureQuality"><option value="720" selected>HD · 720p (recommended)</option><option value="1080">Full HD · 1080p (strong internet)</option><option value="480">Standard · 480p</option><option value="360">Low data · 360p</option></select></div><div class="field"><label for="lectureMeetingUrl">External meeting link (optional)</label><input id="lectureMeetingUrl" type="url" placeholder="Leave blank to create a ConnectHub Jitsi room"></div><button class="primary" type="submit">Schedule lecture</button><p class="notice">Choose 720p HD by default, 1080p on strong connections, or 360p/480p to save data. Camera starts off; participants can enable it or use audio-only mode in the meeting controls. Actual quality depends on device, network and meeting conditions.</p></form></div></div></section>
       <section class="page" id="timetable"><div class="page-title"><h1>Academic timetable</h1><p>Add and view class sessions in this browser.</p></div><div class="panel" id="timetableCreate" style="display:none"><h2>Add timetable event</h2><form id="timetableForm"><div class="form-row"><div class="field"><label>Unit / event</label><input id="eventTitle" required placeholder="PHY 101 Lecture"></div><div class="field"><label>Day</label><select id="eventDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div></div><div class="form-row"><div class="field"><label>Start time</label><input id="eventStart" type="time" required></div><div class="field"><label>End time</label><input id="eventEnd" type="time" required></div></div><div class="field"><label>Venue</label><input id="eventVenue" placeholder="Lecture room"></div><button class="primary">Save timetable event</button></form></div><div class="panel"><h2>Weekly schedule</h2><div id="timetableList" class="empty">No timetable events have been added.</div></div></section>
-      <section class="page" id="assignments"><div class="page-title"><h1>Assignments</h1><p>Lecturers can publish tasks; students can track deadlines.</p></div><div class="panel" id="assignmentCreate" style="display:none"><h2>Post assignment</h2><form id="assignmentForm"><div class="form-row"><div class="field"><label>Assignment title</label><input id="assignmentTitle" required></div><div class="field"><label>Course / unit</label><input id="assignmentCourse" required></div></div><div class="field"><label>Due date</label><input id="assignmentDue" type="date" required></div><button class="primary">Publish assignment</button></form></div><div class="panel"><h2>Coursework</h2><div id="assignmentList" class="empty">No assignments have been posted.</div></div></section>
+      <section class="page" id="assignments"><div class="page-title"><h1>Assignments</h1><p>Lecturers can publish tasks; students can track deadlines.</p></div><div class="panel" id="assignmentCreate" style="display:none"><h2>Post assignment</h2><form id="assignmentForm"><div class="form-row"><div class="field"><label>Assignment title</label><input id="assignmentTitle" required></div><div class="field"><label>Course / unit</label><input id="assignmentCourse" required></div></div><div class="field"><label>Due date</label><input id="assignmentDue" type="date" required></div><div class="field"><label for="assignmentFile">Attach instructions or worksheet (optional, max 20 MB)</label><input id="assignmentFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx"></div><button class="primary">Publish assignment</button></form></div><div class="panel"><h2>Coursework</h2><div id="assignmentList" class="empty">No assignments have been posted.</div></div></section>
       <section class="page" id="exams"><div class="page-title"><h1>Examinations</h1><p>Publish and view examination announcements.</p></div><div class="panel" id="examCreate" style="display:none"><h2>Create examination notice</h2><form id="examForm"><div class="form-row"><div class="field"><label>Examination title</label><input id="examTitle" required></div><div class="field"><label>Course / unit</label><input id="examCourse" required></div></div><div class="form-row"><div class="field"><label>Date</label><input id="examDate" type="date" required></div><div class="field"><label>Time</label><input id="examTime" type="time" required></div></div><button class="primary">Publish examination</button></form></div><div class="panel"><h2>Examination notices</h2><div id="examList" class="empty">No examinations are currently listed.</div></div></section>
       <section class="page" id="discussion"><div class="page-title"><h1>University discussions</h1><p>Share questions, ideas and academic conversations with your learning community.</p></div><div class="panel"><form id="discussionForm"><div class="field"><label for="discussionTopic">Discussion topic</label><input id="discussionTopic" required maxlength="120" placeholder="e.g. Understanding Newton’s laws"></div><div class="field"><label for="discussionBody">Your message</label><textarea id="discussionBody" required rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" placeholder="Start a respectful academic discussion…"></textarea></div><button class="primary">Post discussion</button></form></div><div class="panel"><div class="panel-head"><h2>Recent discussions</h2><span class="muted">This device preview</span></div><div id="discussionList" class="empty">No discussions yet. Start the conversation.</div></div></section>
 <section class="page" id="notifications"><div class="page-title"><h1>Notifications</h1><p>Keep track of academic updates and important reminders.</p></div><div class="panel"><div class="panel-head"><h2>Activity centre</h2><button class="secondary" id="clearNotifications" type="button">Clear preview</button></div><div id="notificationList" class="empty">You're all caught up.</div></div></section>
@@ -87,7 +87,7 @@
     <input id="deviceImportFile" type="file" accept="application/json,.json" hidden>
   </div>
   <p class="muted" id="deviceDataStatus" role="status" aria-live="polite"></p>
-  <p class="muted" style="font-size:12px">Profile photos are stored separately in this device’s browser storage and are not included in this JSON backup. Keep exported files somewhere private.</p>
+  <p class="muted" style="font-size:12px">Profile photos and uploaded file attachments are stored separately in this device’s browser storage and are not included in this JSON backup. Keep exported files somewhere private.</p>
 </div></section>
     </main>
   </div>
@@ -112,9 +112,9 @@
     if(lectureBadge) lectureBadge.textContent=lectures.length+" session"+(lectures.length===1?"":"s");
     const validMeetingLink=value=>{try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}};
     list("lectureList",lectures,x=>{let link=validMeetingLink(x.meeting_url||x.meetingUrl||"");const isJitsi=!!(link&&new URL(link).hostname==="meet.jit.si");const savedQuality=Number((link.match(/(?:#|&)config\.resolution=(\d+)/)||[])[1]);const quality=[360,480,720,1080].includes(savedQuality)?savedQuality:([360,480,720,1080].includes(Number(x.video_quality))?Number(x.video_quality):720);if(isJitsi&&!link.includes("config.resolution="))link+="#config.resolution="+quality+"&config.startWithVideoMuted=true";return '<div class="lecture"><div class="lecture-icon">🎥</div><div class="lecture-info"><strong>'+esc(x.title||"Untitled lecture")+'</strong><small>'+esc(x.course||"Course not set")+' · '+esc(x.date||"Date pending")+' · '+esc(x.time||"Time pending")+(isJitsi?' · '+quality+'p video':'')+'</small></div>'+(link?'<a class="secondary" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Join lecture</a>':'<span class="pill soon">Room link pending</span>')+'</div>'});
-    list('materialList',materials,x=>'<div class="lecture"><div class="lecture-icon">📚</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+'</small></div>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open</a>':'')+'</div>');
+    list('materialList',materials,x=>'<div class="lecture"><div class="lecture-icon">📚</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+'</small>'+deviceFileActions(x)+'</div>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open link</a>':'')+'</div>');
     list('timetableList',eventOrder,x=>'<div class="lecture"><div class="lecture-info"><strong>'+esc(x.day)+' · '+esc(x.title)+'</strong><small>'+esc(x.start)+'–'+esc(x.end)+' · '+esc(x.venue||'Venue not set')+'</small></div></div>');
-    list('assignmentList',[...assignments].sort((a,b)=>String(a.due||'9999-99-99').localeCompare(String(b.due||'9999-99-99'))),x=>'<div class="lecture"><div class="lecture-icon">📝</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+' · Due '+esc(x.due)+'</small></div></div>');
+    list('assignmentList',[...assignments].sort((a,b)=>String(a.due||'9999-99-99').localeCompare(String(b.due||'9999-99-99'))),x=>'<div class="lecture"><div class="lecture-icon">📝</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+' · Due '+esc(x.due)+'</small>'+deviceFileActions(x)+'</div></div>');
     list('examList',[...exams].sort((a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||String(a.time||'').localeCompare(String(b.time||''))),x=>'<div class="lecture"><div class="lecture-icon">✓</div><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.course)+' · '+esc(x.date)+' at '+esc(x.time)+'</small></div></div>');
     document.querySelectorAll('.stat strong').forEach((el,i)=>el.textContent=[materials.length,lectures.length,assignments.length,exams.length][i]);
     const first=document.getElementById("upcomingLectureList");
@@ -133,11 +133,116 @@
     document.getElementById('quickAction').onclick=()=>go('learning');
   }
   document.getElementById('roleSelect').disabled=true;
-  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',e=>{
+  const FILE_DB='connecthub-device-profile',FILE_STORE='settings';
+  function makeAttachmentKey(owner,id){return 'attachment:'+(owner||'guest')+':'+id;}
+  function isAttachmentOwnedBy(key,owner){return typeof key==='string'&&key.startsWith('attachment:'+(owner||'guest')+':');}
+  function isAllowedAttachment(file,scope){
+    if(!file||typeof file.name!=='string')return false;
+    const extension=file.name.split('.').pop().toLowerCase();
+    const allowed=scope==='submissions'?['pdf','doc','docx','ppt','pptx','txt']:['pdf','doc','docx','ppt','pptx'];
+    return allowed.includes(extension);
+  }
+  function openAttachmentDb(){
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open(FILE_DB,1);
+      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(FILE_STORE))request.result.createObjectStore(FILE_STORE);};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error||new Error('Could not open device file storage.'));
+    });
+  }
+  async function saveDeviceAttachment(file){
+    const owner=localStorage.getItem('ch_local_data_owner')||'guest';
+    const id=makeAttachmentKey(owner,Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10));
+    const db=await openAttachmentDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(FILE_STORE,'readwrite');
+      tx.objectStore(FILE_STORE).put(file,id);
+      tx.oncomplete=()=>{db.close();resolve(id);};
+      tx.onerror=()=>{const error=tx.error;db.close();reject(error||new Error('Could not save this file on the device.'));};
+      tx.onabort=()=>{const error=tx.error;db.close();reject(error||new Error('Device file storage was interrupted.'));};
+    });
+  }
+  async function readDeviceAttachment(key){
+    const owner=localStorage.getItem('ch_local_data_owner')||'guest';
+    if(!isAttachmentOwnedBy(key,owner))throw new Error('This file belongs to a different local workspace.');
+    const db=await openAttachmentDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(FILE_STORE,'readonly'),request=tx.objectStore(FILE_STORE).get(key);
+      request.onsuccess=()=>{const value=request.result||null;db.close();resolve(value);};
+      request.onerror=()=>{const error=request.error;db.close();reject(error||new Error('Could not read this device file.'));};
+    });
+  }
+  async function deleteDeviceAttachment(key){
+    const owner=localStorage.getItem('ch_local_data_owner')||'guest';
+    if(typeof key!=='string'||!key.startsWith('attachment:'+owner+':'))return;
+    const db=await openAttachmentDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(FILE_STORE,'readwrite');tx.objectStore(FILE_STORE).delete(key);
+      tx.oncomplete=()=>{db.close();resolve();};
+      tx.onerror=()=>{const error=tx.error;db.close();reject(error||new Error('Could not remove the saved file.'));};
+    });
+  }
+  window.ConnectHubFiles={store:saveDeviceAttachment,read:readDeviceAttachment,remove:deleteDeviceAttachment};
+  const formatFileSize=size=>!Number(size)?'':size<1024?size+' B':size<1024*1024?(size/1024).toFixed(1)+' KB':(size/1024/1024).toFixed(1)+' MB';
+  function deviceFileActions(item){
+    if(!item.fileKey)return '';
+    const owner=localStorage.getItem('ch_local_data_owner')||'guest';
+    if(!isAttachmentOwnedBy(item.fileKey,owner))return '<small class="muted">Attachment belongs to another local workspace.</small>';
+    const name=item.fileName||item.file||'Attachment',key=item.fileKey;
+    const isPdf=item.fileType==='application/pdf'||/\.pdf$/i.test(name);
+    return '<div class="attachment-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><small>📎 '+esc(name)+(item.fileSize?' · '+esc(formatFileSize(item.fileSize)):'')+'</small>'+(isPdf?'<button type="button" class="secondary" data-local-file-key="'+esc(key)+'" data-local-file-name="'+esc(name)+'" data-local-file-mode="view">View PDF</button>':'')+'<button type="button" class="secondary" data-local-file-key="'+esc(key)+'" data-local-file-name="'+esc(name)+'" data-local-file-mode="download">Download</button></div>';
+  }
+  let activeDeviceFileUrl='';
+  function releaseDeviceFilePreview(){
+    if(activeDeviceFileUrl)URL.revokeObjectURL(activeDeviceFileUrl);
+    activeDeviceFileUrl='';
+    const frame=document.getElementById('deviceFileFrame');if(frame)frame.src='about:blank';
+  }
+  async function openDeviceAttachment(key,name,mode){
+    try{
+      const blob=await readDeviceAttachment(key);
+      if(!blob){alert('This attachment is not stored on this device. It may not have been included in a backup restore.');return;}
+      const isPdf=blob.type==='application/pdf'||/\.pdf$/i.test(name||'');
+      if(mode==='view'&&isPdf){
+        const dialog=document.getElementById('deviceFilePreview');
+        if(!dialog||typeof dialog.showModal!=='function'){mode='download';}
+        else{
+          if(dialog.open)dialog.close();
+          releaseDeviceFilePreview();
+          activeDeviceFileUrl=URL.createObjectURL(blob);
+          document.getElementById('deviceFileTitle').textContent=name||'PDF preview';
+          document.getElementById('deviceFileFrame').src=activeDeviceFileUrl;
+          dialog.showModal();return;
+        }
+      }
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download=name||'attachment';document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(error){alert(error?.message||'Could not open this saved attachment.');}
+  }
+  document.addEventListener('click',event=>{
+    if(event.target.closest('#closeDeviceFilePreview'))document.getElementById('deviceFilePreview')?.close();
+    const button=event.target.closest('[data-local-file-key]');
+    if(button)openDeviceAttachment(button.dataset.localFileKey,button.dataset.localFileName,button.dataset.localFileMode);
+  });
+  document.addEventListener('DOMContentLoaded',()=>{
+    const dialog=document.getElementById('deviceFilePreview');
+    if(dialog)dialog.addEventListener('close',releaseDeviceFilePreview);
+  });
+  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',async e=>{
     e.preventDefault();let item;
     try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}
-    const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();
-    alert('Saved on this device. Cloud backup is disabled.');
+    const fileInput=e.target.querySelector('input[type="file"]'),file=fileInput?.files?.[0];
+    if(key==='materials'&&!item.url&&!file){alert('Add a resource link or upload a file.');return;}
+    if(file&&!isAllowedAttachment(file,key)){alert('Choose a PDF, Word or PowerPoint file.');return;}
+    if(file){
+      if(file.size>20*1024*1024){alert('Files must be 20 MB or smaller.');return;}
+      try{item.fileKey=await saveDeviceAttachment(file);item.fileName=file.name;item.fileType=file.type;item.fileSize=file.size;item.file=file.name;}
+      catch(error){alert(error?.message||'Could not save the file on this device.');return;}
+    }
+    try{const data=read(key);data.unshift(item);save(key,data);}
+    catch(error){if(item.fileKey)await deleteDeviceAttachment(item.fileKey);alert(error?.message||'Could not save this item on the device.');return;}
+    e.target.reset();refresh();alert('Saved on this device. Cloud backup is disabled.');
   });
   bind("lectureForm","lectures",()=>{const meeting=lectureMeetingUrl.value.trim();if(meeting){let parsed;try{parsed=new URL(meeting);}catch{throw new Error("Enter a valid online lecture link.");}if(!["https:","http:"].includes(parsed.protocol))throw new Error("The lecture link must begin with http:// or https://.");}const date=lectureDate.value;if(date&&date<new Date().toISOString().slice(0,10))throw new Error("Choose today or a future date for the lecture.");const roomSlug=(lectureTitle.value+"-"+lectureCourse.value+"-"+date).normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48);const quality=Number(document.getElementById("lectureQuality").value)||720;const roomLink=meeting||("https://meet.jit.si/ConnectHub-"+roomSlug+"-"+Math.random().toString(36).slice(2,8)+"#config.resolution="+quality+"&config.startWithVideoMuted=true");return {title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),date,time:lectureTime.value,status:"Scheduled",video_quality:quality,meeting_url:roomLink};});
   bind('materialForm','materials',()=>({title:materialTitle.value.trim(),course:materialCourse.value.trim(),url:materialUrl.value.trim()}));
@@ -342,7 +447,7 @@ body.large-text{font-size:18px}
  ['courses','attendance','messages','admin'].forEach((id,i)=>addNav(id,['Courses','Attendance','Messages','Administration'][i],['▤','✓','✉','⚙'][i]));
  // Student assignment submission interface.
  const assignmentPanel=$('assignments').querySelector('.panel:last-child');
- if(assignmentPanel&&!$('submissionPanel')){const p=document.createElement('div');p.className='panel';p.id='submissionPanel';p.innerHTML='<h2>Submit coursework preview</h2><form id="submissionForm"><div class="field"><label>Assignment title</label><input id="submissionTitle" required placeholder="Enter the assignment title"></div><div class="field"><label>Your response</label><textarea id="submissionText" rows="4" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" placeholder="Write your response or submission notes"></textarea></div><div class="field"><label>Attachment (optional)</label><input id="submissionFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"></div><button class="primary">Save submission preview</button></form><p class="notice">This saves text and the selected filename only on this device; no file is uploaded.</p>';assignmentPanel.after(p)}
+ if(assignmentPanel&&!$('submissionPanel')){const p=document.createElement('div');p.className='panel';p.id='submissionPanel';p.innerHTML='<h2>Submit coursework preview</h2><form id="submissionForm"><div class="field"><label>Assignment title</label><input id="submissionTitle" required placeholder="Enter the assignment title"></div><div class="field"><label>Your response</label><textarea id="submissionText" rows="4" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" placeholder="Write your response or submission notes"></textarea></div><div class="field"><label>Attachment (optional)</label><input id="submissionFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"></div><button class="primary">Save submission preview</button></form><p class="notice">Your response and attachment are saved on this device. Files are not uploaded or included in JSON backups.</p>';assignmentPanel.after(p)}
  // Examination creation includes editable questions; student attempt preview.
  const examPanel=$('exams').querySelector('.panel:last-child');
  if(examPanel&&!$('examBuilder')){const p=document.createElement('div');p.className='panel';p.id='examBuilder';p.innerHTML='<h2>Examination question builder preview</h2><form id="questionForm"><div class="field"><label>Question</label><textarea id="questionText" rows="2" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><div class="field"><label>Question type</label><select id="questionType"><option>Multiple choice</option><option>Short answer</option><option>Long answer</option></select></div><div class="form-row"><div class="field"><label>Option A (if applicable)</label><input id="optionA"></div><div class="field"><label>Option B</label><input id="optionB"></div></div><div class="form-row"><div class="field"><label>Option C</label><input id="optionC"></div><div class="field"><label>Option D</label><input id="optionD"></div></div><button class="primary">Add question</button></form><div id="questionList" class="empty" style="margin-top:14px">No questions created.</div></div>';examPanel.after(p)}
@@ -359,7 +464,16 @@ body.large-text{font-size:18px}
  $('messageForm').addEventListener('submit',e=>{e.preventDefault();const a=read('messages');a.unshift({to:$('messageTo').value.trim(),body:$('messageBody').value.trim(),date:new Date().toLocaleString()});write('messages',a);e.target.reset();renderMessages();toast('Message saved in this device preview')});
  function renderMessages(){const a=read('messages'),el=$('messageList');el.className=a.length?'':'empty';el.innerHTML=a.length?a.map(x=>'<div class="lecture"><div class="lecture-icon">✉</div><div class="lecture-info"><strong>To: '+esc(x.to)+'</strong><small>'+esc(x.date)+'</small><p>'+esc(x.body)+'</p></div></div>').join(''):'No messages yet.'}
  // Coursework submission saves metadata only.
- $('submissionForm').addEventListener('submit',e=>{e.preventDefault();const f=$('submissionFile').files[0],a=read('submissions');a.unshift({title:$('submissionTitle').value.trim(),text:$('submissionText').value.trim(),file:f?f.name:'',date:new Date().toLocaleString()});write('submissions',a);e.target.reset();toast('Submission preview saved locally')});
+ $('submissionForm').addEventListener('submit',async e=>{
+   e.preventDefault();const f=$('submissionFile').files[0],a=read('submissions');
+   if(f&&!isAllowedAttachment(f,'submissions')){alert('Choose a PDF, Word, PowerPoint or TXT file.');return;}
+   if(f&&f.size>20*1024*1024){alert('Files must be 20 MB or smaller.');return;}
+   let fileKey='';
+   if(f){try{fileKey=await saveDeviceAttachment(f);}catch(error){alert(error?.message||'Could not save the attachment on this device.');return;}}
+   const item={title:$('submissionTitle').value.trim(),text:$('submissionText').value.trim(),file:f?f.name:'',fileName:f?f.name:'',fileKey,fileType:f?.type||'',fileSize:f?.size||0,date:new Date().toLocaleString()};
+   try{a.unshift(item);write('submissions',a);}catch(error){if(fileKey)await deleteDeviceAttachment(fileKey);alert(error?.message||'Could not save the submission.');return;}
+   e.target.reset();renderSubmissions();toast('Submission and attachment saved on this device');
+ });
  // Question builder
  $('questionForm').addEventListener('submit',e=>{e.preventDefault();const a=read('questions');a.push({q:$('questionText').value.trim(),type:$('questionType').value,options:[$('optionA').value,$('optionB').value,$('optionC').value,$('optionD').value].filter(Boolean)});write('questions',a);e.target.reset();renderQuestions();toast('Question added to preview')});
  function renderQuestions(){const a=read('questions'),el=$('questionList');el.className=a.length?'':'empty';el.innerHTML=a.length?a.map((x,i)=>'<div class="lecture"><div class="lecture-info"><strong>Q'+(i+1)+'. '+esc(x.q)+'</strong><small>'+esc(x.type)+(x.options.length?' · '+x.options.map(esc).join(' / '):'')+'</small></div></div>').join(''):'No questions created.'}
@@ -520,9 +634,9 @@ body.large-text{font-size:18px}
  const assignment=$('assignments'), studentPanel=$('submissionPanel');
  const review=document.createElement('div');review.className='panel';review.id='submissionReviewPanel';review.innerHTML='<h2>Submission review</h2><div id="submissionReviewList" class="empty">No student submission previews yet.</div>';studentPanel.after(review);
  function submissions(){try{return JSON.parse(localStorage.getItem('ch_submissions')||'[]')}catch{return[]}}
- function renderSubmissions(){const a=submissions(),student=role.value==='Student',el=$('submissionReviewList');review.style.display=student?'none':'block';studentPanel.style.display=student?'block':'none';if(!student){el.className=a.length?'':'empty';el.innerHTML=a.length?a.map((x,i)=>'<article class="lecture"><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date)+' · '+esc(x.file||'No attachment')+'</small><p>'+esc(x.text)+'</p><label class="field">Feedback<textarea data-feedback="'+i+'" rows="2" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px">'+esc(x.feedback||'')+'</textarea></label><button class="secondary" data-save-feedback="'+i+'">Save feedback preview</button></div></article>').join(''):'No student submission previews yet.'}else{const mine=$('submissionPanel');let status=$('mySubmissionList');if(!status){status=document.createElement('div');status.id='mySubmissionList';status.className='panel';status.innerHTML='<h2>My submission previews</h2><div id="mySubmissionItems" class="empty">No submissions yet.</div>';mine.after(status)}status.style.display=student?'block':'none';const items=$('mySubmissionItems');items.className=a.length?'':'empty';items.innerHTML=a.length?a.map(x=>'<div class="lecture"><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date)+' · '+esc(x.file||'No attachment')+'</small><p>'+esc(x.feedback?'Feedback: '+x.feedback:'Awaiting feedback in this preview')+'</p></div></div>').join(''):'No submissions yet.'}}
+ function renderSubmissions(){const a=submissions(),student=role.value==='Student',el=$('submissionReviewList');review.style.display=student?'none':'block';studentPanel.style.display=student?'block':'none';if(!student){el.className=a.length?'':'empty';el.innerHTML=a.length?a.map((x,i)=>'<article class="lecture"><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date)+' · '+esc(x.file||'No attachment')+'</small>'+deviceFileActions(x)+'<p>'+esc(x.text)+'</p><label class="field">Feedback<textarea data-feedback="'+i+'" rows="2" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px">'+esc(x.feedback||'')+'</textarea></label><button class="secondary" data-save-feedback="'+i+'">Save feedback preview</button></div></article>').join(''):'No student submission previews yet.'}else{const mine=$('submissionPanel');let status=$('mySubmissionList');if(!status){status=document.createElement('div');status.id='mySubmissionList';status.className='panel';status.innerHTML='<h2>My submission previews</h2><div id="mySubmissionItems" class="empty">No submissions yet.</div>';mine.after(status)}status.style.display=student?'block':'none';const items=$('mySubmissionItems');items.className=a.length?'':'empty';items.innerHTML=a.length?a.map(x=>'<div class="lecture"><div class="lecture-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date)+' · '+esc(x.file||'No attachment')+'</small>'+deviceFileActions(x)+'<p>'+esc(x.feedback?'Feedback: '+x.feedback:'Awaiting feedback in this preview')+'</p></div></div>').join(''):'No submissions yet.'}}
  $('submissionReviewList').addEventListener('click',e=>{const b=e.target.closest('[data-save-feedback]');if(!b)return;const a=submissions(),i=Number(b.dataset.saveFeedback);if(!a[i])return;a[i].feedback=$('submissionReviewList').querySelector('[data-feedback="'+i+'"]').value;write('submissions',a);renderSubmissions();toast('Feedback saved in this browser preview')});
- $('submissionForm').addEventListener('submit',()=>setTimeout(()=>{renderSubmissions();toast('Your submission is listed in My submission previews')},0));
+ 
  role.addEventListener('change',renderSubmissions);renderSubmissions();
  // Add a visible notice that preview data is device-local and can be cleared with browser data.
  if(!$('previewDataNotice')){const n=document.createElement('p');n.id='previewDataNotice';n.className='notice';n.textContent='Preview data is stored in this browser only. Clearing this browser’s site data may erase it; it is not synced to other devices.';$('settings').append(n)}
@@ -943,5 +1057,10 @@ body.large-text{font-size:18px}
  });
 })();
 </script>
+<dialog id="deviceFilePreview" style="width:min(96vw,900px);height:min(90vh,760px);max-width:96vw;max-height:90vh;border:0;border-radius:14px;padding:12px;background:var(--panel);color:var(--text)">
+  <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><strong id="deviceFileTitle">PDF preview</strong><button type="button" class="secondary" id="closeDeviceFilePreview">Close</button></div>
+  <iframe id="deviceFileFrame" title="Offline PDF preview" style="width:100%;height:calc(100% - 54px);border:0;background:#fff"></iframe>
+</dialog>
+<style>#deviceFilePreview::backdrop{background:rgba(0,0,0,.68)}#deviceFilePreview{box-shadow:0 20px 70px rgba(0,0,0,.35)}</style>
 </body>
 </html>
