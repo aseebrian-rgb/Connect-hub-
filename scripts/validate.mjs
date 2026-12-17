@@ -11,7 +11,7 @@ if (!/async create\(tableName, rowData\)\s*\{\s*\/\/ Never attempt a cloud write
 if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !backend.includes('meetingLink:')) {
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
-if (!backend.includes('delete input.course;') || !/course_id:\s*rowData\.course_id\s*\|\|\s*rowData\.courseId\s*\|\|\s*rowData\.course/.test(backend)) {
+if (!backend.includes('delete input.course;') || !backend.includes('course_id: rowData.course_id || rowData.courseId || rowData.course,')) {
   fail('Lecture course values must map to course_id without sending the unsupported course alias.');
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
