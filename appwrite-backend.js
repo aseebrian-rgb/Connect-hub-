@@ -135,17 +135,42 @@ export const ConnectHubBackend = {
     // A stable file ID lets other signed-in users retrieve the picture without
     // exposing private account preferences or adding a column to the Users table.
     const fileId = user.$id;
-    try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId }); } catch {}
-    const uploaded = await storage.createFile({
-      bucketId: STORAGE_BUCKET_ID,
-      fileId: ID.custom(fileId),
-      file,
-      permissions: [
-        Permission.read(Role.users()),
-        Permission.update(Role.user(user.$id)),
-        Permission.delete(Role.user(user.$id))
-      ]
-    });
+    // Only ignore a missing old photo. Do not hide permission or network
+    // failures here: doing so can make the later createFile error misleading.
+    try {
+      await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId });
+    } catch (error) {
+      if (Number(error?.code) !== 404) {
+        throw new Error(
+          "Could not replace the existing profile picture. Appwrite rejected deletion: " +
+          (error?.message || "check this file's owner permissions.")
+        );
+      }
+    }
+
+    let uploaded;
+    try {
+      uploaded = await storage.createFile({
+        bucketId: STORAGE_BUCKET_ID,
+        fileId: ID.custom(fileId),
+        file,
+        permissions: [
+          Permission.read(Role.users()),
+          Permission.update(Role.user(user.$id)),
+          Permission.delete(Role.user(user.$id))
+        ]
+      });
+    } catch (error) {
+      const message = error?.message || "Unknown Appwrite Storage error.";
+      if (/permission.*create|create.*permission|not authorized|unauthorized/i.test(message)) {
+        throw new Error(
+          "Appwrite denied file creation. The Storage bucket must grant All users → Create " +
+          "and File security must be enabled. File-level permissions cannot replace the " +
+          "bucket-level Create permission. Original error: " + message
+        );
+      }
+      throw error;
+    }
     const url = storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }).toString();
     return { fileId: uploaded.$id, url };
   },
