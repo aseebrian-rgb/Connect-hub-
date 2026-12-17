@@ -18,6 +18,10 @@ const roleMarkup=roleStart<0||roleEnd<0?'':html.slice(roleStart,roleEnd);
 if (!roleMarkup.includes('disabled') || roleMarkup.includes('value="Lecturer"') || roleMarkup.includes('value="Administrator"')) fail('Unverified staff and administrator dashboard roles must not be selectable.');
 if (!html.includes("function setRole(role){\n    role='Student';") || !html.includes("function applyRole(r){r='Student'")) fail('Role previews must not grant unverified staff or administrator controls.');
 if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) fail('Device-only records must be separated when multiple accounts use one device.');
+const serviceWorker = fs.readFileSync('sw.js', 'utf8');
+if (!serviceWorker.includes('if(url.origin!==self.location.origin)return;')) fail('Service worker must bypass cross-origin API and CDN requests.');
+if (!serviceWorker.includes("if(request.mode==='navigate')")) fail('Offline app-shell fallback must be limited to navigation requests.');
+
 
 
 const markup = html.split(/<script\b/i, 1)[0];
