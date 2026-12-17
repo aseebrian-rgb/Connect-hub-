@@ -248,10 +248,10 @@ export const ConnectHubBackend = {
       const meetingUrl = String(rowData.meeting_url || rowData.meetingUrl || rowData.meetingLink || "").trim();
       if (!title) throw new Error("A lecture title is required.");
       if (!courseId) throw new Error("A course/unit ID is required. Check the course_id field in the Appwrite Lectures table.");
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(scheduledDate) || Number.isNaN(Date.parse(scheduledDate + "T00:00:00"))) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate) || Number.isNaN(Date.parse(scheduledDate + "T00:00:00"))) {
         throw new Error("Choose a valid lecture date.");
       }
-      if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(scheduledTime)) throw new Error("Choose a valid lecture time.");
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(scheduledTime)) throw new Error("Choose a valid lecture time.");
       let parsedMeetingUrl;
       try { parsedMeetingUrl = new URL(meetingUrl); } catch { throw new Error("A valid lecture room URL is required."); }
       if (parsedMeetingUrl.protocol !== "https:") throw new Error("Lecture room links must use HTTPS.");
