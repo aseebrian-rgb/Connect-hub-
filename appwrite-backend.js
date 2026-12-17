@@ -132,9 +132,13 @@ export const ConnectHubBackend = {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
     if (file.size > 2 * 1024 * 1024) throw new Error("Profile pictures must be 2 MB or smaller.");
     const user = await account.get();
+    // A stable file ID lets other signed-in users retrieve the picture without
+    // exposing private account preferences or adding a column to the Users table.
+    const fileId = user.$id;
+    try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId }); } catch {}
     const uploaded = await storage.createFile({
       bucketId: STORAGE_BUCKET_ID,
-      fileId: ID.unique(),
+      fileId: ID.custom(fileId),
       file,
       permissions: [
         Permission.read(Role.users()),
@@ -142,35 +146,21 @@ export const ConnectHubBackend = {
         Permission.delete(Role.user(user.$id))
       ]
     });
-    try {
-      await account.updatePrefs({
-        prefs: { ...(user.prefs || {}), profilePhotoFileId: uploaded.$id }
-      });
-    } catch (error) {
-      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }); } catch {}
-      throw error;
-    }
     const url = storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: uploaded.$id }).toString();
     return { fileId: uploaded.$id, url };
   },
 
-  async getProfilePhoto() {
-    const user = await account.get();
-    const fileId = user.prefs?.profilePhotoFileId;
-    if (!fileId) return "";
-    return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId }).toString();
+  async getProfilePhoto(userId) {
+    const id = userId || (await account.get()).$id;
+    if (!id) return "";
+    return storage.getFileView({ bucketId: STORAGE_BUCKET_ID, fileId: id }).toString();
   },
 
   async removeProfilePhoto() {
     const user = await account.get();
-    const fileId = user.prefs?.profilePhotoFileId;
-    await account.updatePrefs({
-      prefs: Object.fromEntries(Object.entries(user.prefs || {}).filter(([key]) => key !== "profilePhotoFileId"))
-    });
-    if (fileId) {
-      try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId }); } catch (error) {
-        // The preference is cleared even if a stale file could not be deleted.
-      }
+    try { await storage.deleteFile({ bucketId: STORAGE_BUCKET_ID, fileId: user.$id }); }
+    catch (error) {
+      if (Number(error?.code) !== 404) throw error;
     }
     return true;
   },
