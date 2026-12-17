@@ -13,6 +13,9 @@ if (!backend.includes('course_id: rowData.course_id || rowData.courseId || rowDa
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
 if (/profiles:\s*["']users|verification:\s*["']users/.test(backend)) fail('Profile and verification data must not be stored in the shared Users table.');
 if (!backend.includes('Profile and verification cloud storage is disabled until a user-scoped schema and access rules are configured.')) fail('Profile and verification cloud writes must fail closed until user-scoped storage is configured.');
+if (!html.includes('roleControl.disabled=true') || !html.includes('enter(user,"Student");') || !html.includes('pending university verification')) {
+  fail('Unverified lecturer and administrator accounts must remain student-level until approval is verified server-side.');
+}
 
 const markup = html.split(/<script\b/i, 1)[0];
 const staticIds = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
