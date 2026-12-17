@@ -59,16 +59,17 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - Commit `4b0e8de` removes the unverified Lecturer/Administrator dashboard choices; lecturer registration remains possible but is kept in the Student workspace.
 - Commit `3b1f253` adds static validation checks to prevent accidental removal of the temporary least-privilege guard.
 - GitHub Actions run #144 passed the frontend validator (including role gating, account-cache isolation, account-scoped device-only profile data, clearing old account caches before revealing the workspace, cross-tab privacy covering and local-preview cleanup), Appwrite backend module syntax, production build, and build-output checks. Run: https://github.com/aseebrian-rgb/Connect-hub-/actions/runs/50007045258
-- The cloud hydration flow records the current Appwrite user ID and clears cached shared academic records when a different account signs in; sign-out resets the hydration flag.
+- Automatic bulk cloud hydration is deliberately disabled because current generic list calls have no verified university/course/user scoping. Account-switch cache cleanup remains in place, but cloud reads must be reintroduced feature by feature after trusted row-level authorization is implemented.
 - Private profile details are stored in account-specific device-only keys. On account changes, the prior account's profile is retained under its own local key when its owner is known, the new account's profile is restored, and stale form fields are cleared before the new workspace is shown. Unassigned legacy profile data is not exposed to the first authenticated account.
 - Local discussion, support, question, examination-attempt and verification previews are cleared on account changes. The app keeps the authentication gate visible and reloads before revealing the new account, preventing stale in-memory lists from remaining on screen.
 - The Appwrite SDK was checked against its current Storage API: client updateFile does not accept new file bytes, so the destructive stable-ID replacement limitation remains documented rather than shipping an invalid workaround.
-- Static validation now checks role gating, cloud cache isolation, account-scoped device-only profile storage, clearing of local previews, and non-destructive profile-photo replacement.
+- Static validation checks role gating, cloud cache isolation, account-scoped device-only profile storage, clearing of local previews, and the deliberate pause on unscoped cloud reads.
+- The ConnectHub AI endpoint now has isolated automated tests for method validation, missing/empty input, request size limits, successful response parsing, and safe handling of provider errors. These tests do not deploy or exercise the live Appwrite Function.
 - This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
 
 ## Verification already observed
 
-- The frontend validation workflow passed for commit `156650bc85697a8429b2104f25b6e208ee37d5ad`.
+- The frontend validation, backend syntax, AI function syntax, production build, and build-output checks passed in GitHub Actions run #157 for commit `29567dafc7b0e491d3520a45bf29be6d975dacc3`. This run also executes the new ConnectHub AI endpoint unit tests through `npm test`.
 - That workflow checks static IDs, navigation targets, inline JavaScript syntax, PWA assets/precache entries, and language options.
 - It does **not** test live Appwrite permissions, multi-user isolation, uploads, or real feature CRUD.
 - PR #1 remains a draft; no production merge or deployment is confirmed by this review.
