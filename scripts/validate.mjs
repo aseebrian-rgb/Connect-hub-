@@ -19,6 +19,33 @@ const roleMarkup=roleStart<0||roleEnd<0?'':html.slice(roleStart,roleEnd);
 if (!roleMarkup.includes('disabled') || roleMarkup.includes('value="Lecturer"') || roleMarkup.includes('value="Administrator"')) fail('Unverified staff and administrator dashboard roles must not be selectable.');
 if (!html.includes("function setRole(role){\n    role='Student';") || !html.includes("function applyRole(r){r='Student'")) fail('Role previews must not grant unverified staff or administrator controls.');
 if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) fail('Device-only records must be separated when multiple accounts use one device.');
+if (html.includes('ConnectHubBackend.uploadProfilePhoto(') || html.includes('ConnectHubBackend.getProfilePhoto(') || html.includes('ConnectHubBackend.removeProfilePhoto(')) fail('Profile photos must remain device-only.');
+if (!html.includes('id="deviceDataPanel"') || !html.includes('id="exportDeviceData"') || !html.includes('id="chooseDeviceImport"')) fail('Device-only workspace export and restore controls must be present.');
+if (!html.includes("!key.startsWith('ch_device_data_')") || !html.includes("'ch_profile_photo'")) fail('Device backups must exclude other accounts and profile photos.');
+if (!html.includes("Profile picture saved on this device only. No cloud backup or account upload.")) fail('Profile photo save confirmation must state its local-only behavior.');
+if (!html.includes("id='dashboardLayoutPanel'") || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
+if (!html.includes("id='lowDataMode'") || !html.includes('ch_low_data')) fail('Low-data mode must be available and persist on this device.');
+if (!html.includes("document.querySelector('[data-page=\"attendance\"]').style.display='flex';")) fail('Students must be able to open their attendance overview.');
+if (!html.includes("dashboardOrder=['upcoming-lectures','quick-access','your-learning','stay-connected']")) fail('The default dashboard order must preserve the intended two-column layout.');
+if (!html.includes("dashboardContentGrid.appendChild(section.node)")) fail('Dashboard panels must share a reorderable grid container.');
+const reorderStart=html.indexOf('function reorderDashboardNodes(parent,node,direction){');
+const reorderEnd=reorderStart<0?-1:html.indexOf('\n }',reorderStart);
+const reorderSource=reorderStart<0||reorderEnd<0?'':html.slice(reorderStart,reorderEnd+3);
+if (!reorderSource) fail('Dashboard reordering helper is missing.');
+else {
+  try {
+    const reorder=vm.runInNewContext('('+reorderSource+')');
+    const panels=['upcoming-lectures','quick-access','your-learning','stay-connected'].map(id=>({dataset:{dashboardSection:id}}));
+    const parent={children:panels,insertBefore(node,reference){
+      const current=this.children.indexOf(node);if(current>=0)this.children.splice(current,1);
+      const target=this.children.indexOf(reference);this.children.splice(target,0,node);
+    }};
+    const quickAccess=panels[1],learning=panels[2];
+    if(!reorder(parent,quickAccess,1)||parent.children[1]!==learning||parent.children[2]!==quickAccess)throw new Error('cross-column move failed');
+    if(!reorder(parent,quickAccess,-1)||parent.children[1]!==quickAccess)throw new Error('reverse move failed');
+  } catch(error) { fail('Dashboard reorder behavior test failed: '+error.message); }
+}
+
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const swListeners = {};
 const shellResponse = { source: 'cached-app-shell' };
