@@ -808,10 +808,13 @@ body.large-text{font-size:18px}
     const blob=await readPhoto();
     if(blob)showBlob(blob);
   }
-  restoreDevicePhoto().catch(error=>{
+  const restorePhotoSafely=()=>restoreDevicePhoto().catch(error=>{
     console.warn('Could not restore device profile picture:',error);
     if(help)help.textContent='Device storage could not be opened. Check browser storage settings.';
   });
+  restorePhotoSafely();
+  // The account-local owner is set during sign-in; reload the correct IndexedDB photo then.
+  window.addEventListener('connecthub-authenticated',restorePhotoSafely);
   window.addEventListener('pagehide',()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);});
   const crop=document.createElement('div');crop.id='profileCropEditor';
   crop.innerHTML=`

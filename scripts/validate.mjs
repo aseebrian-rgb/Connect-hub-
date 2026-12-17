@@ -24,6 +24,8 @@ if (!html.includes('id="deviceDataPanel"') || !html.includes('id="exportDeviceDa
 if (!html.includes("!key.startsWith('ch_device_data_')") || !html.includes("'ch_profile_photo'")) fail('Device backups must exclude other accounts and profile photos.');
 if (!html.includes("Profile picture saved on this device only. No cloud backup or account upload.")) fail('Profile photo save confirmation must state its local-only behavior.');
 if (!html.includes("profile-photo:'+(localStorage.getItem('ch_local_data_owner')||'guest')")) fail('Device profile photos must be isolated by the signed-in local workspace.');
+if (!html.includes("window.addEventListener('connecthub-authenticated',restorePhotoSafely)")) fail('The profile photo must reload from the signed-in account workspace after authentication.');
+
 
 if (!html.includes("id='dashboardLayoutPanel'") || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
 if (!html.includes("Array.isArray(savedHidden)") || !html.includes("Array.isArray(savedOrder)")) fail('Imported dashboard preferences must be validated before use.');
