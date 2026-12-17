@@ -37,8 +37,9 @@ else {
       this.children.splice(target,0,node);
     }};
     panels.forEach(panel=>{panel.parentElement=parent;});
-    if(!reorder(parent,panels[1],1)||parent.children[1]!==panels[2]||parent.children[2]!==panels[1]) throw new Error('cross-column move failed');
-    if(!reorder(parent,panels[1],-1)||parent.children[1]!==panels[1]) throw new Error('reverse move failed');
+    const quickAccess=panels[1],learning=panels[2];
+    if(!reorder(parent,quickAccess,1)||parent.children[1]!==learning||parent.children[2]!==quickAccess) throw new Error('cross-column move failed');
+    if(!reorder(parent,quickAccess,-1)||parent.children[1]!==quickAccess) throw new Error('reverse move failed');
   } catch(error) {
     fail('Dashboard reorder behavior test failed: '+error.message);
   }
