@@ -23,7 +23,7 @@
       <div class="brand"><div class="brand-mark">C</div>ConnectHub</div>
     </div>
     <div class="top-actions">
-      <select class="role-select" id="roleSelect" aria-label="Choose dashboard"><option value="Student">Student view</option><option value="Lecturer">Lecturer view</option><option value="Administrator">Administrator view</option></select>
+      <select class="role-select" id="roleSelect" aria-label="Choose dashboard" disabled title="Staff and administrator access requires university verification and approval"><option value="Student">Student view</option></select>
       <button class="secondary" id="signOutButton" type="button" hidden>Sign out</button>
       <button class="avatar" type="button" data-page="profile" title="Open my profile" aria-label="Open my profile">B</button>
     </div>
@@ -78,7 +78,7 @@
 <section class="page" id="notifications"><div class="page-title"><h1>Notifications</h1><p>Keep track of academic updates and important reminders.</p></div><div class="panel"><div class="panel-head"><h2>Activity centre</h2><button class="secondary" id="clearNotifications" type="button">Clear preview</button></div><div id="notificationList" class="empty">You're all caught up.</div></div></section>
 <section class="page" id="profile"><div class="page-title"><h1>My profile</h1><p>Manage the information displayed in your ConnectHub workspace.</p></div><div class="panel"><form id="profileForm"><div class="field"><label for="profilePhoto">Profile picture</label><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div id="profilePhotoPreview" style="width:76px;height:76px;border-radius:50%;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-size:28px;font-weight:800;overflow:hidden">B</div><div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profilePhotoHelp"><small id="profilePhotoHelp" class="muted">Choose a JPG, PNG or WebP image, up to 10 MB. It will sync to your account.</small><br><button class="secondary" id="removeProfilePhoto" type="button" style="margin-top:8px">Remove picture</button></div></div></div><div class="form-row"><div class="field"><label for="profileName">Full name</label><input id="profileName" maxlength="100" placeholder="Your full name"></div><div class="field"><label for="profileUsername">Username</label><input id="profileUsername" maxlength="40" placeholder="@username"></div></div><div class="form-row"><div class="field"><label for="profileUniversity">University</label><input id="profileUniversity" placeholder="Your university"></div><div class="field"><label for="profileCourse">Programme / department</label><input id="profileCourse" placeholder="Your programme"></div></div><div class="field"><label for="profileBio">About me</label><textarea id="profileBio" rows="3" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" maxlength="500" placeholder="A short introduction…"></textarea></div><button class="primary">Save profile preview</button></form><p class="notice">Your profile picture is stored in ConnectHub cloud storage. Other profile details remain a local preview for now.</p></div></section>
 <section class="page" id="support"><div class="page-title"><h1>Help & support</h1><p>Find guidance for using ConnectHub and send a support request.</p></div><div class="content-grid"><div class="panel"><h2>Frequently asked questions</h2><details class="lecture"><summary><strong>How do I join a live lecture?</strong></summary><p class="muted">Open Live lectures and select Join lecture. ConnectHub uses Jitsi Meet rooms; camera starts off to reduce data use. Use audio-only mode from the meeting controls when your connection is weak.</p></details><details class="lecture"><summary><strong>Where can I find course materials?</strong></summary><p class="muted">Open Learning to view resources published for your courses.</p></details><details class="lecture"><summary><strong>How do I submit an assignment?</strong></summary><p class="muted">Open Assignments to view tasks and due dates. Online submission will be connected in a later phase.</p></details><details class="lecture"><summary><strong>How are lecturer accounts approved?</strong></summary><p class="muted">Lecturer access requires institutional verification and university administrator approval.</p></details></div><div class="panel"><h2>Contact support</h2><form id="supportForm"><div class="field"><label for="supportSubject">Subject</label><input id="supportSubject" required placeholder="What do you need help with?"></div><div class="field"><label for="supportMessage">Message</label><textarea id="supportMessage" rows="4" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><button class="primary">Save support request preview</button></form><p class="notice">Requests remain on this device until a support backend is connected.</p></div></div></section>
-<section class="page" id="settings"><div class="page-title"><h1>Settings</h1><p>Basic workspace preferences.</p></div><div class="panel"><h2>Dashboard role</h2><p class="muted">Switch between student, lecturer and administrator preview using the selector at the top.</p><label class="field"><span>Display name</span><input value="Brian" disabled></label><div class="field"><label for="languageSelect">Language</label><select id="languageSelect"><option>English</option><option>Kiswahili</option><option>Français</option></select></div><div class="field"><label for="themeSelect">Appearance</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Automatic</option></select></div><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="compactMode"> Compact dashboard layout</label><div class="notice">These are frontend preview preferences. Account syncing will be added in the backend phase.</div><div class="field" style="margin-top:18px"><strong>App cache</strong><p class="muted">Refresh cached website files if ConnectHub is showing an older version. Your saved records and account data will not be erased.</p><button class="secondary" type="button" id="refreshAppCache">Refresh app cache</button><p class="muted" id="cacheRefreshStatus" role="status"></p></div></div></section>
+<section class="page" id="settings"><div class="page-title"><h1>Settings</h1><p>Basic workspace preferences.</p></div><div class="panel"><h2>Workspace access</h2><p class="muted">Student access is active. Lecturer tools require institutional verification and university approval. Administrator access is provisioned separately by the university.</p><label class="field"><span>Display name</span><input value="Brian" disabled></label><div class="field"><label for="languageSelect">Language</label><select id="languageSelect"><option>English</option><option>Kiswahili</option><option>Français</option></select></div><div class="field"><label for="themeSelect">Appearance</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Automatic</option></select></div><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="compactMode"> Compact dashboard layout</label><div class="notice">These are frontend preview preferences. Account syncing will be added in the backend phase.</div><div class="field" style="margin-top:18px"><strong>App cache</strong><p class="muted">Refresh cached website files if ConnectHub is showing an older version. Your saved records and account data will not be erased.</p><button class="secondary" type="button" id="refreshAppCache">Refresh app cache</button><p class="muted" id="cacheRefreshStatus" role="status"></p></div></div></section>
     </main>
   </div>
 </div>
@@ -113,6 +113,7 @@
   document.getElementById('quickAction').addEventListener('click',()=>go('learning'));
   document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
   function setRole(role){
+    role='Student';
     document.getElementById('roleGreeting').textContent=role.toUpperCase()+' WORKSPACE';
     const staff=role==='Lecturer'||role==='Administrator';
     ['lectureFormWrap','materialCreate','timetableCreate','assignmentCreate','examCreate'].forEach(id=>document.getElementById(id).style.display=staff?'block':'none');
@@ -120,7 +121,12 @@
     document.getElementById('quickAction').onclick=()=>go(role==='Student'?'learning':'lectures');
   }
   document.getElementById('roleSelect').addEventListener('change',e=>setRole(e.target.value));
-  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',async e=>{e.preventDefault();let item;try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();if(window.ConnectHubBackend){try{await window.ConnectHubBackend.saveFeature(key,item);if(key==='lectures'){await loadCloudLectures();}alert('Saved to ConnectHub cloud database.');}catch(error){console.error('ConnectHub cloud save diagnostic',{feature:key,error,name:error?.name,code:error?.code,type:error?.type,message:error?.message,stack:error?.stack});const detail=[error?.name,error?.code?'HTTP '+error.code:'',error?.type||'',error?.message||String(error)].filter(Boolean).join(' | ');alert('Saved on this device, but cloud saving failed. Details: '+detail+' | Feature: '+key+'. Please send me this full message.');}}else{alert('Saved in this browser preview. Online saving will be connected after the frontend is complete.');}});
+  const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',e=>{
+    e.preventDefault();let item;
+    try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}
+    const data=read(key);data.unshift(item);save(key,data);e.target.reset();refresh();
+    alert('Saved on this device. Cloud backup is disabled.');
+  });
   bind("lectureForm","lectures",()=>{const meeting=lectureMeetingUrl.value.trim();if(meeting){let parsed;try{parsed=new URL(meeting);}catch{throw new Error("Enter a valid online lecture link.");}if(!["https:","http:"].includes(parsed.protocol))throw new Error("The lecture link must begin with http:// or https://.");}const date=lectureDate.value;if(date&&date<new Date().toISOString().slice(0,10))throw new Error("Choose today or a future date for the lecture.");const roomSlug=(lectureTitle.value+"-"+lectureCourse.value+"-"+date).normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48);const quality=Number(document.getElementById("lectureQuality").value)||720;const roomLink=meeting||("https://meet.jit.si/ConnectHub-"+roomSlug+"-"+Math.random().toString(36).slice(2,8)+"#config.resolution="+quality+"&config.startWithVideoMuted=true");return {title:lectureTitle.value.trim(),course:lectureCourse.value.trim(),date,time:lectureTime.value,status:"Scheduled",video_quality:quality,meeting_url:roomLink};});
   bind('materialForm','materials',()=>({title:materialTitle.value.trim(),course:materialCourse.value.trim(),url:materialUrl.value.trim()}));
   bind('timetableForm','timetable',()=>({title:eventTitle.value.trim(),day:eventDay.value,start:eventStart.value,end:eventEnd.value,venue:eventVenue.value.trim()}));
@@ -130,34 +136,8 @@
   const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
   setRole(document.getElementById('roleSelect').value);refresh();
 
-  // Cloud-backed lecture list: local storage is only a temporary offline cache.
-  let cloudLectureLoadInProgress=false;
-  async function loadCloudLectures(){
-    const api=window.ConnectHubBackend;
-    if(cloudLectureLoadInProgress||!api?.listFeature)return;
-    cloudLectureLoadInProgress=true;
-    try{
-      const rows=await api.listFeature('lectures');
-      const normalized=rows.map(row=>({
-        ...row,
-        title:row.title||row.name||'Untitled lecture',
-        course:row.course||row.course_id||'Course not set',
-        date:row.date||'',
-        time:row.time||'',
-        status:row.status||'Scheduled',
-        meeting_url:row.meeting_url||row.meetingUrl||row.meetingLink||''
-      }));
-      save('lectures',normalized);
-      refresh();
-    }catch(error){
-      console.warn('Could not load scheduled lectures from Appwrite:',error);
-      const notice=document.getElementById('lectureEmptyState');
-      if(notice&&!read('lectures').length)notice.textContent='Could not load lectures from the cloud. Check your connection and lecture-table read permissions.';
-    }finally{cloudLectureLoadInProgress=false;}
-  }
-  window.addEventListener('connecthub-authenticated',loadCloudLectures);
-  window.addEventListener('connecthub-backend-ready',loadCloudLectures);
-  if(window.ConnectHubBackend)loadCloudLectures();
+  // Academic content is intentionally device-only. No Appwrite reads or writes.
+
 
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
 </script>
@@ -209,9 +189,27 @@
   document.getElementById("showLogin").addEventListener("click",()=>show("login"));document.getElementById("showRegister").addEventListener("click",()=>show("register"));
   function enter(user,role){
     const name=user.name||user.email?.split("@")[0]||"ConnectHub user";
+    const owner=String(user.$id||'');
+    if(owner){
+      const currentOwner=localStorage.getItem('ch_local_data_owner');
+      const excluded=new Set(['ch_local_data_owner','ch_logged_out','ch_profile_photo']);
+      const keys=Object.keys(localStorage).filter(key=>key.startsWith('ch_')&&!key.startsWith('ch_device_data_')&&!excluded.has(key));
+      if(currentOwner&&currentOwner!==owner){
+        const snapshot={};keys.forEach(key=>{snapshot[key]=localStorage.getItem(key);});
+        localStorage.setItem('ch_device_data_'+currentOwner,JSON.stringify(snapshot));
+        keys.forEach(key=>localStorage.removeItem(key));
+      }
+      if(currentOwner!==owner){
+        let snapshot={};try{snapshot=JSON.parse(localStorage.getItem('ch_device_data_'+owner)||'{}')||{};}catch{}
+        Object.entries(snapshot).forEach(([key,value])=>{if(typeof value==='string')localStorage.setItem(key,value);});
+        localStorage.setItem('ch_local_data_owner',owner);
+      }
+    }
+    role='Student';
+    const roleControl=document.getElementById("roleSelect");roleControl.value='Student';roleControl.disabled=true;
+    setRole('Student');
     gate.classList.add("hidden");
     signOutButton.hidden=false;
-    document.getElementById("roleSelect").value=role;setRole(role);
     const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);
     const avatar=document.querySelector(".avatar");if(avatar)avatar.textContent=(name.trim()[0]||"C").toUpperCase();
     const title=document.querySelector("#dashboard .welcome h1");if(title)title.textContent="Welcome to ConnectHub, "+name+" 👋";
@@ -255,10 +253,18 @@
     try{
       const user=await backend.register({name,email,password});
       localStorage.removeItem("ch_logged_out");
-      localStorage.setItem("ch_account_role",role);
-      enter(user,role);
+      localStorage.setItem("ch_requested_role",role);
+      localStorage.setItem("ch_account_role","Student");
+      const university=document.getElementById("registerUniversity")?.value.trim()||"";
+      const identifier=role==="Student"?document.getElementById("registerStudentId")?.value.trim():document.getElementById("registerStaffId")?.value.trim();
+      if(role!=="Student"){
+        let requests=[];try{requests=JSON.parse(localStorage.getItem("ch_verification_requests")||"[]");}catch{}
+        requests.unshift({name,email,role,university,identifier:identifier||"",status:"Pending university approval",date:new Date().toLocaleString()});
+        localStorage.setItem("ch_verification_requests",JSON.stringify(requests));
+      }
+      enter(user,"Student");
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
-      say(role==="Lecturer"?"Account created. Lecturer verification is still required before lecturer privileges are granted.":"Your account has been created successfully.",true);
+      say(role==="Student"?"Your account has been created successfully.":"Account created. Your "+role+" access request is pending university verification. Student-level access is enabled until approval.",true);
     }catch(error){say(authError(error));}
     finally{submit.disabled=false;submit.textContent="Create account";}
   });
@@ -365,13 +371,19 @@ body.large-text{font-size:18px}
  const toast=(msg)=>{let t=$('chToast');if(!t){t=document.createElement('div');t.id='chToast';t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=msg;clearTimeout(window.chToastTimer);window.chToastTimer=setTimeout(()=>t.remove(),2800)};
  // Registration collects the institution-specific identifier needed for later verification.
  const registerType=$('registerType'), registerForm=$('registerForm');
- if(registerType&&!registerType.querySelector('option[value="Administrator"]'))registerType.add(new Option('University administrator (requires approval)','Administrator'));
+ // University administrator accounts are provisioned separately, never self-registered.
  const extra=document.createElement('div');extra.id='verificationFields';
  extra.innerHTML='<div class="field"><label for="registerUniversity">University / institution</label><input id="registerUniversity" required placeholder="Your university"></div><div class="field" id="studentIdField"><label for="registerStudentId">Student registration number</label><input id="registerStudentId" placeholder="Your registration number"></div><div class="field hidden" id="lecturerIdField"><label for="registerStaffId">Staff ID</label><input id="registerStaffId" placeholder="Your staff identification number"></div><div class="field hidden" id="adminCodeField"><label for="registerAdminCode">Administrator approval reference</label><input id="registerAdminCode" placeholder="Provided by your university"></div><p class="notice">Preview only: the university will need to verify institutional details and approve access during the real account phase.</p>';
  const passwordField=$('registerPassword')?.closest('.field');if(passwordField&&$('verificationFields')===null)passwordField.after(extra);
  function registrationFields(){const t=registerType.value;$('studentIdField').classList.toggle('hidden',t!=='Student');$('lecturerIdField').classList.toggle('hidden',t!=='Lecturer');$('adminCodeField').classList.toggle('hidden',t!=='Administrator');$('registerStudentId').required=t==='Student';$('registerStaffId').required=t==='Lecturer';$('registerAdminCode').required=t==='Administrator'}
  registerType.addEventListener('change',registrationFields);registrationFields();
- registerForm.addEventListener('submit',e=>{const type=registerType.value, id=type==='Student'?$ ('registerStudentId').value.trim():type==='Lecturer'?$ ('registerStaffId').value.trim():$ ('registerAdminCode').value.trim();if(!id){e.preventDefault();e.stopImmediatePropagation();toast('Complete the required university verification field');return}const requests=read('verification_requests');requests.unshift({name:$('registerName').value.trim(),email:$('registerEmail').value.trim(),role:type,university:$('registerUniversity').value.trim(),identifier:id,status:'Pending university approval',date:new Date().toLocaleString()});write('verification_requests',requests);},true);
+ registerForm.addEventListener('submit',e=>{
+    const type=registerType.value;
+    const id=type==='Student'?$ ('registerStudentId').value.trim():$ ('registerStaffId').value.trim();
+    if(!id||!$('registerUniversity').value.trim()){
+      e.preventDefault();e.stopImmediatePropagation();toast('Enter your university and required registration or staff ID.');return;
+    }
+  },true);;
  // University admin can review local sample requests; these actions never verify a real identity.
  const adminPanel=$('admin')?.querySelector('.panel:last-child');
  if(adminPanel){const q=document.createElement('div');q.id='verificationQueue';q.innerHTML='<h2 style="margin-top:22px">Local verification preview</h2><div id="verificationQueueList" class="empty">No requests submitted in this browser.</div>';adminPanel.append(q)}
@@ -476,15 +488,7 @@ body.large-text{font-size:18px}
     window.chToastTimer = setTimeout(() => toast.remove(), 4200);
   };
   const read = key => { try { return JSON.parse(localStorage.getItem("ch_" + key) || "[]"); } catch { return []; } };
-  const sync = async (feature, value) => {
-    if (!window.ConnectHubBackend) { notify("Saved on this device. Cloud connection is not ready yet."); return; }
-    try {
-      await window.ConnectHubBackend.saveFeature(feature, value);
-      notify("Saved to your ConnectHub cloud database.");
-    } catch (error) {
-      notify("Saved on this device; cloud save needs setup: " + (error?.message || "table or column mismatch"));
-    }
-  };
+  const sync = async () => { notify("Saved on this device. Cloud backup is disabled."); };
   const afterSubmit = (formId, feature, key, object = false) => {
     const form = document.getElementById(formId);
     if (!form) return;
@@ -519,46 +523,7 @@ body.large-text{font-size:18px}
     }
   });
   let cloudHydrationPromise = null;
-  async function hydrateConnectHubCloud() {
-    if (sessionStorage.getItem("ch_cloud_hydrated") === "1" || cloudHydrationPromise) return cloudHydrationPromise;
-    if (!window.ConnectHubBackend) return;
-    cloudHydrationPromise = (async () => {
-      try {
-        // Cloud reads require an authenticated Appwrite session. Do not mark
-        // hydration complete for visitors who have not signed in yet.
-        await window.ConnectHubBackend.currentUser();
-      } catch {
-        return;
-      }
-      const features = [
-        "lectures","materials","timetable","academicCalendar","assignments","exams",
-        "examResults","courses","enrollments","attendance","submissions","discussions",
-        "discussionReplies","messages","notifications","announcements","lecturerSessions",
-        "lectureAttendance","universities","payments"
-      ];
-      let changed = false;
-      let successfulReads = 0;
-      for (const feature of features) {
-        try {
-          const rows = await window.ConnectHubBackend.listFeature(feature);
-          successfulReads++;
-          // An empty cloud table is authoritative too: clear stale device-only
-          // records so the UI cannot display lectures that are not in Appwrite.
-          localStorage.setItem("ch_" + feature, JSON.stringify(rows));
-          if (feature === "enrollments") localStorage.setItem("ch_enrolled_courses", JSON.stringify(rows));
-          if (feature === "notifications") localStorage.setItem("ch_notifications", JSON.stringify(rows));
-          if (feature === "academicCalendar") localStorage.setItem("ch_academicCalendar", JSON.stringify(rows));
-          changed = true;
-        } catch (error) {
-          console.warn("ConnectHub cloud read skipped for " + feature + ":", error?.message || error);
-        }
-      }
-      if (successfulReads > 0) sessionStorage.setItem("ch_cloud_hydrated", "1");
-      if (changed) location.reload();
-    })();
-    try { await cloudHydrationPromise; }
-    finally { cloudHydrationPromise = null; }
-  }
+  async function hydrateConnectHubCloud() { return; }
   window.addEventListener("connecthub-backend-ready", hydrateConnectHubCloud);
   window.addEventListener("connecthub-authenticated", hydrateConnectHubCloud);
   window.addEventListener("focus", hydrateConnectHubCloud);
