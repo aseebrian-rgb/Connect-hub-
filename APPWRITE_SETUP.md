@@ -55,14 +55,16 @@ Appwrite manages `$id`, `$createdAt` and `$updatedAt`; do not create those as cu
 ## Permissions and platform
 
 1. In Appwrite Console, open the existing project and add the deployed website hostname as a Web platform. The current site hostname is `connect-hub-l5tx.appwrite.network`.
-2. Confirm that the signed-in Users role has read permission on the tables the app loads and create permission on the tables it writes.
-3. For production, restrict create/update permissions by role and university. Do not leave broad write permissions enabled.
-4. Never put an Appwrite API key or OpenAI API key in browser JavaScript.
+2. Do not grant broad authenticated-user read access to academic tables. Automatic browser bulk hydration is currently disabled because the app does not yet apply verified user/course/university filters.
+3. Define table-level and row-level permissions from `docs/DATA_ACCESS_POLICY.md`, using the actual Appwrite column IDs and relationships. Do not invent columns or grant broad write permissions to all authenticated users.
+4. Before enabling a feature's cloud reads, implement trusted scope filters and test with at least two students and two universities. Verify that one account cannot read or alter another account's private records.
+5. Never put an Appwrite API key or OpenAI API key in browser JavaScript.
 
 ## What the current code does
 
 - Appwrite email/password registration and sign-in use the configured project.
-- The frontend checks whether Appwrite is reachable; a signed-in database read is needed to verify table permissions.
+- The frontend checks whether Appwrite is reachable; the signed-in database read probe checks only basic access to one Lectures row. It does not prove university isolation or permission correctness.
+- Automatic academic-table hydration is deliberately paused until feature-specific, server-validated access scopes are implemented and tested.
 - Lecture, material, timetable, assignment and examination forms attempt cloud saves and show the actual Appwrite error if a save fails.
 - Live lecture scheduling stores a meeting URL. In-app audio/video streaming, recording, captions and transcripts are not implemented yet.
 - Some other workflows are still local previews or metadata-only. A green frontend build does not prove that Appwrite permissions and every table schema are correct.
