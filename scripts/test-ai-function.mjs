@@ -45,7 +45,7 @@ test("POST rejects an identity header without an Appwrite user JWT", async () =>
   let called = false;
   globalThis.fetch = async () => { called = true; throw new Error("must not be called"); };
   const res = responseRecorder();
-  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1", "x-appwrite-user-jwt": "test-user-jwt" }, bodyJson: { message: "Help me study." } }, res, log() {}, error() {} });
+  await handler({ req: { method: "POST", headers: { "x-appwrite-user-id": "student-1" }, bodyJson: { message: "Help me study." } }, res, log() {}, error() {} });
   assert.equal(res.status, 401);
   assert.equal(called, false);
 });
