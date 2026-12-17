@@ -22,6 +22,25 @@ if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) 
 if (!html.includes('id=\'dashboardLayoutPanel\'') || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
 if (!html.includes("querySelectorAll('#dashboard .content-grid .panel[data-dashboard-section]')")) fail('Dashboard section ordering must persist the actual visible DOM order.');
 if (!html.includes("dashboardContentGrid.appendChild(section.node)")) fail('Dashboard panels must share a reorderable grid container.');
+const reorderSource=html.match(/function reorderDashboardNodes\\(parent,node,direction\\)\\{[\\s\\S]*?\\n \\}/)?.[0];
+if (!reorderSource) fail('Dashboard reordering helper is missing.');
+else {
+  try {
+    const reorder=vm.runInNewContext('('+reorderSource+')');
+    const panels=['upcoming-lectures','quick-access','your-learning','stay-connected'].map(id=>({dataset:{dashboardSection:id}}));
+    const parent={children:panels,insertBefore(node,reference){
+      const current=this.children.indexOf(node);
+      if(current>=0)this.children.splice(current,1);
+      const target=this.children.indexOf(reference);
+      this.children.splice(target,0,node);
+    }};
+    panels.forEach(panel=>{panel.parentElement=parent;});
+    if(!reorder(parent,panels[1],1)||parent.children[1]!==panels[2]||parent.children[2]!==panels[1]) throw new Error('cross-column move failed');
+    if(!reorder(parent,panels[1],-1)||parent.children[1]!==panels[1]) throw new Error('reverse move failed');
+  } catch(error) {
+    fail('Dashboard reorder behavior test failed: '+error.message);
+  }
+}
 if (!html.includes("dashboardOrder=['upcoming-lectures','quick-access','your-learning','stay-connected']")) fail('The default dashboard order must preserve the intended two-column layout.');
 
 
