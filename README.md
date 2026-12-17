@@ -22,7 +22,8 @@ The existing production site has not been changed by this development branch. Gi
 - Database ID: `6b05a6e5002eaec84fb3`
 - Table IDs and browser data methods are maintained in `appwrite-backend.js`.
 - Sign-in and registration use Appwrite email/password authentication.
-- Academic forms attempt cloud writes and show a specific error if the table, attribute or permission is not configured.
+- Academic records and user-generated content are stored locally on the device; academic cloud writes are deliberately disabled until university-level access rules are verified.
+- Profile pictures are the only user-content cloud-storage exception, using owner-controlled Appwrite Storage permissions.
 - The Lectures table uses its exact case-sensitive columns `Lecture_id`, `Lecturer_id` and `meetingLink`. The scheduled date is retained in `description` because the current known Lectures schema has no separate date column.
 - Support Tickets is not yet provisioned; support requests remain local until that table is created and its ID is added.
 - Appwrite Web platform configuration must include the deployed site's hostname. Authenticated users need the appropriate read/create permissions on each table they use.
@@ -32,7 +33,7 @@ The existing production site has not been changed by this development branch. Gi
 - Live lecture scheduling can save a scheduled class and an external meeting URL. In-app audio/video streaming, recording, captions and transcripts are not implemented yet.
 - An Appwrite ConnectHub AI function exists in the repository, but it is not wired into the current frontend and has not been deployed or tested with server-side OpenAI environment variables.
 - University identity verification and approval are still preview workflows; registration does not grant trusted lecturer or administrator authorization.
-- Course enrolment, messages, file uploads, assignment submissions and several administrative workflows are not yet production-grade multi-user services. Some currently retain local browser data or metadata only.
+- Course enrolment, messages, assignment submissions, discussions, timetable entries, support requests and several administrative workflows currently use device-local preview data; they are not shared between users or backed up to Appwrite.
 - Do not use this release for official student records or sensitive institutional data until authorization, permissions, storage and end-to-end tests are complete.
 
 ## Automated checks
