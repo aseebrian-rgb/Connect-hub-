@@ -657,25 +657,87 @@ body.large-text{font-size:18px}
     }else{preview.textContent=initials();avatar.textContent=initials();}
   }
   try{paint(localStorage.getItem(key)||'');}catch{paint('');}
-  input.addEventListener('change',async()=>{
+  // Crop editor: square composition, zoom and reposition before saving.
+  const crop=document.createElement('div');
+  crop.id='profileCropEditor';
+  crop.innerHTML=`
+    <div class="ch-crop-card" role="dialog" aria-modal="true" aria-labelledby="chCropTitle">
+      <h2 id="chCropTitle">Adjust your profile picture</h2>
+      <p>Move and zoom the image until your face is centred in the frame.</p>
+      <div class="ch-crop-window"><img id="chCropImage" alt="Crop preview"></div>
+      <label>Zoom <input id="chCropZoom" type="range" min="1" max="3" step=".01" value="1"></label>
+      <label>Horizontal position <input id="chCropX" type="range" min="0" max="100" value="50"></label>
+      <label>Vertical position <input id="chCropY" type="range" min="0" max="100" value="50"></label>
+      <div class="ch-crop-actions"><button type="button" id="chCropCancel" class="secondary">Cancel</button><button type="button" id="chCropApply" class="primary">Crop and save</button></div>
+    </div>`;
+  document.body.append(crop);
+  const cropStyle=document.createElement('style');
+  cropStyle.textContent=`
+    #profileCropEditor{display:none;position:fixed;inset:0;z-index:1000;background:#101828bb;place-items:center;padding:18px}
+    #profileCropEditor.open{display:grid}
+    .ch-crop-card{width:min(100%,410px);background:#fff;color:#17243a;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0005}
+    .ch-crop-card h2{margin:0 0 5px;font-size:20px}.ch-crop-card p{margin:0 0 16px;color:#68758b;font-size:13px}
+    .ch-crop-window{width:230px;height:230px;max-width:70vw;max-height:70vw;margin:0 auto 18px;border-radius:50%;overflow:hidden;background:#eaf2ff;border:3px solid #2563eb;position:relative}
+    .ch-crop-window img{width:100%;height:100%;object-fit:cover;display:block}
+    .ch-crop-card label{display:grid;gap:5px;font-size:12px;font-weight:700;margin:12px 0}
+    .ch-crop-card input[type=range]{width:100%;accent-color:#2563eb}
+    .ch-crop-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+    .ch-crop-actions button{padding:10px 14px;border-radius:9px;border:0;font-weight:700}
+  `;
+  document.head.append(cropStyle);
+  const cropImage=crop.querySelector('#chCropImage');
+  const zoom=crop.querySelector('#chCropZoom'),posX=crop.querySelector('#chCropX'),posY=crop.querySelector('#chCropY');
+  let pendingImage=null,pendingUrl='';
+  function updateCropPreview(){
+    if(!pendingImage)return;
+    const scale=Number(zoom.value);
+    cropImage.style.transform='scale('+scale+')';
+    cropImage.style.transformOrigin=posX.value+'% '+posY.value+'%';
+    cropImage.style.objectPosition=posX.value+'% '+posY.value+'%';
+  }
+  [zoom,posX,posY].forEach(control=>control.addEventListener('input',updateCropPreview));
+  function closeCrop(){crop.classList.remove('open');if(pendingUrl)URL.revokeObjectURL(pendingUrl);pendingUrl='';pendingImage=null;input.value='';}
+  crop.querySelector('#chCropCancel').addEventListener('click',closeCrop);
+  crop.addEventListener('click',event=>{if(event.target===crop)closeCrop();});
+  crop.querySelector('#chCropApply').addEventListener('click',async()=>{
+    if(!pendingImage)return;
+    const image=pendingImage,scale=Number(zoom.value),x=Number(posX.value)/100,y=Number(posY.value)/100;
+    const side=Math.min(image.naturalWidth,image.naturalHeight)/scale;
+    const sx=(image.naturalWidth-side)*x,sy=(image.naturalHeight-side)*y;
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+    const ctx=canvas.getContext('2d',{alpha:false});
+    ctx.drawImage(image,sx,sy,side,side,0,0,512,512);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
+    if(!blob){alert('Could not crop this image. Please choose another picture.');return;}
+    if(blob.size>10*1024*1024){alert('The cropped picture exceeds 10 MB. Please reduce the zoom or choose another image.');return;}
+    const croppedFile=new File([blob],'connecthub-profile.jpg',{type:'image/jpeg',lastModified:Date.now()});
+    closeCrop();
+    if(help)help.textContent='Uploading your cropped profile picture…';
+    try{
+      if(!window.ConnectHubBackend?.uploadProfilePhoto)throw new Error('Cloud storage is not ready. Please sign in again and retry.');
+      const result=await window.ConnectHubBackend.uploadProfilePhoto(croppedFile);
+      localStorage.setItem(key,result.url);paint(result.url);
+      if(help)help.textContent='Cropped profile picture saved to your ConnectHub account.';
+      const notice=document.querySelector('#profile .notice');
+      if(notice)notice.textContent='Your cropped profile picture is stored in ConnectHub cloud storage. Other profile details remain a local preview for now.';
+    }catch(error){
+      if(help)help.textContent='Cloud upload failed: '+(error?.message||'Please try again.');
+      alert('Your cropped picture could not be saved: '+(error?.message||'Please check your connection and Storage permissions.'));
+    }
+  });
+  input.addEventListener('change',()=>{
     const file=input.files?.[0];if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Please choose a JPG, PNG or WebP image.');input.value='';return;}
     if(file.size>10*1024*1024){alert('Please choose an image no larger than 10 MB.');input.value='';return;}
-    const reader=new FileReader();
-    reader.onload=()=>paint(String(reader.result));
-    reader.readAsDataURL(file);
-    if(help)help.textContent='Uploading securely to ConnectHub…';
-    try{
-      if(!window.ConnectHubBackend?.uploadProfilePhoto)throw new Error('Cloud storage is not ready. Please sign in again and retry.');
-      const result=await window.ConnectHubBackend.uploadProfilePhoto(file);
-      localStorage.setItem(key,result.url);paint(result.url);
-      if(help)help.textContent='Profile picture saved to your ConnectHub account and available on other devices.';
-      const oldNotice=document.querySelector('#profile .notice');
-      if(oldNotice)oldNotice.textContent='Your profile picture is stored in ConnectHub cloud storage. Other profile details remain a local preview for now.';
-    }catch(error){
-      if(help)help.textContent='Cloud upload failed: '+(error?.message||'Please try again.');
-      alert('Your picture is only previewed on this device. Cloud upload failed: '+(error?.message||'Please check your connection and Storage permissions.'));
-    }
+    if(pendingUrl)URL.revokeObjectURL(pendingUrl);
+    pendingUrl=URL.createObjectURL(file);
+    const image=new Image();
+    image.onload=()=>{
+      pendingImage=image;zoom.value='1';posX.value='50';posY.value='50';
+      cropImage.src=pendingUrl;updateCropPreview();crop.classList.add('open');
+    };
+    image.onerror=()=>{alert('This image could not be opened. Please choose another file.');input.value='';};
+    image.src=pendingUrl;
   });
   document.getElementById('removeProfilePhoto')?.addEventListener('click',async()=>{
     try{
