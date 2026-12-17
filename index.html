@@ -501,14 +501,10 @@ body.large-text{font-size:18px}
     window.chToastTimer = setTimeout(() => toast.remove(), 4200);
   };
   const read = key => { try { return JSON.parse(localStorage.getItem("ch_" + key) || "[]"); } catch { return []; } };
-  const sync = async (feature, value) => {
-    if (!window.ConnectHubBackend) { notify("Saved on this device. Cloud connection is not ready yet."); return; }
-    try {
-      await window.ConnectHubBackend.saveFeature(feature, value);
-      notify("Saved to your ConnectHub cloud database.");
-    } catch (error) {
-      notify("Saved on this device; cloud save needs setup: " + (error?.message || "table or column mismatch"));
-    }
+  // Academic records and user-generated content are device-only by design.
+  // Keep legacy call sites harmless while preventing Appwrite writes.
+  const sync = async () => {
+    notify("Saved on this device. Cloud backup is disabled.");
   };
   const afterSubmit = (formId, feature, key, object = false) => {
     const form = document.getElementById(formId);
