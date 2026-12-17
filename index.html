@@ -23,7 +23,7 @@
       <div class="brand"><div class="brand-mark">C</div>ConnectHub</div>
     </div>
     <div class="top-actions">
-      <select class="role-select" id="roleSelect" aria-label="Choose dashboard" disabled title="Staff and administrator access requires university verification and approval"><option value="Student">Student view</option></select>
+      <select class="role-select" id="roleSelect" aria-label="Preview dashboard role" title="Frontend preview only; changing this does not grant staff or administrator permissions"><option value="Student">Student view</option><option value="Lecturer">Lecturer preview</option><option value="Administrator">Admin preview</option></select>
       <button class="secondary" id="signOutButton" type="button" hidden>Sign out</button>
       <button class="avatar" type="button" data-page="profile" title="Open my profile" aria-label="Open my profile">B</button>
     </div>
@@ -113,14 +113,14 @@
   document.getElementById('quickAction').addEventListener('click',()=>go('learning'));
   document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
   function setRole(role){
-    role='Student';
+    if(!['Student','Lecturer','Administrator'].includes(role))role='Student';
     document.getElementById('roleGreeting').textContent=role.toUpperCase()+' WORKSPACE';
     const staff=role==='Lecturer'||role==='Administrator';
     ['lectureFormWrap','materialCreate','timetableCreate','assignmentCreate','examCreate'].forEach(id=>document.getElementById(id).style.display=staff?'block':'none');
     document.getElementById('quickAction').textContent=role==='Student'?'Explore learning →':'Open live lectures →';
     document.getElementById('quickAction').onclick=()=>go(role==='Student'?'learning':'lectures');
   }
-  document.getElementById('roleSelect').addEventListener('change',e=>setRole(e.target.value));
+  document.getElementById('roleSelect').addEventListener('change',e=>{localStorage.setItem('ch_role_preview',e.target.value);setRole(e.target.value);});
   const bind=(form,key,make)=>document.getElementById(form).addEventListener('submit',e=>{
     e.preventDefault();let item;
     try{item=make();}catch(error){alert(error?.message||"Please check the form details.");return;}
@@ -134,7 +134,10 @@
   bind('examForm','exams',()=>({title:examTitle.value.trim(),course:examCourse.value.trim(),date:examDate.value,time:examTime.value}));
   const lecturePanel=document.querySelector('#lectures .panel');
   const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
-  setRole(document.getElementById('roleSelect').value);refresh();
+  const savedRolePreview=localStorage.getItem('ch_role_preview')||'Student';
+  const rolePreviewControl=document.getElementById('roleSelect');
+  rolePreviewControl.value=['Student','Lecturer','Administrator'].includes(savedRolePreview)?savedRolePreview:'Student';
+  setRole(rolePreviewControl.value);refresh();
 
   // Academic content is intentionally device-only. No Appwrite reads or writes.
 
@@ -213,9 +216,11 @@
       }
       if(sessionStorage.getItem('ch_account_switch_pending')===owner)sessionStorage.removeItem('ch_account_switch_pending');
     }
-    role='Student';
-    const roleControl=document.getElementById("roleSelect");roleControl.value='Student';roleControl.disabled=true;
-    setRole('Student');
+    const roleControl=document.getElementById("roleSelect");
+    const savedPreview=localStorage.getItem('ch_role_preview')||'Student';
+    roleControl.disabled=false;
+    roleControl.value=['Student','Lecturer','Administrator'].includes(savedPreview)?savedPreview:'Student';
+    roleControl.dispatchEvent(new Event('change'));
     gate.classList.add("hidden");
     signOutButton.hidden=false;
     const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);
@@ -334,7 +339,7 @@ body.large-text{font-size:18px}
  const examPanel=$('exams').querySelector('.panel:last-child');
  if(examPanel&&!$('examBuilder')){const p=document.createElement('div');p.className='panel';p.id='examBuilder';p.innerHTML='<h2>Examination question builder preview</h2><form id="questionForm"><div class="field"><label>Question</label><textarea id="questionText" rows="2" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><div class="field"><label>Question type</label><select id="questionType"><option>Multiple choice</option><option>Short answer</option><option>Long answer</option></select></div><div class="form-row"><div class="field"><label>Option A (if applicable)</label><input id="optionA"></div><div class="field"><label>Option B</label><input id="optionB"></div></div><div class="form-row"><div class="field"><label>Option C</label><input id="optionC"></div><div class="field"><label>Option D</label><input id="optionD"></div></div><button class="primary">Add question</button></form><div id="questionList" class="empty" style="margin-top:14px">No questions created.</div></div>';examPanel.after(p)}
  const role=$('roleSelect');
- function applyRole(r){r='Student';const student=true, lecturer=false, admin=false;$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display='flex';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
+ function applyRole(r){r=['Student','Lecturer','Administrator'].includes(r)?r:'Student';const student=r==='Student', lecturer=r==='Lecturer', admin=r==='Administrator';$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display='flex';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
  role.addEventListener('change',()=>{applyRole(role.value);toast(role.value+' preview selected')});
  // Course catalogue
  $('courseForm').addEventListener('submit',e=>{e.preventDefault();const a=read('courses');a.unshift({code:$('courseCode').value.trim(),title:$('courseTitle').value.trim()});write('courses',a);e.target.reset();renderCourses();toast('Course preview added')});

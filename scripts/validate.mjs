@@ -16,8 +16,9 @@ if (!html.includes('async function hydrateConnectHubCloud() { return; }')) fail(
 const roleStart=html.indexOf('id="roleSelect"');
 const roleEnd=roleStart<0?-1:html.indexOf('</select>',roleStart);
 const roleMarkup=roleStart<0||roleEnd<0?'':html.slice(roleStart,roleEnd);
-if (!roleMarkup.includes('disabled') || roleMarkup.includes('value="Lecturer"') || roleMarkup.includes('value="Administrator"')) fail('Unverified staff and administrator dashboard roles must not be selectable.');
-if (!html.includes("function setRole(role){\n    role='Student';") || !html.includes("function applyRole(r){r='Student'")) fail('Role previews must not grant unverified staff or administrator controls.');
+if (!roleMarkup.includes('aria-label="Preview dashboard role"') || !roleMarkup.includes('Frontend preview only; changing this does not grant staff or administrator permissions') || !roleMarkup.includes('value="Lecturer"') || !roleMarkup.includes('value="Administrator"')) fail('Dashboard role options must be clearly marked as local previews, not permissions.');
+if (!html.includes("function setRole(role){\n    if(!['Student','Lecturer','Administrator'].includes(role))role='Student';") || !html.includes("function applyRole(r){r=['Student','Lecturer','Administrator'].includes(r)?r:'Student'")) fail('Role preview controls must validate the available local preview roles.');
+if (!html.includes("localStorage.setItem(\"ch_account_role\",\"Student\")") || !html.includes("localStorage.setItem('ch_role_preview',e.target.value)")) fail('Local dashboard previews must remain separate from the actual account role.');
 if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) fail('Device-only records must be separated when multiple accounts use one device.');
 if (!html.includes('id=\'dashboardLayoutPanel\'') || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
 if (!html.includes("querySelectorAll('#dashboard .content-grid .panel[data-dashboard-section]')")) fail('Dashboard section ordering must persist the actual visible DOM order.');
