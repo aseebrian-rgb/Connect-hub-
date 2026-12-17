@@ -334,7 +334,7 @@ body.large-text{font-size:18px}
  const examPanel=$('exams').querySelector('.panel:last-child');
  if(examPanel&&!$('examBuilder')){const p=document.createElement('div');p.className='panel';p.id='examBuilder';p.innerHTML='<h2>Examination question builder preview</h2><form id="questionForm"><div class="field"><label>Question</label><textarea id="questionText" rows="2" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><div class="field"><label>Question type</label><select id="questionType"><option>Multiple choice</option><option>Short answer</option><option>Long answer</option></select></div><div class="form-row"><div class="field"><label>Option A (if applicable)</label><input id="optionA"></div><div class="field"><label>Option B</label><input id="optionB"></div></div><div class="form-row"><div class="field"><label>Option C</label><input id="optionC"></div><div class="field"><label>Option D</label><input id="optionD"></div></div><button class="primary">Add question</button></form><div id="questionList" class="empty" style="margin-top:14px">No questions created.</div></div>';examPanel.after(p)}
  const role=$('roleSelect');
- function applyRole(r){r='Student';const student=true, lecturer=false, admin=false;$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display=admin||lecturer?'flex':'none';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
+ function applyRole(r){r='Student';const student=true, lecturer=false, admin=false;$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display='flex';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
  role.addEventListener('change',()=>{applyRole(role.value);toast(role.value+' preview selected')});
  // Course catalogue
  $('courseForm').addEventListener('submit',e=>{e.preventDefault();const a=read('courses');a.unshift({code:$('courseCode').value.trim(),title:$('courseTitle').value.trim()});write('courses',a);e.target.reset();renderCourses();toast('Course preview added')});
@@ -362,6 +362,69 @@ body.large-text{font-size:18px}
  const settings=$('settings').querySelector('.panel');if(!$('accessibilityPanel')){const p=document.createElement('div');p.className='panel';p.id='accessibilityPanel';p.innerHTML='<h2>Accessibility</h2><label style="display:flex;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" id="largeText"> Larger text</label><label style="display:flex;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" id="reduceMotion"> Reduce interface motion</label><p class="muted">Screen-reader labels and keyboard navigation are supported on the interface. Live captions and transcripts will be enabled when live lecture services are connected.</p>';settings.after(p)}
  $('largeText').checked=localStorage.getItem('ch_large_text')==='1';document.body.classList.toggle('large-text',$('largeText').checked);$('largeText').addEventListener('change',e=>{document.body.classList.toggle('large-text',e.target.checked);localStorage.setItem('ch_large_text',e.target.checked?'1':'0')});
  $('reduceMotion').checked=localStorage.getItem('ch_reduce_motion')==='1';$('reduceMotion').addEventListener('change',e=>{localStorage.setItem('ch_reduce_motion',e.target.checked?'1':'0');document.documentElement.style.scrollBehavior=e.target.checked?'auto':'';toast('Motion preference saved')});
+ // Personalise the dashboard: hide or reorder its four content panels on this device.
+ const dashboardPanelIds=['upcoming-lectures','your-learning','quick-access','stay-connected'];
+ const dashboardPanels=[...document.querySelectorAll('#dashboard .content-grid .panel')];
+ const dashboardSections=dashboardPanels.map((node,index)=>{
+   const id=dashboardPanelIds[index]||('dashboard-panel-'+index);
+   node.dataset.dashboardSection=id;
+   return {id,label:node.querySelector('h2')?.textContent.trim()||id,node};
+ });
+ let hiddenDashboardSections=[];
+ try{hiddenDashboardSections=JSON.parse(localStorage.getItem('ch_dashboard_hidden')||'[]');}catch{}
+ let dashboardOrder=[];
+ try{dashboardOrder=JSON.parse(localStorage.getItem('ch_dashboard_order')||'[]');}catch{}
+ dashboardSections.forEach(section=>{section.node.hidden=hiddenDashboardSections.includes(section.id);});
+ const dashboardParents=[...new Set(dashboardSections.map(section=>section.node.parentElement))];
+ dashboardParents.forEach(parent=>{
+   const group=dashboardSections.filter(section=>section.node.parentElement===parent);
+   group.sort((a,b)=>{
+     const ai=dashboardOrder.indexOf(a.id),bi=dashboardOrder.indexOf(b.id);
+     return (ai<0?999:ai)-(bi<0?999:bi);
+   });
+   group.forEach(section=>parent.appendChild(section.node));
+ });
+ const layoutPanel=document.createElement('div');
+ layoutPanel.className='panel';layoutPanel.id='dashboardLayoutPanel';
+ layoutPanel.innerHTML='<h2>Dashboard layout</h2><p class="muted">Choose which dashboard sections appear and change their order. These settings stay on this device.</p>';
+ function saveDashboardOrder(){localStorage.setItem('ch_dashboard_order',JSON.stringify(dashboardSections.map(section=>section.id)));}
+ function moveDashboardSection(section,direction){
+   const group=dashboardSections.filter(item=>item.node.parentElement===section.node.parentElement);
+   const index=group.indexOf(section),neighbor=group[index+direction];
+   if(!neighbor)return;
+   if(direction<0)section.node.parentElement.insertBefore(section.node,neighbor.node);
+   else section.node.parentElement.insertBefore(neighbor.node,section.node);
+   saveDashboardOrder();
+   toast(section.label+' moved');
+ }
+ dashboardSections.forEach(section=>{
+   const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)';
+   const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:9px;flex:1';
+   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=!hiddenDashboardSections.includes(section.id);
+   checkbox.addEventListener('change',()=>{
+     section.node.hidden=!checkbox.checked;
+     hiddenDashboardSections=dashboardSections.filter(item=>item.node.hidden).map(item=>item.id);
+     localStorage.setItem('ch_dashboard_hidden',JSON.stringify(hiddenDashboardSections));
+   });
+   label.append(checkbox,document.createTextNode(section.label));
+   const controls=document.createElement('div');controls.style.cssText='display:flex;gap:6px';
+   [['↑',-1,'Move '+section.label+' up'],['↓',1,'Move '+section.label+' down']].forEach(([symbol,direction,aria])=>{
+     const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=symbol;button.setAttribute('aria-label',aria);button.style.cssText='min-width:38px;padding:6px 10px';
+     button.addEventListener('click',()=>moveDashboardSection(section,direction));
+     controls.append(button);
+   });
+   row.append(label,controls);layoutPanel.append(row);
+ });
+ settings.after(layoutPanel);
+ // Low-data mode reduces decorative motion and defaults new lecture rooms to 360p.
+ const lowDataRow=document.createElement('label');lowDataRow.style.cssText='display:flex;align-items:center;gap:10px;margin:16px 0 4px';
+ const lowDataToggle=document.createElement('input');lowDataToggle.type='checkbox';lowDataToggle.id='lowDataMode';lowDataToggle.checked=localStorage.getItem('ch_low_data')==='1';
+ lowDataRow.append(lowDataToggle,document.createTextNode('Low-data mode (use 360p for new live lecture rooms)'));
+ layoutPanel.append(lowDataRow);
+ const lowDataStyle=document.createElement('style');lowDataStyle.textContent='body.low-data *{animation:none!important;transition:none!important}body.low-data .panel,body.low-data .stat,body.low-data .feature{box-shadow:none!important}';document.head.append(lowDataStyle);
+ function applyLowData(enabled){document.body.classList.toggle('low-data',enabled);localStorage.setItem('ch_low_data',enabled?'1':'0');const quality=$('lectureQuality');if(quality)quality.value=enabled?'360':'720';}
+ applyLowData(lowDataToggle.checked);
+ lowDataToggle.addEventListener('change',()=>{applyLowData(lowDataToggle.checked);toast(lowDataToggle.checked?'Low-data mode enabled':'Low-data mode disabled')});
  // Add dashboard shortcuts for the additional areas.
  const q=$('dashboard').querySelector('.quick-grid');[['courses','Course catalogue','Browse units','📘'],['attendance','Attendance','Class participation','✓'],['messages','Messages','Contact your community','✉']].forEach(x=>{const b=document.createElement('button');b.className='feature';b.dataset.goto=x[0];b.innerHTML='<div class="ficon">'+x[3]+'</div><strong>'+x[1]+'</strong><small>'+x[2]+'</small>';b.addEventListener('click',()=>go(x[0]));q.append(b)});
  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
