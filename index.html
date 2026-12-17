@@ -183,25 +183,37 @@
   document.getElementById("showLogin").addEventListener("click",()=>show("login"));document.getElementById("showRegister").addEventListener("click",()=>show("register"));
   function enter(user,role){
     const name=user.name||user.email?.split("@")[0]||"ConnectHub user";
-    gate.classList.add("hidden");
+    const previousOwner=localStorage.getItem("ch_cloud_cache_owner");
+    if(previousOwner!==user.$id){
+      const accountCaches=["lectures","materials","timetable","academicCalendar","assignments","exams","examResults","courses","enrollments","attendance","submissions","discussions","discussionReplies","messages","notifications","announcements","lecturerSessions","lectureAttendance","universities","payments"];
+      for(const feature of accountCaches)localStorage.removeItem("ch_"+feature);
+      ["ch_enrolled_courses","ch_notifications","ch_academicCalendar","ch_discussions","ch_support","ch_preview_name"].forEach(key=>localStorage.removeItem(key));
+      const legacyProfile=localStorage.getItem("ch_profile");
+      if(previousOwner&&legacyProfile&&!localStorage.getItem("ch_device_profile_"+previousOwner)){
+        localStorage.setItem("ch_device_profile_"+previousOwner,legacyProfile);
+      }
+      localStorage.removeItem("ch_profile");
+      const ownProfile=localStorage.getItem("ch_device_profile_"+user.$id);
+      if(ownProfile)localStorage.setItem("ch_profile",ownProfile);
+      localStorage.setItem("ch_cloud_cache_owner",user.$id);
+      sessionStorage.removeItem("ch_cloud_hydrated");
+    }
     signOutButton.hidden=false;
     role='Student';
     document.getElementById("roleSelect").value=role;setRole(role);
     const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);
     const avatar=document.querySelector(".avatar");if(avatar)avatar.textContent=(name.trim()[0]||"C").toUpperCase();
     const title=document.querySelector("#dashboard .welcome h1");if(title)title.textContent="Welcome to ConnectHub, "+name+" 👋";
-    // Do not briefly expose the previous account's device-only profile
-    // while the new account's cloud cache owner is being switched.
-    if (localStorage.getItem("ch_cloud_cache_owner") !== user.$id) {
-      document.getElementById("profileName").value=name;
-      ["profileUsername","profileUniversity","profileCourse","profileBio"].forEach(id => {
-        const field = document.getElementById(id);
-        if (field) field.value = "";
-      });
-    } else {
-      document.getElementById("profileName").value=name;
-    }
+    // Restore only this account's device-only profile before exposing the app.
+    let ownProfile={};
+    try{ownProfile=JSON.parse(localStorage.getItem("ch_device_profile_"+user.$id)||"{}");}catch{}
+    document.getElementById("profileName").value=name;
+    document.getElementById("profileUsername").value=ownProfile.username||"";
+    document.getElementById("profileUniversity").value=ownProfile.university||"";
+    document.getElementById("profileCourse").value=ownProfile.course||"";
+    document.getElementById("profileBio").value=ownProfile.bio||"";
     localStorage.setItem("ch_account_role","Student");
+    gate.classList.add("hidden");
     window.dispatchEvent(new CustomEvent("connecthub-authenticated"));
   }
   function authError(error){
