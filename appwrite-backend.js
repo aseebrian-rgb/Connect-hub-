@@ -238,23 +238,42 @@ export const ConnectHubBackend = {
     const table = await resolveTable(tableName);
     let input = rowData;
     if (tableName === "lectures") {
+      // Validate the complete schedule before making a cloud write. The UI
+      // keeps a local preview on failure, but must never report a cloud save
+      // for an incomplete or unsafe room record.
+      const title = String(rowData.title || "").trim();
+      const courseId = String(rowData.course_id || rowData.courseId || rowData.course || "").trim();
+      const scheduledDate = String(rowData.date || "").trim();
+      const scheduledTime = String(rowData.time || "").trim();
+      const meetingUrl = String(rowData.meeting_url || rowData.meetingUrl || rowData.meetingLink || "").trim();
+      if (!title) throw new Error("A lecture title is required.");
+      if (!courseId) throw new Error("A course/unit ID is required. Check the course_id field in the Appwrite Lectures table.");
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(scheduledDate) || Number.isNaN(Date.parse(scheduledDate + "T00:00:00"))) {
+        throw new Error("Choose a valid lecture date.");
+      }
+      if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(scheduledTime)) throw new Error("Choose a valid lecture time.");
+      let parsedMeetingUrl;
+      try { parsedMeetingUrl = new URL(meetingUrl); } catch { throw new Error("A valid lecture room URL is required."); }
+      if (parsedMeetingUrl.protocol !== "https:") throw new Error("Lecture room links must use HTTPS.");
       // Match the exact, case-sensitive Appwrite column IDs in the existing
       // Lectures table: Lecture_id, Lecturer_id and meetingLink.
       const user = await account.get();
-      const scheduledDate = rowData.date || "";
-      const description = [rowData.description || "", scheduledDate ? "Scheduled date: " + scheduledDate : ""]
+      const description = [rowData.description || "", "Scheduled date: " + scheduledDate]
         .filter(Boolean).join(" | ");
       input = {
         ...rowData,
+        title,
+        time: scheduledTime,
+        status: rowData.status || "Scheduled",
         // The Lectures table has a required custom `id` column in addition
         // to Appwrite's system row ID. Populate both identifiers.
         id: rowData.id || ID.unique(),
         Lecture_id: rowData.Lecture_id || rowData.lecture_id || ID.unique(),
-        Lecturer_id: rowData.Lecturer_id || rowData.lecturer_id || user.$id,
+        Lecturer_id: user.$id,
         // Appwrite Lectures requires course_id; the current form supplies the course/unit code.
-        course_id: rowData.course_id || rowData.courseId || rowData.course,
-        ...(rowData.meeting_url || rowData.meetingUrl ? { meetingLink: rowData.meeting_url || rowData.meetingUrl } : {}),
-        ...(description ? { description } : {})
+        course_id: courseId,
+        meetingLink: parsedMeetingUrl.href,
+        description
       };
       // These are UI aliases, not Appwrite column IDs in this table.
       delete input.lecture_id;
