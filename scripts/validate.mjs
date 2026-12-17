@@ -19,6 +19,7 @@ if (!/ch_device_profile_["']\s*\+\s*previousOwner/.test(html)) fail('Account swi
 if (!/ch_device_profile_["']\s*\+\s*user\.\$id/.test(html)) fail('Account switching must restore only the signed-in user device-only profile.');
 if (!/localStorage\.removeItem\(["']ch_discussions["']\)/.test(html) || !/localStorage\.removeItem\(["']ch_support["']\)/.test(html)) fail('Local discussion and support previews must not carry across accounts.');
 if (!/previousOwner!==user\.\$id/.test(html) || !/localStorage\.removeItem\("ch_"\+feature\)/.test(html)) fail('Account-owned academic caches must be cleared before the workspace is revealed.');
+if (!/refresh\(\);\s*renderDiscussions\(\);\s*renderNotifications\(\);\s*localStorage\.setItem\("ch_account_role","Student"\);\s*gate\.classList\.add\("hidden"\)/.test(html)) fail('The workspace must rerender account-owned content before it is revealed.');
 if (!/gate\.classList\.add\("hidden"\);\s*window\.dispatchEvent\(new CustomEvent\("connecthub-authenticated"\)\)/.test(html)) fail('The authentication gate must remain visible until account-local data has been switched.');
 if (!/ch_device_profile_\+"\+user\.\$id/.test(html) && !/ch_device_profile_"\+user\.\$id/.test(html)) fail('The signed-in account must restore only its own device-only profile.');
 
