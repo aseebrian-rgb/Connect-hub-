@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const fail = message => { console.error('FAIL:', message); process.exitCode = 1; };
 const html = fs.readFileSync('index.html', 'utf8');
@@ -8,6 +9,66 @@ if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !ba
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
+if (html.includes('ConnectHubBackend.saveFeature(')) fail('Academic content must not be uploaded to cloud storage.');
+if (html.includes('ConnectHubBackend.listFeature(')) fail('Academic content must not be read from cloud storage.');
+if (!html.includes('Cloud backup is disabled')) fail('Device-only saves must clearly confirm that cloud backup is disabled.');
+if (!html.includes('async function hydrateConnectHubCloud() { return; }')) fail('Unscoped academic cloud hydration must remain disabled.');
+const roleStart=html.indexOf('id="roleSelect"');
+const roleEnd=roleStart<0?-1:html.indexOf('</select>',roleStart);
+const roleMarkup=roleStart<0||roleEnd<0?'':html.slice(roleStart,roleEnd);
+if (!roleMarkup.includes('disabled') || roleMarkup.includes('value="Lecturer"') || roleMarkup.includes('value="Administrator"')) fail('Unverified staff and administrator dashboard roles must not be selectable.');
+if (!html.includes("function setRole(role){\n    role='Student';") || !html.includes("function applyRole(r){r='Student'")) fail('Role previews must not grant unverified staff or administrator controls.');
+if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) fail('Device-only records must be separated when multiple accounts use one device.');
+const serviceWorker = fs.readFileSync('sw.js', 'utf8');
+const swListeners = {};
+const shellResponse = { source: 'cached-app-shell' };
+const swContext = {
+  self: {
+    location: { origin: 'https://connecthub.test' },
+    addEventListener: (name, handler) => { swListeners[name] = handler; },
+    skipWaiting: () => Promise.resolve(),
+    clients: { claim: () => Promise.resolve() }
+  },
+  caches: {
+    open: async () => ({ addAll: async () => {}, put: async () => {} }),
+    keys: async () => [],
+    delete: async () => true,
+    match: async key => key === './index.html' ? shellResponse : null
+  },
+  fetch: async () => { throw new Error('offline test'); },
+  URL,
+  Promise
+};
+try {
+  vm.runInNewContext(serviceWorker, swContext);
+  const fetchHandler = swListeners.fetch;
+  if (typeof fetchHandler !== 'function') throw new Error('fetch handler missing');
+  let crossOriginIntercepted = false;
+  fetchHandler({
+    request: { method: 'GET', url: 'https://fra.cloud.appwrite.io/v1/account', mode: 'cors' },
+    respondWith: () => { crossOriginIntercepted = true; }
+  });
+  if (crossOriginIntercepted) throw new Error('cross-origin API request was intercepted');
+  let navigationResponse;
+  fetchHandler({
+    request: { method: 'GET', url: 'https://connecthub.test/dashboard', mode: 'navigate' },
+    respondWith: promise => { navigationResponse = promise; }
+  });
+  const offlineNavigation = await navigationResponse;
+  if (offlineNavigation !== shellResponse) throw new Error('offline navigation did not receive the cached app shell');
+  let assetResponse;
+  fetchHandler({
+    request: { method: 'GET', url: 'https://connecthub.test/appwrite-backend.js', mode: 'cors' },
+    respondWith: promise => { assetResponse = promise; }
+  });
+  let assetResolved = false;
+  try { await assetResponse; assetResolved = true; } catch {}
+  if (assetResolved) throw new Error('non-navigation request incorrectly received the app shell while offline');
+} catch (error) {
+  fail('Service worker behavior test failed: ' + error.message);
+}
+
+
 
 const markup = html.split(/<script\b/i, 1)[0];
 const staticIds = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
