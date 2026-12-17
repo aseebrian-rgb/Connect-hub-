@@ -555,6 +555,8 @@ body.large-text{font-size:18px}
       const previousOwner = localStorage.getItem("ch_cloud_cache_owner");
       const ownerChanged = previousOwner !== user.$id;
       if (ownerChanged) {
+        // Cover the old workspace immediately if an account changes in another tab.
+        document.getElementById("authGate")?.classList.remove("hidden");
         // Never show one account's cached academic records to another account.
         for (const key of cacheKeys) localStorage.removeItem(key);
         // Migrate the legacy unscoped profile to its known previous owner only.
