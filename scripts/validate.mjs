@@ -10,6 +10,9 @@ if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !ba
 if (!backend.includes('course_id: rowData.course_id || rowData.courseId || rowData.course') || !backend.includes('delete input.course;')) {
   fail('Lecture course values must map to course_id and remove the unsupported course alias before Appwrite writes.');
 }
+if (!backend.includes('A course/unit ID is required.') || !backend.includes('A valid lecture room URL is required.') || !backend.includes('Lecture room links must use HTTPS.') || !backend.includes('Lecturer_id: user.$id')) {
+  fail('Lecture cloud writes must validate required schedule fields, enforce HTTPS rooms and bind the lecturer to the authenticated account.');
+}
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
 if (/profiles:\s*["']users|verification:\s*["']users/.test(backend)) fail('Profile and verification data must not be stored in the shared Users table.');
 if (!backend.includes('Profile and verification cloud storage is disabled until a user-scoped schema and access rules are configured.')) fail('Profile and verification cloud writes must fail closed until user-scoped storage is configured.');
