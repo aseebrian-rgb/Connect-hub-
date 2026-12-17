@@ -16,9 +16,42 @@ if (!html.includes('async function hydrateConnectHubCloud() { return; }')) fail(
 const roleStart=html.indexOf('id="roleSelect"');
 const roleEnd=roleStart<0?-1:html.indexOf('</select>',roleStart);
 const roleMarkup=roleStart<0||roleEnd<0?'':html.slice(roleStart,roleEnd);
-if (!roleMarkup.includes('disabled') || roleMarkup.includes('value="Lecturer"') || roleMarkup.includes('value="Administrator"')) fail('Unverified staff and administrator dashboard roles must not be selectable.');
-if (!html.includes("function setRole(role){\n    role='Student';") || !html.includes("function applyRole(r){r='Student'")) fail('Role previews must not grant unverified staff or administrator controls.');
+if (!roleMarkup.includes('aria-label="Preview dashboard role"') || !roleMarkup.includes('Frontend preview only; changing this does not grant staff or administrator permissions') || !roleMarkup.includes('value="Lecturer"') || !roleMarkup.includes('value="Administrator"')) fail('Dashboard role options must be clearly marked as local previews, not permissions.');
+if (!html.includes("function setRole(role){\n    if(!['Student','Lecturer','Administrator'].includes(role))role='Student';") || !html.includes("function applyRole(r){r=['Student','Lecturer','Administrator'].includes(r)?r:'Student'")) fail('Role preview controls must validate the available local preview roles.');
+if (!html.includes("localStorage.setItem(\"ch_account_role\",\"Student\")") || !html.includes("localStorage.setItem('ch_role_preview',e.target.value)")) fail('Local dashboard previews must remain separate from the actual account role.');
 if (!html.includes('ch_device_data_') || !html.includes('ch_local_data_owner')) fail('Device-only records must be separated when multiple accounts use one device.');
+if (!html.includes('id=\'dashboardLayoutPanel\'') || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
+if (!html.includes("querySelectorAll('#dashboard .content-grid .panel[data-dashboard-section]')")) fail('Dashboard section ordering must persist the actual visible DOM order.');
+if (!html.includes("dashboardContentGrid.appendChild(section.node)")) fail('Dashboard panels must share a reorderable grid container.');
+const reorderStart=html.indexOf('function reorderDashboardNodes(parent,node,direction){');
+const reorderEnd=reorderStart<0?-1:html.indexOf('\n }',reorderStart);
+const reorderSource=reorderStart<0||reorderEnd<0?'':html.slice(reorderStart,reorderEnd+3);
+if (!reorderSource) fail('Dashboard reordering helper is missing.');
+else {
+  try {
+    const reorder=vm.runInNewContext('('+reorderSource+')');
+    const panels=['upcoming-lectures','quick-access','your-learning','stay-connected'].map(id=>({dataset:{dashboardSection:id}}));
+    const parent={children:panels,insertBefore(node,reference){
+      const current=this.children.indexOf(node);
+      if(current>=0)this.children.splice(current,1);
+      const target=this.children.indexOf(reference);
+      this.children.splice(target,0,node);
+    }};
+    panels.forEach(panel=>{panel.parentElement=parent;});
+    const quickAccess=panels[1],learning=panels[2];
+    if(!reorder(parent,quickAccess,1)||parent.children[1]!==learning||parent.children[2]!==quickAccess) throw new Error('cross-column move failed');
+    if(!reorder(parent,quickAccess,-1)||parent.children[1]!==quickAccess) throw new Error('reverse move failed');
+  } catch(error) {
+    fail('Dashboard reorder behavior test failed: '+error.message);
+  }
+}
+if (!html.includes("dashboardOrder=['upcoming-lectures','quick-access','your-learning','stay-connected']")) fail('The default dashboard order must preserve the intended two-column layout.');
+
+
+
+if (!html.includes('id=\'lowDataMode\'') || !html.includes('ch_low_data')) fail('Low-data mode must be available and persist on this device.');
+if (!html.includes("document.querySelector('[data-page=\"attendance\"]').style.display='flex';")) fail('Students must be able to open their attendance overview.');
+
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const swListeners = {};
 const shellResponse = { source: 'cached-app-shell' };

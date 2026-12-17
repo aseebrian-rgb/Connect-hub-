@@ -76,7 +76,7 @@
       <section class="page" id="exams"><div class="page-title"><h1>Examinations</h1><p>Publish and view examination announcements.</p></div><div class="panel" id="examCreate" style="display:none"><h2>Create examination notice</h2><form id="examForm"><div class="form-row"><div class="field"><label>Examination title</label><input id="examTitle" required></div><div class="field"><label>Course / unit</label><input id="examCourse" required></div></div><div class="form-row"><div class="field"><label>Date</label><input id="examDate" type="date" required></div><div class="field"><label>Time</label><input id="examTime" type="time" required></div></div><button class="primary">Publish examination</button></form></div><div class="panel"><h2>Examination notices</h2><div id="examList" class="empty">No examinations are currently listed.</div></div></section>
       <section class="page" id="discussion"><div class="page-title"><h1>University discussions</h1><p>Share questions, ideas and academic conversations with your learning community.</p></div><div class="panel"><form id="discussionForm"><div class="field"><label for="discussionTopic">Discussion topic</label><input id="discussionTopic" required maxlength="120" placeholder="e.g. Understanding Newton’s laws"></div><div class="field"><label for="discussionBody">Your message</label><textarea id="discussionBody" required rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" placeholder="Start a respectful academic discussion…"></textarea></div><button class="primary">Post discussion</button></form></div><div class="panel"><div class="panel-head"><h2>Recent discussions</h2><span class="muted">This device preview</span></div><div id="discussionList" class="empty">No discussions yet. Start the conversation.</div></div></section>
 <section class="page" id="notifications"><div class="page-title"><h1>Notifications</h1><p>Keep track of academic updates and important reminders.</p></div><div class="panel"><div class="panel-head"><h2>Activity centre</h2><button class="secondary" id="clearNotifications" type="button">Clear preview</button></div><div id="notificationList" class="empty">You're all caught up.</div></div></section>
-<section class="page" id="profile"><div class="page-title"><h1>My profile</h1><p>Manage the information displayed in your ConnectHub workspace.</p></div><div class="panel"><form id="profileForm"><div class="field"><label for="profilePhoto">Profile picture</label><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div id="profilePhotoPreview" style="width:76px;height:76px;border-radius:50%;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-size:28px;font-weight:800;overflow:hidden">B</div><div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profilePhotoHelp"><small id="profilePhotoHelp" class="muted">Choose a JPG, PNG or WebP image, up to 10 MB. Crop it and save it on this device only.</small><br><button class="secondary" id="removeProfilePhoto" type="button" style="margin-top:8px">Remove picture</button></div></div></div><div class="form-row"><div class="field"><label for="profileName">Full name</label><input id="profileName" maxlength="100" placeholder="Your full name"></div><div class="field"><label for="profileUsername">Username</label><input id="profileUsername" maxlength="40" placeholder="@username"></div></div><div class="form-row"><div class="field"><label for="profileUniversity">University</label><input id="profileUniversity" placeholder="Your university"></div><div class="field"><label for="profileCourse">Programme / department</label><input id="profileCourse" placeholder="Your programme"></div></div><div class="field"><label for="profileBio">About me</label><textarea id="profileBio" rows="3" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" maxlength="500" placeholder="A short introduction…"></textarea></div><button class="primary">Save profile preview</button></form><p class="notice">Your profile picture is saved on this device only. No cloud backup is used.</p></div></section>
+<section class="page" id="profile"><div class="page-title"><h1>My profile</h1><p>Manage the information displayed in your ConnectHub workspace.</p></div><div class="panel"><form id="profileForm"><div class="field"><label for="profilePhoto">Profile picture</label><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div id="profilePhotoPreview" style="width:76px;height:76px;border-radius:50%;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-size:28px;font-weight:800;overflow:hidden">B</div><div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profilePhotoHelp"><small id="profilePhotoHelp" class="muted">Choose a JPG, PNG or WebP image, up to 10 MB. It will sync to your account.</small><br><button class="secondary" id="removeProfilePhoto" type="button" style="margin-top:8px">Remove picture</button></div></div></div><div class="form-row"><div class="field"><label for="profileName">Full name</label><input id="profileName" maxlength="100" placeholder="Your full name"></div><div class="field"><label for="profileUsername">Username</label><input id="profileUsername" maxlength="40" placeholder="@username"></div></div><div class="form-row"><div class="field"><label for="profileUniversity">University</label><input id="profileUniversity" placeholder="Your university"></div><div class="field"><label for="profileCourse">Programme / department</label><input id="profileCourse" placeholder="Your programme"></div></div><div class="field"><label for="profileBio">About me</label><textarea id="profileBio" rows="3" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px" maxlength="500" placeholder="A short introduction…"></textarea></div><button class="primary">Save profile preview</button></form><p class="notice">Your profile picture is stored in ConnectHub cloud storage. Other profile details remain a local preview for now.</p></div></section>
 <section class="page" id="support"><div class="page-title"><h1>Help & support</h1><p>Find guidance for using ConnectHub and send a support request.</p></div><div class="content-grid"><div class="panel"><h2>Frequently asked questions</h2><details class="lecture"><summary><strong>How do I join a live lecture?</strong></summary><p class="muted">Open Live lectures and select Join lecture. ConnectHub uses Jitsi Meet rooms; camera starts off to reduce data use. Use audio-only mode from the meeting controls when your connection is weak.</p></details><details class="lecture"><summary><strong>Where can I find course materials?</strong></summary><p class="muted">Open Learning to view resources published for your courses.</p></details><details class="lecture"><summary><strong>How do I submit an assignment?</strong></summary><p class="muted">Open Assignments to view tasks and due dates. Online submission will be connected in a later phase.</p></details><details class="lecture"><summary><strong>How are lecturer accounts approved?</strong></summary><p class="muted">Lecturer access requires institutional verification and university administrator approval.</p></details></div><div class="panel"><h2>Contact support</h2><form id="supportForm"><div class="field"><label for="supportSubject">Subject</label><input id="supportSubject" required placeholder="What do you need help with?"></div><div class="field"><label for="supportMessage">Message</label><textarea id="supportMessage" rows="4" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><button class="primary">Save support request preview</button></form><p class="notice">Requests remain on this device until a support backend is connected.</p></div></div></section>
 <section class="page" id="settings"><div class="page-title"><h1>Settings</h1><p>Basic workspace preferences.</p></div><div class="panel"><h2>Workspace access</h2><p class="muted">Student access is active. Lecturer tools require institutional verification and university approval. Administrator access is provisioned separately by the university.</p><label class="field"><span>Display name</span><input value="Brian" disabled></label><div class="field"><label for="languageSelect">Language</label><select id="languageSelect"><option>English</option><option>Kiswahili</option><option>Français</option></select></div><div class="field"><label for="themeSelect">Appearance</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Automatic</option></select></div><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="compactMode"> Compact dashboard layout</label><div class="notice">These are frontend preview preferences. Account syncing will be added in the backend phase.</div><div class="field" style="margin-top:18px"><strong>App cache</strong><p class="muted">Refresh cached website files if ConnectHub is showing an older version. Your saved records and account data will not be erased.</p><button class="secondary" type="button" id="refreshAppCache">Refresh app cache</button><p class="muted" id="cacheRefreshStatus" role="status"></p></div></div></section>
     </main>
@@ -135,8 +135,9 @@
   const lecturePanel=document.querySelector('#lectures .panel');
   const lectureList=document.createElement('div');lectureList.id='lectureList';lecturePanel.insertBefore(lectureList,document.getElementById('lectureFormWrap'));
   const savedRolePreview=localStorage.getItem('ch_role_preview')||'Student';
-  document.getElementById('roleSelect').value=['Student','Lecturer','Administrator'].includes(savedRolePreview)?savedRolePreview:'Student';
-  setRole(document.getElementById('roleSelect').value);refresh();
+  const rolePreviewControl=document.getElementById('roleSelect');
+  rolePreviewControl.value=['Student','Lecturer','Administrator'].includes(savedRolePreview)?savedRolePreview:'Student';
+  setRole(rolePreviewControl.value);refresh();
 
   // Academic content is intentionally device-only. No Appwrite reads or writes.
 
@@ -215,9 +216,11 @@
       }
       if(sessionStorage.getItem('ch_account_switch_pending')===owner)sessionStorage.removeItem('ch_account_switch_pending');
     }
-    role='Student';
-    const roleControl=document.getElementById("roleSelect");roleControl.value='Student';roleControl.disabled=true;
-    setRole('Student');
+    const roleControl=document.getElementById("roleSelect");
+    const savedPreview=localStorage.getItem('ch_role_preview')||'Student';
+    roleControl.disabled=false;
+    roleControl.value=['Student','Lecturer','Administrator'].includes(savedPreview)?savedPreview:'Student';
+    roleControl.dispatchEvent(new Event('change'));
     gate.classList.add("hidden");
     signOutButton.hidden=false;
     const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);
@@ -336,7 +339,7 @@ body.large-text{font-size:18px}
  const examPanel=$('exams').querySelector('.panel:last-child');
  if(examPanel&&!$('examBuilder')){const p=document.createElement('div');p.className='panel';p.id='examBuilder';p.innerHTML='<h2>Examination question builder preview</h2><form id="questionForm"><div class="field"><label>Question</label><textarea id="questionText" rows="2" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></textarea></div><div class="field"><label>Question type</label><select id="questionType"><option>Multiple choice</option><option>Short answer</option><option>Long answer</option></select></div><div class="form-row"><div class="field"><label>Option A (if applicable)</label><input id="optionA"></div><div class="field"><label>Option B</label><input id="optionB"></div></div><div class="form-row"><div class="field"><label>Option C</label><input id="optionC"></div><div class="field"><label>Option D</label><input id="optionD"></div></div><button class="primary">Add question</button></form><div id="questionList" class="empty" style="margin-top:14px">No questions created.</div></div>';examPanel.after(p)}
  const role=$('roleSelect');
- function applyRole(r){r='Student';const student=true, lecturer=false, admin=false;$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display=admin||lecturer?'flex':'none';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
+ function applyRole(r){r=['Student','Lecturer','Administrator'].includes(r)?r:'Student';const student=r==='Student', lecturer=r==='Lecturer', admin=r==='Administrator';$('roleGreeting').textContent=r.toUpperCase()+' WORKSPACE';$('quickAction').textContent=student?'Explore courses →':lecturer?'Prepare a lecture →':'Open administration →';$('quickAction').onclick=()=>go(student?'courses':lecturer?'lectures':'admin');$('attendanceManage').style.display=student?'none':'block';document.querySelector('[data-page="admin"]').style.display=admin?'flex':'none';document.querySelector('[data-page="attendance"]').style.display='flex';document.querySelector('[data-page="messages"]').style.display='flex';$('submissionPanel').style.display=student?'block':'none';$('examBuilder').style.display=lecturer||admin?'block':'none';$('dashboard').querySelector('.welcome p').textContent=student?'Your courses, classes and academic progress in one place.':lecturer?'Manage teaching, course resources and student learning.':'Oversee university learning activity and administration.'}
  role.addEventListener('change',()=>{applyRole(role.value);toast(role.value+' preview selected')});
  // Course catalogue
  $('courseForm').addEventListener('submit',e=>{e.preventDefault();const a=read('courses');a.unshift({code:$('courseCode').value.trim(),title:$('courseTitle').value.trim()});write('courses',a);e.target.reset();renderCourses();toast('Course preview added')});
@@ -364,6 +367,82 @@ body.large-text{font-size:18px}
  const settings=$('settings').querySelector('.panel');if(!$('accessibilityPanel')){const p=document.createElement('div');p.className='panel';p.id='accessibilityPanel';p.innerHTML='<h2>Accessibility</h2><label style="display:flex;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" id="largeText"> Larger text</label><label style="display:flex;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" id="reduceMotion"> Reduce interface motion</label><p class="muted">Screen-reader labels and keyboard navigation are supported on the interface. Live captions and transcripts will be enabled when live lecture services are connected.</p>';settings.after(p)}
  $('largeText').checked=localStorage.getItem('ch_large_text')==='1';document.body.classList.toggle('large-text',$('largeText').checked);$('largeText').addEventListener('change',e=>{document.body.classList.toggle('large-text',e.target.checked);localStorage.setItem('ch_large_text',e.target.checked?'1':'0')});
  $('reduceMotion').checked=localStorage.getItem('ch_reduce_motion')==='1';$('reduceMotion').addEventListener('change',e=>{localStorage.setItem('ch_reduce_motion',e.target.checked?'1':'0');document.documentElement.style.scrollBehavior=e.target.checked?'auto':'';toast('Motion preference saved')});
+ // Personalise the dashboard: hide or reorder its four content panels on this device.
+ const dashboardPanelIds=['upcoming-lectures','your-learning','quick-access','stay-connected'];
+ const dashboardPanels=[...document.querySelectorAll('#dashboard .content-grid .panel')];
+ const dashboardSections=dashboardPanels.map((node,index)=>{
+   const id=dashboardPanelIds[index]||('dashboard-panel-'+index);
+   node.dataset.dashboardSection=id;
+   return {id,label:node.querySelector('h2')?.textContent.trim()||id,node};
+ });
+ // Put all four panels in one grid so every section can be moved up or down.
+ const dashboardContentGrid=document.querySelector('#dashboard .content-grid');
+ ['upcoming-lectures','quick-access','your-learning','stay-connected'].forEach(id=>{
+   const section=dashboardSections.find(item=>item.id===id);
+   if(section)dashboardContentGrid.appendChild(section.node);
+ });
+ [...dashboardContentGrid.children].forEach(child=>{
+   if(!child.classList.contains('panel')&&!child.querySelector('.panel'))child.remove();
+ });
+ let hiddenDashboardSections=[];
+ try{hiddenDashboardSections=JSON.parse(localStorage.getItem('ch_dashboard_hidden')||'[]');}catch{}
+ let dashboardOrder=[];
+ try{dashboardOrder=JSON.parse(localStorage.getItem('ch_dashboard_order')||'[]');}catch{}
+ if(!dashboardOrder.length)dashboardOrder=['upcoming-lectures','quick-access','your-learning','stay-connected'];
+ dashboardSections.forEach(section=>{section.node.hidden=hiddenDashboardSections.includes(section.id);});
+ const dashboardParents=[...new Set(dashboardSections.map(section=>section.node.parentElement))];
+ dashboardParents.forEach(parent=>{
+   const group=dashboardSections.filter(section=>section.node.parentElement===parent);
+   group.sort((a,b)=>{
+     const ai=dashboardOrder.indexOf(a.id),bi=dashboardOrder.indexOf(b.id);
+     return (ai<0?999:ai)-(bi<0?999:bi);
+   });
+   group.forEach(section=>parent.appendChild(section.node));
+ });
+ const layoutPanel=document.createElement('div');
+ layoutPanel.className='panel';layoutPanel.id='dashboardLayoutPanel';
+ layoutPanel.innerHTML='<h2>Dashboard layout</h2><p class="muted">Choose which dashboard sections appear and change their order. These settings stay on this device.</p>';
+ function saveDashboardOrder(){localStorage.setItem('ch_dashboard_order',JSON.stringify([...document.querySelectorAll('#dashboard .content-grid .panel[data-dashboard-section]')].map(node=>node.dataset.dashboardSection)));}
+ function reorderDashboardNodes(parent,node,direction){
+   const group=[...parent.children].filter(item=>item.dataset.dashboardSection);
+   const index=group.indexOf(node),neighbor=group[index+direction];
+   if(!neighbor)return false;
+   if(direction<0)parent.insertBefore(node,neighbor);else parent.insertBefore(neighbor,node);
+   return true;
+ }
+ function moveDashboardSection(section,direction){
+   if(!reorderDashboardNodes(section.node.parentElement,section.node,direction))return;
+   saveDashboardOrder();
+   toast(section.label+' moved');
+ }
+ dashboardSections.forEach(section=>{
+   const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)';
+   const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:9px;flex:1';
+   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=!hiddenDashboardSections.includes(section.id);
+   checkbox.addEventListener('change',()=>{
+     section.node.hidden=!checkbox.checked;
+     hiddenDashboardSections=dashboardSections.filter(item=>item.node.hidden).map(item=>item.id);
+     localStorage.setItem('ch_dashboard_hidden',JSON.stringify(hiddenDashboardSections));
+   });
+   label.append(checkbox,document.createTextNode(section.label));
+   const controls=document.createElement('div');controls.style.cssText='display:flex;gap:6px';
+   [['↑',-1,'Move '+section.label+' up'],['↓',1,'Move '+section.label+' down']].forEach(([symbol,direction,aria])=>{
+     const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=symbol;button.setAttribute('aria-label',aria);button.style.cssText='min-width:38px;padding:6px 10px';
+     button.addEventListener('click',()=>moveDashboardSection(section,direction));
+     controls.append(button);
+   });
+   row.append(label,controls);layoutPanel.append(row);
+ });
+ settings.after(layoutPanel);
+ // Low-data mode reduces decorative motion and defaults new lecture rooms to 360p.
+ const lowDataRow=document.createElement('label');lowDataRow.style.cssText='display:flex;align-items:center;gap:10px;margin:16px 0 4px';
+ const lowDataToggle=document.createElement('input');lowDataToggle.type='checkbox';lowDataToggle.id='lowDataMode';lowDataToggle.checked=localStorage.getItem('ch_low_data')==='1';
+ lowDataRow.append(lowDataToggle,document.createTextNode('Low-data mode (use 360p for new live lecture rooms)'));
+ layoutPanel.append(lowDataRow);
+ const lowDataStyle=document.createElement('style');lowDataStyle.textContent='body.low-data *{animation:none!important;transition:none!important}body.low-data .panel,body.low-data .stat,body.low-data .feature{box-shadow:none!important}';document.head.append(lowDataStyle);
+ function applyLowData(enabled){document.body.classList.toggle('low-data',enabled);localStorage.setItem('ch_low_data',enabled?'1':'0');const quality=$('lectureQuality');if(quality)quality.value=enabled?'360':'720';}
+ applyLowData(lowDataToggle.checked);
+ lowDataToggle.addEventListener('change',()=>{applyLowData(lowDataToggle.checked);toast(lowDataToggle.checked?'Low-data mode enabled':'Low-data mode disabled')});
  // Add dashboard shortcuts for the additional areas.
  const q=$('dashboard').querySelector('.quick-grid');[['courses','Course catalogue','Browse units','📘'],['attendance','Attendance','Class participation','✓'],['messages','Messages','Contact your community','✉']].forEach(x=>{const b=document.createElement('button');b.className='feature';b.dataset.goto=x[0];b.innerHTML='<div class="ficon">'+x[3]+'</div><strong>'+x[1]+'</strong><small>'+x[2]+'</small>';b.addEventListener('click',()=>go(x[0]));q.append(b)});
  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
@@ -644,136 +723,136 @@ body.large-text{font-size:18px}
 })();
 </script>
 <script>
-/* Device-only profile photo: crop, compress, and persist locally with IndexedDB. */
-(()=>{
+/* Profile photo upload, secure cloud storage and account-based restoration. */
+(()=> {
   const input=document.getElementById('profilePhoto');
   const preview=document.getElementById('profilePhotoPreview');
   const avatar=document.querySelector('.avatar');
+  const key='ch_profile_photo';
   const help=document.getElementById('profilePhotoHelp');
-  const DB_NAME='connecthub-device-profile';
-  const STORE='settings';
-  const PHOTO_KEY='profile-photo';
   if(!input||!preview||!avatar)return;
+  let fallbackPreviewUrl='';
   const initials=()=>((document.getElementById('profileName')?.value||document.getElementById('authUserLabel')?.textContent||'C').trim()[0]||'C').toUpperCase();
   function paint(data){
+    if(fallbackPreviewUrl&&data!==fallbackPreviewUrl){
+      URL.revokeObjectURL(fallbackPreviewUrl);
+      fallbackPreviewUrl='';
+    }
     preview.replaceChildren();avatar.replaceChildren();
     if(data){
       const p=document.createElement('img');p.src=data;p.alt='Profile picture';p.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';
       const a=p.cloneNode();a.alt='Your profile picture';preview.append(p);avatar.append(a);
     }else{preview.textContent=initials();avatar.textContent=initials();}
   }
-  function openDb(){
-    return new Promise((resolve,reject)=>{
-      const request=indexedDB.open(DB_NAME,1);
-      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE);};
-      request.onsuccess=()=>resolve(request.result);
-      request.onerror=()=>reject(request.error||new Error('Device storage is unavailable.'));
-    });
-  }
-  async function storePhoto(blob){
-    const db=await openDb();
-    return new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).put(blob,PHOTO_KEY);
-      tx.oncomplete=()=>{db.close();resolve();};
-      tx.onerror=()=>{db.close();reject(tx.error||new Error('Could not save the picture on this device.'));};
-      tx.onabort=()=>{db.close();reject(tx.error||new Error('Device storage cancelled the save.'));};
-    });
-  }
-  async function readPhoto(){
-    const db=await openDb();
-    return new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readonly'),request=tx.objectStore(STORE).get(PHOTO_KEY);
-      request.onsuccess=()=>{db.close();resolve(request.result||null);};
-      request.onerror=()=>{db.close();reject(request.error||new Error('Could not read the saved picture.'));};
-    });
-  }
-  async function removePhoto(){
-    const db=await openDb();
-    return new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(PHOTO_KEY);
-      tx.oncomplete=()=>{db.close();resolve();};
-      tx.onerror=()=>{db.close();reject(tx.error||new Error('Could not remove the saved picture.'));};
-    });
-  }
-  let currentUrl='';
-  function showBlob(blob){
-    if(currentUrl)URL.revokeObjectURL(currentUrl);
-    currentUrl=URL.createObjectURL(blob);paint(currentUrl);
-  }
-  async function restoreDevicePhoto(){
-    // Migrate an older locally stored image, but never restore a cloud URL.
-    let legacy='';
-    try{legacy=localStorage.getItem('ch_profile_photo')||'';}catch{}
-    if(legacy.startsWith('data:image/')){
-      try{
-        const response=await fetch(legacy),blob=await response.blob();
-        await storePhoto(blob);
-        try{localStorage.removeItem('ch_profile_photo');}catch{}
-      }catch(error){console.warn('Legacy local photo migration failed:',error);}
-    }else if(legacy){
-      // Old releases cached cloud URLs here; discard them to enforce device-only storage.
-      try{localStorage.removeItem('ch_profile_photo');}catch{}
-    }
-    const blob=await readPhoto();
-    if(blob)showBlob(blob);
-  }
-  restoreDevicePhoto().catch(error=>{
-    console.warn('Could not restore device profile picture:',error);
-    if(help)help.textContent='Device storage could not be opened. Check browser storage settings.';
+  try{paint(localStorage.getItem(key)||'');}catch{paint('');}
+  window.addEventListener('pagehide',()=>{
+    if(fallbackPreviewUrl){URL.revokeObjectURL(fallbackPreviewUrl);fallbackPreviewUrl='';}
   });
-  window.addEventListener('pagehide',()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);});
-  const crop=document.createElement('div');crop.id='profileCropEditor';
+  // Crop editor: square composition, zoom and reposition before saving.
+  const crop=document.createElement('div');
+  crop.id='profileCropEditor';
   crop.innerHTML=`
     <div class="ch-crop-card" role="dialog" aria-modal="true" aria-labelledby="chCropTitle">
       <h2 id="chCropTitle">Adjust your profile picture</h2>
-      <p>Move and zoom the image until your face is centred in the circle.</p>
+      <p>Move and zoom the image until your face is centred in the frame.</p>
       <div class="ch-crop-window"><img id="chCropImage" alt="Crop preview"></div>
       <label>Zoom <input id="chCropZoom" type="range" min="1" max="3" step=".01" value="1"></label>
       <label>Horizontal position <input id="chCropX" type="range" min="0" max="100" value="50"></label>
       <label>Vertical position <input id="chCropY" type="range" min="0" max="100" value="50"></label>
-      <div class="ch-crop-actions"><button type="button" id="chCropCancel" class="secondary">Cancel</button><button type="button" id="chCropApply" class="primary">Crop and save on device</button></div>
+      <div class="ch-crop-actions"><button type="button" id="chCropCancel" class="secondary">Cancel</button><button type="button" id="chCropApply" class="primary">Crop and save</button></div>
     </div>`;
   document.body.append(crop);
-  const style=document.createElement('style');
-  style.textContent=`
+  const cropStyle=document.createElement('style');
+  cropStyle.textContent=`
     #profileCropEditor{display:none;position:fixed;inset:0;z-index:1000;background:#101828bb;place-items:center;padding:18px}
-    #profileCropEditor.open{display:grid}.ch-crop-card{width:min(100%,410px);background:#fff;color:#17243a;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0005}
+    #profileCropEditor.open{display:grid}
+    .ch-crop-card{width:min(100%,410px);background:#fff;color:#17243a;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0005}
     .ch-crop-card h2{margin:0 0 5px;font-size:20px}.ch-crop-card p{margin:0 0 16px;color:#68758b;font-size:13px}
-    .ch-crop-window{width:230px;height:230px;max-width:70vw;max-height:70vw;margin:0 auto 18px;border-radius:50%;overflow:hidden;background:#eaf2ff;border:3px solid #2563eb}
+    .ch-crop-window{width:230px;height:230px;max-width:70vw;max-height:70vw;margin:0 auto 18px;border-radius:50%;overflow:hidden;background:#eaf2ff;border:3px solid #2563eb;position:relative}
     .ch-crop-window img{width:100%;height:100%;object-fit:cover;display:block}
     .ch-crop-card label{display:grid;gap:5px;font-size:12px;font-weight:700;margin:12px 0}
     .ch-crop-card input[type=range]{width:100%;accent-color:#2563eb}
     .ch-crop-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
     .ch-crop-actions button{padding:10px 14px;border-radius:9px;border:0;font-weight:700}
   `;
-  document.head.append(style);
-  const imageEl=crop.querySelector('#chCropImage'),zoom=crop.querySelector('#chCropZoom'),posX=crop.querySelector('#chCropX'),posY=crop.querySelector('#chCropY');
+  document.head.append(cropStyle);
+  const cropImage=crop.querySelector('#chCropImage');
+  const zoom=crop.querySelector('#chCropZoom'),posX=crop.querySelector('#chCropX'),posY=crop.querySelector('#chCropY');
   let pendingImage=null,pendingUrl='';
-  function updateCrop(){imageEl.style.transform='scale('+Number(zoom.value)+')';imageEl.style.transformOrigin=posX.value+'% '+posY.value+'%';imageEl.style.objectPosition=posX.value+'% '+posY.value+'%';}
-  [zoom,posX,posY].forEach(el=>el.addEventListener('input',updateCrop));
+  function updateCropPreview(){
+    if(!pendingImage)return;
+    const scale=Number(zoom.value);
+    cropImage.style.transform='scale('+scale+')';
+    cropImage.style.transformOrigin=posX.value+'% '+posY.value+'%';
+    cropImage.style.objectPosition=posX.value+'% '+posY.value+'%';
+  }
+  [zoom,posX,posY].forEach(control=>control.addEventListener('input',updateCropPreview));
   function closeCrop(){crop.classList.remove('open');if(pendingUrl)URL.revokeObjectURL(pendingUrl);pendingUrl='';pendingImage=null;input.value='';}
   crop.querySelector('#chCropCancel').addEventListener('click',closeCrop);
   crop.addEventListener('click',event=>{if(event.target===crop)closeCrop();});
   crop.querySelector('#chCropApply').addEventListener('click',async()=>{
     if(!pendingImage)return;
-    const img=pendingImage,scale=Number(zoom.value),x=Number(posX.value)/100,y=Number(posY.value)/100;
-    const side=Math.min(img.naturalWidth,img.naturalHeight)/scale;
+    const image=pendingImage,scale=Number(zoom.value),x=Number(posX.value)/100,y=Number(posY.value)/100;
+    const side=Math.min(image.naturalWidth,image.naturalHeight)/scale;
+    const sx=(image.naturalWidth-side)*x,sy=(image.naturalHeight-side)*y;
     const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
     const ctx=canvas.getContext('2d',{alpha:false});
-    ctx.drawImage(img,(img.naturalWidth-side)*x,(img.naturalHeight-side)*y,side,side,0,0,512,512);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));
+    ctx.drawImage(image,sx,sy,side,side,0,0,512,512);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
     if(!blob){alert('Could not crop this image. Please choose another picture.');return;}
+    if(blob.size>10*1024*1024){alert('The cropped picture exceeds 10 MB. Please reduce the zoom or choose another image.');return;}
+    const croppedFile=new File([blob],'connecthub-profile.jpg',{type:'image/jpeg',lastModified:Date.now()});
+    closeCrop();
+    // Persist a small local preview when browser storage allows it.
+    let localPreview='';
+    let localPreviewPersisted=false;
+    const showSessionPreview=()=>{
+      const previewUrl=URL.createObjectURL(croppedFile);
+      paint(previewUrl);
+      fallbackPreviewUrl=previewUrl;
+    };
     try{
-      if(help)help.textContent='Saving your cropped picture to this device…';
-      await storePhoto(blob);
-      showBlob(blob);closeCrop();
-      if(help)help.textContent='Profile picture saved on this device only. No cloud backup or account upload.';
+      localPreview=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result||''));
+        reader.onerror=()=>reject(new Error('Could not prepare a local profile preview.'));
+        reader.readAsDataURL(croppedFile);
+      });
+      try{
+        localStorage.setItem(key,localPreview);
+        localPreviewPersisted=true;
+        paint(localPreview);
+      }catch(storageError){
+        console.warn('Local profile preview could not be persisted',storageError);
+        showSessionPreview();
+      }
+    }catch(readerError){
+      console.warn('Local profile preview could not be prepared',readerError);
+      showSessionPreview();
+    }
+    if(help)help.textContent='Saving your cropped profile picture…';
+    try{
+      if(!window.ConnectHubBackend?.uploadProfilePhoto)throw new Error('Cloud storage is not ready. Please sign in again and retry.');
+      const result=await window.ConnectHubBackend.uploadProfilePhoto(croppedFile);
+      paint(result.url);
+      let cloudUrlCached=true;
+      try{localStorage.setItem(key,result.url);}catch(storageError){cloudUrlCached=false;console.warn('Cloud photo URL could not be cached locally',storageError);}
+      if(help)help.textContent=cloudUrlCached
+        ?'Cropped profile picture saved to your ConnectHub account.'
+        :'Cropped profile picture saved to your ConnectHub account. This browser could not cache its URL; it will be fetched again after sign-in.';
       const notice=document.querySelector('#profile .notice');
-      if(notice)notice.textContent='Your profile picture and profile preview are stored on this device only. They are not uploaded or backed up to the cloud.';
+      if(notice)notice.textContent='Your cropped profile picture is stored in ConnectHub cloud storage. Other profile details remain a local preview for now.';
     }catch(error){
-      if(help)help.textContent='Could not save on this device: '+(error?.message||'Storage unavailable.');
-      alert('The picture was cropped but could not be saved on this device. '+(error?.message||'Please check available device storage.'));
+      if(localPreviewPersisted){
+        if(help)help.textContent='Cloud upload failed. Your cropped picture is saved on this device: '+(error?.message||'Please try again.');
+        alert('Cloud upload failed, but your cropped picture is saved on this device. '+(error?.message||'Please check your connection and Storage permissions.'));
+      }else if(fallbackPreviewUrl){
+        if(help)help.textContent='Cloud upload failed. This is a temporary preview only; browser storage was unavailable, so it will disappear after you leave or refresh this page.';
+        alert('Cloud upload failed and browser storage could not save a local copy. Your picture is only previewed until you leave or refresh this page. '+(error?.message||'Please check your connection and Storage permissions.'));
+      }else{
+        if(help)help.textContent='Cloud upload failed and no local preview could be saved: '+(error?.message||'Please try again.');
+        alert('Cloud upload failed and no local copy could be saved. '+(error?.message||'Please check your connection and Storage permissions.'));
+      }
     }
   });
   input.addEventListener('change',()=>{
@@ -782,16 +861,47 @@ body.large-text{font-size:18px}
     if(file.size>10*1024*1024){alert('Please choose an image no larger than 10 MB.');input.value='';return;}
     if(pendingUrl)URL.revokeObjectURL(pendingUrl);
     pendingUrl=URL.createObjectURL(file);
-    const img=new Image();
-    img.onload=()=>{pendingImage=img;zoom.value='1';posX.value='50';posY.value='50';imageEl.src=pendingUrl;updateCrop();crop.classList.add('open');};
-    img.onerror=()=>{alert('This image could not be opened. Please choose another file.');input.value='';};
-    img.src=pendingUrl;
+    const image=new Image();
+    image.onload=()=>{
+      pendingImage=image;zoom.value='1';posX.value='50';posY.value='50';
+      cropImage.src=pendingUrl;updateCropPreview();crop.classList.add('open');
+    };
+    image.onerror=()=>{alert('This image could not be opened. Please choose another file.');input.value='';};
+    image.src=pendingUrl;
   });
   document.getElementById('removeProfilePhoto')?.addEventListener('click',async()=>{
-    try{await removePhoto();if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl='';}paint('');input.value='';
-      if(help)help.textContent='Profile picture removed from this device. No cloud account was changed.';
-    }catch(error){alert('Could not remove the local profile picture: '+(error?.message||'Please try again.'));}
+    try{
+      if(window.ConnectHubBackend?.removeProfilePhoto)await window.ConnectHubBackend.removeProfilePhoto();
+      localStorage.removeItem(key);input.value='';paint('');
+      if(help)help.textContent='Profile picture removed from your ConnectHub account.';
+    }catch(error){alert('Could not remove the cloud profile picture: '+(error?.message||'Please try again.'));}
   });
+  let restoreInProgress=false;
+  async function restoreProfilePhoto(){
+    const backend=window.ConnectHubBackend;
+    if(restoreInProgress||!backend?.getProfilePhoto)return;
+    restoreInProgress=true;
+    try{
+      const url=await backend.getProfilePhoto();
+      if(url){
+        try{localStorage.setItem(key,url);}catch{}
+        paint(url);
+        if(help)help.textContent='Profile picture restored from your ConnectHub account.';
+      }else{
+        try{localStorage.removeItem(key);}catch{}
+        paint('');
+        if(help)help.textContent='No profile picture is saved to this account yet.';
+      }
+    }catch(error){
+      console.warn('Could not restore profile picture from cloud:',error);
+      // Keep the last local preview if the network is temporarily unavailable.
+      if(help)help.textContent='Could not refresh your saved picture. Check your connection and retry.';
+    }finally{restoreInProgress=false;}
+  }
+  window.addEventListener('connecthub-authenticated',restoreProfilePhoto);
+  window.addEventListener('connecthub-backend-ready',restoreProfilePhoto);
+  // Covers the case where the backend and sign-in event completed before this script ran.
+  restoreProfilePhoto();
 })();
 </script>
 
