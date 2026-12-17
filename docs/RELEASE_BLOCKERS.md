@@ -15,6 +15,12 @@ The proposed role and data-domain permissions are documented in [DATA_ACCESS_POL
 - The separate Appwrite Sites deployment check for development commit `c7f8994` reported **Build failed**: https://appwrite.io/projects/6b05a3a3001963e322ab/sites/6b1575f900243b4ce452/deployments/6b23988745f8ee3d5848
 - The detailed Appwrite deployment logs are not available through the connected GitHub repository access. The failure reason is therefore unconfirmed. Inspect the Appwrite deployment log before treating any branch preview as deployed. No production merge or deployment was performed.
 
+## Recent code audit fixes
+
+- Service worker caching is now restricted to the static same-origin app shell. Cross-origin Appwrite/CDN/API requests bypass the cache, and the offline HTML fallback is limited to navigation requests. This avoids serving cached account-specific API responses or HTML in place of an API response.
+- GitHub Actions now syntax-checks the ConnectHub AI Appwrite Function source as well as the browser backend module.
+- These changes have not yet been deployed or tested in the live Appwrite site/runtime.
+
 ## Release blockers
 
 ### 1. Roles are not authoritative
