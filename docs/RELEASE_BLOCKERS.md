@@ -49,7 +49,7 @@ The upload flow now checks for an existing stable-ID image and refuses to overwr
 
 ### 4. AI endpoint security and deployment
 
-The AI handler now rejects POST requests unless Appwrite supplies the authenticated `x-appwrite-user-id` header. It returns a generic GET status, limits prompts to 8,000 characters, and has a regression test proving anonymous requests do not call OpenAI. This is defense in depth only: Appwrite Function Execute permission must also be set to authenticated users (never `any`). The handler still lacks durable per-user/global rate limits, quotas, spending controls and trusted university/approval checks.
+The AI handler now rejects POST requests unless Appwrite supplies both authenticated `x-appwrite-user-id` and `x-appwrite-user-jwt` headers. It returns a generic GET status, limits prompts to 8,000 characters, and has a regression test proving anonymous requests do not call OpenAI. This is defense in depth only: Appwrite Function Execute permission must also be set to authenticated users (never `any`). The handler still lacks durable per-user/global rate limits, quotas, spending controls and trusted university/approval checks.
 
 The latest recorded Appwrite Function deployment reported **Build failed**. The exact failure reason has not been retrieved, so this code change does not establish that the Function is deployed.
 
@@ -83,6 +83,7 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - The frontend validation, backend syntax, AI function syntax, production build, and build-output checks passed in GitHub Actions run #157 for commit `29567dafc7b0e491d3520a45bf29be6d975dacc3`. This run also executes the new ConnectHub AI endpoint unit tests through `npm test`.
 - That workflow checks static IDs, navigation targets, inline JavaScript syntax, PWA assets/precache entries, and language options.
 - It does **not** test live Appwrite permissions, multi-user isolation, uploads, or real feature CRUD.
+- GitHub Actions run #193 for commit `42ce1e2` passed all seven AI endpoint tests, frontend validation, Appwrite backend syntax, AI function syntax, production build and output verification: https://github.com/aseebrian-rgb/Connect-hub-/actions/runs/50042823305. This is CI validation only; it does not deploy the Appwrite Function or verify its Console Execute permission.
 - PR #1 remains a draft; no production merge or deployment is confirmed by this review.
 
 ## Minimum release test matrix
