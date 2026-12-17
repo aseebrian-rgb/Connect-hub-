@@ -19,6 +19,9 @@ if (!/roleControl\.disabled\s*=\s*true/.test(html)) fail('Unverified accounts mu
 if (!/function setRole\(role\)\s*\{\s*role\s*=\s*['"]Student['"]/.test(html)) fail('The primary workspace selector must default to the least-privileged Student view.');
 if (!/function applyRole\(r\)\s*\{\s*r\s*=\s*['"]Student['"]/.test(html)) fail('The secondary workspace selector must not expose unverified staff/admin controls.');
 if (/option[^>]+value=['"]Administrator['"]/.test(html)) fail('Self-registration must not offer an Administrator account type.');
+const registrationHandler = html.slice(html.indexOf('registerForm.addEventListener("submit",async e=>'), html.indexOf('window.addEventListener("connecthub-backend-ready"'));
+if (!registrationHandler.includes('await backend.register({name,email,password})') || !registrationHandler.includes('localStorage.setItem("ch_verification_requests"')) fail('Verification preview must be recorded only after successful Appwrite account creation.');
+if (/registerForm\.addEventListener\(['"]submit['"],e=>\{[\s\S]{0,900}write\(['"]verification_requests['"]/.test(html)) fail('Failed registration attempts must not create local verification requests.');
 if (/Switch between student, lecturer and administrator preview/.test(html)) fail('Settings must not promise role switching while verification is unavailable.');
 if (!/Workspace access/.test(html) || !/Lecturer tools require institutional verification/.test(html)) fail('Settings must explain the current verified workspace restriction.');
 if (!/previousOwner\s*!==\s*user\.\$id/.test(html) || !/localStorage\.removeItem\(key\)/.test(html)) fail('Cloud academic caches must be cleared when a different account signs in.');
