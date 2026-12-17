@@ -808,9 +808,17 @@ body.large-text{font-size:18px}
     }
     const blob=await readPhoto();
     if(blob)showBlob(blob);
+    else{
+      if(currentUrl)URL.revokeObjectURL(currentUrl);
+      currentUrl='';
+      paint('');
+    }
   }
   const restorePhotoSafely=()=>restoreDevicePhoto().catch(error=>{
     console.warn('Could not restore device profile picture:',error);
+    if(currentUrl)URL.revokeObjectURL(currentUrl);
+    currentUrl='';
+    paint('');
     if(help)help.textContent='Device storage could not be opened. Check browser storage settings.';
   });
   restorePhotoSafely();

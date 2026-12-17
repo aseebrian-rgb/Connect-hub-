@@ -36,6 +36,8 @@ else {
 }
 if (!html.includes('put(blob,photoStorageKey())') || !html.includes('.get(photoStorageKey())') || !html.includes('delete(photoStorageKey())')) fail('Profile photo reads, writes and removal must use the account-scoped key.');
 if (!html.includes("window.addEventListener('connecthub-authenticated',restorePhotoSafely)")) fail('The profile photo must reload from the signed-in account workspace after authentication.');
+if (!html.includes("else{\n      if(currentUrl)URL.revokeObjectURL(currentUrl);\n      currentUrl='';\n      paint('');\n    }")) fail('An account with no saved profile photo must clear any previous workspace preview.');
+
 
 
 if (!html.includes("id='dashboardLayoutPanel'") || !html.includes('ch_dashboard_hidden') || !html.includes('ch_dashboard_order')) fail('Dashboard sections must be hideable and reorderable on this device.');
