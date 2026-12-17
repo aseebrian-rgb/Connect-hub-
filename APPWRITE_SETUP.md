@@ -41,10 +41,11 @@ Support Tickets has not been created yet. The code intentionally does not try to
 
 The current frontend sends the following exact, case-sensitive Appwrite columns:
 
+- `id` — required custom identifier column
 - `Lecture_id` — unique lecture record identifier
 - `Lecturer_id` — authenticated Appwrite user ID
 - `title`
-- `course`
+- `course_id` — course/unit reference; the frontend's `course` value is mapped to this column and the unsupported alias is removed
 - `time`
 - `meetingLink` — optional external meeting URL
 - `description` — includes the scheduled date because the known table schema has no separate date column
@@ -65,4 +66,6 @@ Appwrite manages `$id`, `$createdAt` and `$updatedAt`; do not create those as cu
 - The frontend checks whether Appwrite is reachable; a signed-in database read is needed to verify table permissions.
 - Lecture, material, timetable, assignment and examination forms attempt cloud saves and show the actual Appwrite error if a save fails.
 - Live lecture scheduling stores a meeting URL. In-app audio/video streaming, recording, captions and transcripts are not implemented yet.
+- Profile and verification records remain device-local previews. The backend deliberately refuses to store them in the shared Users table until a user-scoped schema and access rules are configured.
+- New accounts requesting lecturer or administrator access receive student-level UI access only. The requested role is not treated as approved; a trusted server-side university approval workflow is still required before staff privileges can be enabled.
 - Some other workflows are still local previews or metadata-only. A green frontend build does not prove that Appwrite permissions and every table schema are correct.
