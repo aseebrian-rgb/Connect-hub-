@@ -190,7 +190,17 @@
     const label=document.getElementById("authUserLabel")||document.createElement("span");label.id="authUserLabel";label.className="auth-user";label.textContent=name;document.querySelector(".top-actions").prepend(label);
     const avatar=document.querySelector(".avatar");if(avatar)avatar.textContent=(name.trim()[0]||"C").toUpperCase();
     const title=document.querySelector("#dashboard .welcome h1");if(title)title.textContent="Welcome to ConnectHub, "+name+" 👋";
-    document.getElementById("profileName").value=name;
+    // Do not briefly expose the previous account's device-only profile
+    // while the new account's cloud cache owner is being switched.
+    if (localStorage.getItem("ch_cloud_cache_owner") !== user.$id) {
+      document.getElementById("profileName").value=name;
+      ["profileUsername","profileUniversity","profileCourse","profileBio"].forEach(id => {
+        const field = document.getElementById(id);
+        if (field) field.value = "";
+      });
+    } else {
+      document.getElementById("profileName").value=name;
+    }
     localStorage.setItem("ch_account_role","Student");
     window.dispatchEvent(new CustomEvent("connecthub-authenticated"));
   }
