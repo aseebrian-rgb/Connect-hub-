@@ -9,9 +9,9 @@ This document records issues confirmed by source inspection. It is not a claim t
 
 ### 1. Roles are not authoritative
 
-The current browser stores the selected account role in `localStorage` under `ch_account_role`. The dashboard role selector lets a signed-in user switch between Student, Lecturer, and Administrator views. On sign-in, the app reuses that browser value. These are presentation choices, not verified roles.
+The original browser role selector and stored `ch_account_role` value were user-controlled, not verified. A temporary least-privilege UI guard now forces the Student workspace, disables the role selector, and removes self-registration for Administrator accounts. Lecturer registration remains possible, but a new lecturer account is kept in the Student workspace until a trusted approval system exists.
 
-**Required before launch:** store role and verification status in a trusted server-controlled record; read it after authentication; do not let a browser choice grant privileges. Lecturer access must remain pending until institutional checks and administrator approval. Administrator privileges must be granted only through a protected administrative process.
+**Important:** this is a temporary user-interface safeguard, not a security boundary. A determined user can modify browser JavaScript or call the exposed Appwrite SDK directly. Before enabling lecturer or administrator features, role and verification status must be stored in a trusted server-controlled record and enforced by Appwrite permissions or trusted server functions. Lecturer access must remain pending until institutional checks and administrator approval. Administrator privileges must be granted only through a protected administrative process.
 
 ### 2. Shared table access and university isolation are unverified
 
@@ -32,6 +32,12 @@ The current upload flow deletes the existing stable-ID image before creating its
 The UI contains preview-only flows and the Support Tickets table is explicitly unconfigured (`supportTickets: null`). A successful frontend check does not prove that every feature is connected to Appwrite.
 
 **Required before launch:** label preview-only screens clearly; verify each intended feature against its real table schema and permissions; implement missing tables/workflows or keep them visibly unavailable.
+
+## Changes made on this branch
+
+- Commit `54316d5` forces the visible workspace to Student until trusted role verification is implemented, disables the role selector, and prevents self-registration as Administrator.
+- Commit `3b1f253` adds static validation checks to prevent accidental removal of that temporary least-privilege guard.
+- This UI-only guard does not replace Appwrite table permissions and does not make direct backend calls safe by itself.
 
 ## Verification already observed
 
