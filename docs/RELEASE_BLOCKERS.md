@@ -38,7 +38,7 @@ The UI contains preview-only flows and the Support Tickets table is explicitly u
 - Commit `54316d5` forces the visible workspace to Student until trusted role verification is implemented and disables the role selector.
 - Commit `4b0e8de` removes the unverified Lecturer/Administrator dashboard choices; lecturer registration remains possible but is kept in the Student workspace.
 - Commit `3b1f253` adds static validation checks to prevent accidental removal of the temporary least-privilege guard.
-- GitHub Actions run #122 passed the frontend validator (including role-gating and account-cache isolation checks), Appwrite backend module syntax, production build, and build-output checks.
+- GitHub Actions run #132 passed the frontend validator (including role gating, account-cache isolation, account-scoped device-only profile data, local-preview cleanup and non-destructive profile-photo replacement), Appwrite backend module syntax, production build, and build-output checks. Run: https://github.com/aseebrian-rgb/Connect-hub-/actions/runs/50006460418
 - The cloud hydration flow records the current Appwrite user ID and clears cached shared academic records when a different account signs in; sign-out resets the hydration flag.
 - Private profile details are stored in account-specific device-only keys. On account changes, the prior account's profile is retained under its own local key when its owner is known, the new account's profile is restored, and stale form fields are cleared before the new workspace is shown. Unassigned legacy profile data is not exposed to the first authenticated account.
 - Local discussion and support previews are cleared on account changes so one user's device-only preview content is not shown to another user.
