@@ -212,6 +212,10 @@
     document.getElementById("profileUniversity").value=ownProfile.university||"";
     document.getElementById("profileCourse").value=ownProfile.course||"";
     document.getElementById("profileBio").value=ownProfile.bio||"";
+    // Re-render every device-backed list after clearing the previous account.
+    refresh();
+    renderDiscussions();
+    renderNotifications();
     localStorage.setItem("ch_account_role","Student");
     gate.classList.add("hidden");
     window.dispatchEvent(new CustomEvent("connecthub-authenticated"));
