@@ -213,4 +213,6 @@ else {
 }
 if (!html.includes('Kiswahili') || !html.includes('Français')) fail('Expected language options are missing.');
 if (process.exitCode) process.exit(1);
+if (html.includes('Math.random().toString(36).slice(2,8)')) fail('Live lecture room identifiers must not use weak Math.random tokens.');
+if (!html.includes('crypto.getRandomValues(new Uint8Array(8))')) fail('Live lecture room identifiers must use cryptographically secure random bytes.');
 console.log('ConnectHub frontend checks passed: unique static IDs, navigation targets, JavaScript syntax, PWA assets and offline precache.');
