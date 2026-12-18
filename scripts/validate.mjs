@@ -215,4 +215,8 @@ if (!html.includes('Kiswahili') || !html.includes('Français')) fail('Expected l
 if (process.exitCode) process.exit(1);
 if (html.includes('Math.random().toString(36).slice(2,8)')) fail('Live lecture room identifiers must not use weak Math.random tokens.');
 if (!html.includes('crypto.getRandomValues(new Uint8Array(8))')) fail('Live lecture room identifiers must use cryptographically secure random bytes.');
+const eventDayStart=html.indexOf('id="eventDay"');
+const eventDayEnd=eventDayStart<0?-1:html.indexOf('</select>',eventDayStart);
+const eventDayMarkup=eventDayStart<0||eventDayEnd<0?'':html.slice(eventDayStart,eventDayEnd);
+if (!eventDayMarkup.includes('<option>Sunday</option>')) fail('The weekly timetable must support Sunday events.');
 console.log('ConnectHub frontend checks passed: unique static IDs, navigation targets, JavaScript syntax, PWA assets and offline precache.');
