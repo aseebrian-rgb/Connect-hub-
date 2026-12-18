@@ -258,13 +258,20 @@ export const ConnectHubBackend = {
     }));
   },
 
-  async list(tableName, queries = [Query.orderDesc("$createdAt"), Query.limit(100)]) {
-    const table = await resolveTable(tableName);
-    const result = await tablesDB.listRows({ databaseId: DATABASE_ID, tableId: table.id, queries });
-    return result.rows || [];
+  // Academic cloud CRUD is deliberately fail-closed. The current tables do not
+  // yet have a verified university/owner authorization model, so exposing
+  // unfiltered listRows/createRow would risk cross-university data disclosure.
+  // checkTableAccess() remains available for non-data-returning diagnostics.
+  async list() {
+    throw new Error("Academic cloud reads are disabled until university-scoped access rules are implemented and verified. Your workspace remains on this device.");
   },
 
-  async create(tableName, rowData) {
+  async create() {
+    throw new Error("Academic cloud writes are disabled until university-scoped access rules are implemented and verified. Your workspace remains on this device.");
+  },
+
+  /* Legacy mapping reference retained for the future secured implementation:
+  async _createWithLegacyMapping(tableName, rowData) {
     const table = await resolveTable(tableName);
     let input = rowData;
     if (tableName === "lectures") {
@@ -308,7 +315,7 @@ export const ConnectHubBackend = {
       data
     });
   },
-
+  */
 
   async listFeature(feature) {
     const map = {
