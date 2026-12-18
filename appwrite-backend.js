@@ -181,20 +181,28 @@ export const ConnectHubBackend = {
     try {
       const user = await account.get();
       try {
-        // A one-row read verifies that the configured database and Lectures
-        // table are reachable for this signed-in user without exposing records.
-        await tablesDB.listRows({
-          databaseId: DATABASE_ID,
-          tableId: CONNECTHUB_TABLES.lectures,
-          queries: [Query.limit(1)]
-        });
+        // Check the core academic tables without returning any student records.
+        // This exposes missing table IDs and permission failures separately.
+        const tableChecks = await this.checkTableAccess([
+          "users", "lectures", "courses", "enrollments", "assignments",
+          "examinations", "learningMaterials", "timetables", "discussions",
+          "notifications"
+        ]);
+        const lectureCheck = tableChecks.find(item => item.table === "lectures");
+        const accessibleCount = tableChecks.filter(item => item.readable).length;
+        const failedTables = tableChecks.filter(item => !item.readable);
         return {
           connected: true,
           authenticated: true,
-          databaseVerified: true,
+          databaseVerified: !!lectureCheck?.readable,
           databaseId: DATABASE_ID,
           userId: user.$id,
-          message: "Appwrite account and database read test succeeded."
+          tableChecks,
+          accessibleTables: accessibleCount,
+          checkedTables: tableChecks.length,
+          message: failedTables.length
+            ? "Appwrite sign-in succeeded. " + accessibleCount + "/" + tableChecks.length + " core tables passed read checks; inspect tableChecks for missing permissions or IDs."
+            : "Appwrite account and all " + tableChecks.length + " core database read checks succeeded."
         };
       } catch (databaseError) {
         return {
@@ -203,7 +211,7 @@ export const ConnectHubBackend = {
           databaseVerified: false,
           databaseId: DATABASE_ID,
           userId: user.$id,
-          message: "Signed in, but database read test failed: " + (databaseError?.message || "check table ID and read permissions.")
+          message: "Signed in, but database diagnostics failed: " + (databaseError?.message || "check table IDs and read permissions.")
         };
       }
     } catch (error) {
@@ -226,6 +234,28 @@ export const ConnectHubBackend = {
         message: error?.message || "Appwrite request failed."
       };
     }
+  },
+
+  async checkTableAccess(tableNames = Object.keys(CONNECTHUB_TABLES).filter(name => CONNECTHUB_TABLES[name])) {
+    const names = [...new Set(tableNames)].filter(name => CONNECTHUB_TABLES[name]);
+    return Promise.all(names.map(async tableName => {
+      try {
+        const table = await resolveTable(tableName);
+        await tablesDB.listRows({
+          databaseId: DATABASE_ID,
+          tableId: table.id,
+          queries: [Query.limit(1)]
+        });
+        return { table: tableName, tableId: table.id, readable: true, error: null };
+      } catch (error) {
+        return {
+          table: tableName,
+          tableId: CONNECTHUB_TABLES[tableName],
+          readable: false,
+          error: error?.message || "Table read failed."
+        };
+      }
+    }));
   },
 
   async list(tableName, queries = [Query.orderDesc("$createdAt"), Query.limit(100)]) {
