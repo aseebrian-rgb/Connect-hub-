@@ -9,6 +9,7 @@ if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !ba
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
 if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
+if (!backend.includes('async checkTableAccess(') || !backend.includes('tableChecks') || !backend.includes('accessibleTables')) fail('Appwrite backend must report per-table read access diagnostics without exposing records.');
 if (html.includes('ConnectHubBackend.saveFeature(')) fail('Academic content must not be uploaded to cloud storage.');
 if (html.includes('ConnectHubBackend.listFeature(')) fail('Academic content must not be read from cloud storage.');
 if (!html.includes('Cloud backup is disabled')) fail('Device-only saves must clearly confirm that cloud backup is disabled.');
