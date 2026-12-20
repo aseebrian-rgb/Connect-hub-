@@ -11,9 +11,9 @@ const nhost = createClient({
 function unwrapUser(response) {
   const body = response?.body || response || {};
   const session = body.session || nhost.getUserSession?.();
-  const user = body.user || session?.user;
-  if (!user?.id) {
-    throw new Error("Your account was created, but no active session is available. Verify your email, then sign in.");
+  const user = session?.user || body.user;
+  if (!session || !user?.id) {
+    throw new Error("Your account was created. Check your email for the Nhost verification link, then sign in.");
   }
   return {
     $id: user.id,
