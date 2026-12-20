@@ -19,6 +19,9 @@ if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain u
 if (!backend.includes('async checkTableAccess(') || !backend.includes('tableChecks') || !backend.includes('accessibleTables')) fail('Appwrite backend must report per-table read access diagnostics without exposing records.');
 if (!backend.includes('Academic cloud reads are disabled until university-scoped access rules are implemented and verified.') || !backend.includes('Academic cloud writes are disabled until university-scoped access rules are implemented and verified.')) fail('Unscoped academic database reads and writes must fail closed until university isolation is verified.');
 
+if (!html.includes('JSON.parse(localStorage.getItem("ch_profile")||"{}")')) fail('Saved profile details must be restored from the profile object, not parsed as a list.');
+if (html.includes("getElementById('quickAction').addEventListener('click',()=>go('learning'))")) fail('Dashboard quick action must not have a competing hard-coded navigation handler.');
+if (!html.includes('Profile saved on this device.')) fail('Profile save confirmation must accurately describe device-only storage.');
 if (html.includes('ConnectHubBackend.saveFeature(')) fail('Academic content must not be uploaded to cloud storage.');
 if (html.includes('ConnectHubBackend.listFeature(')) fail('Academic content must not be read from cloud storage.');
 if (!html.includes('Cloud backup is disabled')) fail('Device-only saves must clearly confirm that cloud backup is disabled.');
