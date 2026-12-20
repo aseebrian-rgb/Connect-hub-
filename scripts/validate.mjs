@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const fail = message => { console.error('FAIL:', message); process.exitCode = 1; };
 const html = fs.readFileSync('index.html', 'utf8');
 const backend = fs.readFileSync('nhost-backend.js', 'utf8');
-const aiFunction = fs.readFileSync('functions/connecthub-ai/src/main.js', 'utf8');
+const aiFunction = fs.readFileSync('functions/connecthub-ai.js', 'utf8');
 if (!aiFunction.includes('function verifyUser(jwt') || !aiFunction.includes('"Authorization": `Bearer ${jwt}`')) fail('ConnectHub AI must verify Nhost bearer tokens server-side.');
 if (!aiFunction.includes('authorization') || !aiFunction.includes('NHOST_SUBDOMAIN') || !aiFunction.includes('NHOST_REGION')) fail('ConnectHub AI must require the configured Nhost project and region.');
 if (!aiFunction.includes('AUTH_TIMEOUT_MS = 10000') || !aiFunction.includes('OPENAI_TIMEOUT_MS = 30000') || !aiFunction.includes('AbortSignal.timeout(AUTH_TIMEOUT_MS)') || !aiFunction.includes('AbortSignal.timeout(OPENAI_TIMEOUT_MS)')) fail('ConnectHub AI upstream requests must have bounded timeouts.');
