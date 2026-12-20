@@ -4,8 +4,8 @@ import handler, { verifyUser } from "../src/main.js";
 
 const originalEnv = { ...process.env };
 function configure() {
-  process.env.APPWRITE_ENDPOINT = "https://fra.cloud.appwrite.io/v1";
-  process.env.APPWRITE_PROJECT_ID = "connecthub-test-project";
+  process.env.NHOST_SUBDOMAIN = "connecthub-test";
+  process.env.NHOST_REGION = "eu-central-1";
   process.env.OPENAI_API_KEY = "test-secret";
   process.env.OPENAI_MODEL = "test-model";
 }
@@ -41,30 +41,34 @@ test("non-POST methods are rejected", async () => {
   assert.equal(result.status, 405);
 });
 
-test("missing JWT is rejected without calling upstream services", async () => {
+test("missing bearer token is rejected without calling upstream services", async () => {
   let calls = 0;
   const result = await invoke({ fetchMock: async () => { calls++; return response(200, {}); } });
   assert.equal(result.status, 401);
   assert.equal(calls, 0);
 });
 
-test("Appwrite verification fails closed for invalid JWT", async () => {
+test("Nhost verification fails closed for invalid JWT", async () => {
   const valid = await verifyUser("bad-token", {
-    APPWRITE_ENDPOINT: "https://fra.cloud.appwrite.io/v1",
-    APPWRITE_PROJECT_ID: "project"
-  }, async () => response(401, {}));
+    NHOST_SUBDOMAIN: "connecthub-test",
+    NHOST_REGION: "eu-central-1"
+  }, async (url, options) => {
+    assert.equal(url, "https://connecthub-test.auth.eu-central-1.nhost.run/v1/user");
+    assert.equal(options.headers.Authorization, "Bearer bad-token");
+    return response(401, {});
+  });
   assert.equal(valid, false);
 });
 
-test("Appwrite verification rejects absent configuration", async () => {
+test("Nhost verification rejects absent configuration", async () => {
   assert.equal(await verifyUser("token", {}, async () => { throw new Error("must not run"); }), false);
 });
 
 test("empty messages are rejected after authentication", async () => {
   const result = await invoke({
     bodyJson: { message: " " },
-    headers: { "X-Appwrite-User-JWT": "valid-token" },
-    fetchMock: async url => url.endsWith("/account") ? response(200, {}) : response(200, {})
+    headers: { Authorization: "Bearer valid-token" },
+    fetchMock: async () => response(200, {})
   });
   assert.equal(result.status, 400);
 });
@@ -73,9 +77,9 @@ test("oversized messages are rejected before OpenAI is called", async () => {
   let openAiCalls = 0;
   const result = await invoke({
     bodyJson: { message: "x".repeat(8001) },
-    headers: { "x-appwrite-user-jwt": "valid-token" },
+    headers: { authorization: "Bearer valid-token" },
     fetchMock: async url => {
-      if (url.endsWith("/account")) return response(200, {});
+      if (url.endsWith("/v1/user")) return response(200, {});
       openAiCalls++;
       return response(200, {});
     }
@@ -88,9 +92,9 @@ test("authenticated request returns extracted text and keeps API key server-side
   let openAiRequest;
   const result = await invoke({
     bodyJson: { message: "  Explain photosynthesis.  " },
-    headers: { "X-APPWRITE-USER-JWT": "valid-token" },
+    headers: { Authorization: "Bearer valid-token" },
     fetchMock: async (url, options) => {
-      if (url.endsWith("/account")) return response(200, {});
+      if (url.endsWith("/v1/user")) return response(200, { id: "test-user" });
       openAiRequest = { url, options };
       return response(200, { output: [{ type: "message", content: [{ type: "output_text", text: "Plants convert light energy." }] }] });
     }
@@ -103,16 +107,16 @@ test("authenticated request returns extracted text and keeps API key server-side
 
 test("OpenAI errors are converted to a safe 502 response", async () => {
   const result = await invoke({
-    headers: { "x-appwrite-user-jwt": "valid-token" },
+    headers: { Authorization: "Bearer valid-token" },
     bodyJson: { message: "Explain gravity" },
-    fetchMock: async url => url.endsWith("/account") ? response(200, {}) : response(429, { error: "private upstream detail" })
+    fetchMock: async url => url.endsWith("/v1/user") ? response(200, {}) : response(429, { error: "private upstream detail" })
   });
   assert.equal(result.status, 502);
   assert.equal(JSON.stringify(result.body).includes("private upstream detail"), false);
 });
 
 test("environment is restored after the suite", () => {
-  for (const key of ["APPWRITE_ENDPOINT", "APPWRITE_PROJECT_ID", "OPENAI_API_KEY", "OPENAI_MODEL"]) {
+  for (const key of ["NHOST_SUBDOMAIN", "NHOST_REGION", "OPENAI_API_KEY", "OPENAI_MODEL"]) {
     if (originalEnv[key] === undefined) delete process.env[key];
     else process.env[key] = originalEnv[key];
   }
