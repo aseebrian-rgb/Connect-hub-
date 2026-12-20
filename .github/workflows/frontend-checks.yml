@@ -20,6 +20,8 @@ jobs:
         run: npm test
       - name: Validate Nhost backend module syntax
         run: node --check --input-type=module < nhost-backend.js
+      - name: Validate Nhost AI function syntax
+        run: node --check --input-type=module < functions/connecthub-ai.js
       - name: Build production frontend
         run: npm run build
       - name: Verify build output
