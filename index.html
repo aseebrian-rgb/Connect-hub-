@@ -754,13 +754,9 @@ body.large-text{font-size:18px}
   const showStatus = detail => {
     if (!status) return;
     if (detail?.connected && detail?.authenticated) {
-      status.textContent = "Nhost account and service connection successful.";
+      status.textContent = "Nhost account is connected. Academic records remain on this device only.";
       status.style.background = "#eaf8f1";
       status.style.color = "#176344";
-    } else if (detail?.connected && detail?.authenticated) {
-      status.textContent = detail?.message || "Signed in to Nhost. Academic cloud sync remains disabled.";
-      status.style.background = "#fff5df";
-      status.style.color = "#805900";
     } else if (detail?.connected) {
       status.textContent = "Nhost services are reachable. Sign in to continue.";
       status.style.background = "#eaf8f1";
