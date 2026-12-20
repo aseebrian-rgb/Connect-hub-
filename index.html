@@ -303,7 +303,7 @@
     }catch(error){say("You are signed out on this device. Cloud sign-out could not be confirmed; sign in again if needed.");}
     finally{signOutButton.disabled=false;signOutButton.textContent="Sign out";}
   });
-  function show(mode){const login=mode==="login";loginForm.classList.toggle("hidden",!login);registerForm.classList.toggle("hidden",login);document.getElementById("authHeading").textContent=login?"Welcome to ConnectHub":"Create your ConnectHub account";document.getElementById("authSubheading").textContent=login?"Sign in with your ConnectHub account.":"Create a real account securely with Appwrite.";say("");}
+  function show(mode){const login=mode==="login";loginForm.classList.toggle("hidden",!login);registerForm.classList.toggle("hidden",login);document.getElementById("authHeading").textContent=login?"Welcome to ConnectHub":"Create your ConnectHub account";document.getElementById("authSubheading").textContent=login?"Sign in with your ConnectHub account.":"Create a real account securely with Nhost.";say("");}
   document.getElementById("showLogin").addEventListener("click",()=>show("login"));document.getElementById("showRegister").addEventListener("click",()=>show("register"));
   function enter(user,role){
     const name=user.name||user.email?.split("@")[0]||"ConnectHub user";
@@ -354,7 +354,7 @@
     e.preventDefault();
     const submit=loginForm.querySelector('button[type="submit"],button:not([type])');
     if(!backend || typeof backend.login!=="function"){
-      say("ConnectHub is still connecting to Appwrite. Please wait a moment, then try again.");
+      say("ConnectHub is still connecting to Nhost. Please wait a moment, then try again.");
       return;
     }
     submit.disabled=true;submit.textContent="Signing in…";say("Connecting securely to your account…");
@@ -369,7 +369,7 @@
   registerForm.addEventListener("submit",async e=>{
     e.preventDefault();
     if(!backend || typeof backend.register!=="function"){
-      say("ConnectHub is still connecting to Appwrite. Please wait a moment, then try again.");
+      say("ConnectHub is still connecting to Nhost. Please wait a moment, then try again.");
       return;
     }
     const submit=registerForm.querySelector("button");const name=document.getElementById("registerName").value.trim();
@@ -754,7 +754,7 @@ body.large-text{font-size:18px}
   const showStatus = detail => {
     if (!status) return;
     if (detail?.connected && detail?.authenticated && detail?.databaseVerified) {
-      status.textContent = "Appwrite connection and database read test successful.";
+      status.textContent = "Nhost authentication service is connected.";
       status.style.background = "#eaf8f1";
       status.style.color = "#176344";
     } else if (detail?.connected && detail?.authenticated) {
@@ -762,20 +762,20 @@ body.large-text{font-size:18px}
       status.style.background = "#fff5df";
       status.style.color = "#805900";
     } else if (detail?.connected) {
-      status.textContent = "Appwrite is reachable. Sign in to test your database permissions.";
+      status.textContent = "Nhost is reachable. Sign in to your account.";
       status.style.background = "#eaf8f1";
       status.style.color = "#176344";
     } else {
-      status.textContent = "Appwrite connection not confirmed: " + (detail?.message || "Please check the Appwrite project and database settings.");
+      status.textContent = "Nhost connection not confirmed: " + (detail?.message || "Please check the Appwrite project and database settings.");
       status.style.background = "#fff5df";
       status.style.color = "#805900";
     }
   };
   window.addEventListener("connecthub-backend-status", event => showStatus(event.detail));
   try {
-    await import("./appwrite-backend.js?v=30");
+    await import("./nhost-backend.js?v=1");
   } catch (error) {
-    showStatus({ connected: false, message: error?.message || "Could not load the Appwrite SDK." });
+    showStatus({ connected: false, message: error?.message || "Could not load the Nhost SDK." });
   }
 </script>
 
