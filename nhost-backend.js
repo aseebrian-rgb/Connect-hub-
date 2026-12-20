@@ -63,6 +63,20 @@ export const ConnectHubBackend = {
     return currentSessionUser();
   },
 
+  async askAssistant({ message }) {
+    const prompt = String(message || "").trim();
+    if (!prompt) throw new Error("Enter a question for the learning assistant.");
+    if (prompt.length > 8000) throw new Error("Your question is too long. Maximum length is 8,000 characters.");
+    if (!nhost.getUserSession?.()?.user?.id) throw new Error("Sign in to use the ConnectHub learning assistant.");
+    const response = await nhost.functions.post("/connecthub-ai", { message: prompt });
+    const body = response?.body || response || {};
+    if (body.error) throw new Error(body.error);
+    if (typeof body.answer !== "string" || !body.answer.trim()) {
+      throw new Error("The learning assistant did not return an answer. Please try again.");
+    }
+    return body.answer;
+  },
+
   async logout() {
     const session = nhost.getUserSession?.();
     try {
