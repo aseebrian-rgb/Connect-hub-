@@ -30,9 +30,9 @@ export const ConnectHubBackend = {
       password,
       options: { displayName: name }
     });
-    const user = normalizeUser(response?.body?.user || getSessionUser());
+    const user = getSessionUser();
     if (!user) {
-      throw new Error("Your account request was received. Check your email to verify the account, then sign in.");
+      throw new Error("Your account was created. Check your email to verify it, then return here and sign in.");
     }
     return user;
   },
