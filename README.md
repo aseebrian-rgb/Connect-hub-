@@ -33,7 +33,7 @@ Academic workspace data remains on the user's device only. Cloud synchronization
 - University identity verification and administrator approval are not yet server-enforced.
 - Lecturer/student authorization, course enrolment, messages, attendance, assignment submissions and examinations are not production multi-user services.
 - Live lecture scheduling currently stores data locally; real multi-user persistence and video streaming are not implemented.
-- The ConnectHub AI server handler now verifies Nhost bearer tokens, but deployment as an Nhost Function and frontend invocation are still pending.
+- The ConnectHub AI handler verifies Nhost bearer tokens and the frontend backend adapter calls the `/connecthub-ai` function. Deployment and server-side `OPENAI_API_KEY` / `OPENAI_MODEL` configuration are still required before it can run.
 - Do not use this release for official student records or sensitive institutional data until server-side authorization and end-to-end tests are complete.
 
 ## Build and checks
