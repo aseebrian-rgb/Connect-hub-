@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS public.learning_materials (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (course_id, university_id)
-    REFERENCES public.courses(id, university_id) ON DELETE SET NULL (course_id),
+    REFERENCES public.courses(id, university_id),
   UNIQUE (id, university_id)
 );
 CREATE INDEX IF NOT EXISTS learning_materials_visible_idx
@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS public.discussion_posts (
   body text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (discussion_id, university_id)
-    REFERENCES public.discussions(id, university_id) ON DELETE CASCADE
+    REFERENCES public.discussions(id, university_id)
 );
 CREATE INDEX IF NOT EXISTS discussion_posts_discussion_idx
   ON public.discussion_posts(university_id, discussion_id, created_at);
