@@ -8,7 +8,7 @@ This file is an operator checklist for the Nhost/Hasura Console. It is intention
 2. In Hasura, track the seven academic tables and the `universities` table.
 3. Create an object relationship named `university` on each tenant table using its `university_id` foreign key to `universities.id`.
 4. On `universities`, create an array relationship named `memberships` using `university_memberships.university_id`.
-5. On `university_memberships`, create an array relationship named `my_membership` is NOT appropriate; use the university relationship above and filter memberships by both authenticated user ID and approved status.
+5. Use the `university.memberships` relationship path in the row filter so the membership check is evaluated against the row's owning university.
 
 ## Required row filter
 
