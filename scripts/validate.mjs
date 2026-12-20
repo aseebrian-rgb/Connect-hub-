@@ -16,7 +16,8 @@ if (!backend.includes('createClient') || !backend.includes('signUpEmailPassword'
 if (!backend.includes('NHOST_SUBDOMAIN') || !backend.includes('eu-central-1') || !backend.includes('getUserSession')) fail('Nhost backend must use the configured project, Frankfurt region and persisted sessions.');
 if (!backend.includes('nhost.graphql.request') || !backend.includes('ConnectHubBackendHealth')) fail('Nhost backend must verify GraphQL service reachability.');
 if (!backend.includes('nhost.functions.post("/connecthub-ai"') || !backend.includes('async askAssistant(')) fail('Authenticated ConnectHub AI function must be callable from the Nhost backend adapter.');
-if (!backend.includes('nhost.auth.signOut({ refreshToken: session.refreshToken })') || !backend.includes('nhost.clearSession()')) fail('Nhost sign-out must revoke the refresh token and clear the local session.');
+if (!backend.includes('session?.refreshTokenId || session?.refreshToken') || !backend.includes('nhost.auth.signOut({ refreshToken })') || !backend.includes('nhost.clearSession()')) fail('Nhost sign-out must revoke the stored refresh-token ID and clear the local session.');
+if (!backend.includes('pendingVerification: true') || !html.includes('if(user.pendingVerification)')) fail('Email-verification sign-ups must not enter the authenticated workspace before a session exists.');
 if (!backend.includes('Academic records remain saved on this device only.')) fail('Nhost status must preserve device-only academic data storage.');
 
 
