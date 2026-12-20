@@ -12,15 +12,14 @@ function getHeader(headers, name) {
 
 export async function verifyUser(jwt, env = process.env, fetchImpl = fetch) {
   if (typeof jwt !== "string" || !jwt.trim()) return false;
-  const endpoint = env.APPWRITE_ENDPOINT;
-  const projectId = env.APPWRITE_PROJECT_ID;
-  if (!endpoint || !projectId) return false;
+  const subdomain = env.NHOST_SUBDOMAIN;
+  const region = env.NHOST_REGION;
+  if (!subdomain || !region) return false;
 
-  const response = await fetchImpl(`${endpoint.replace(/\/$/, "")}/account`, {
+  const response = await fetchImpl(`https://${subdomain}.auth.${region}.nhost.run/v1/user`, {
     method: "GET",
     headers: {
-      "X-Appwrite-Project": projectId,
-      "X-Appwrite-JWT": jwt
+      "Authorization": `Bearer ${jwt}`
     },
     signal: AbortSignal.timeout(AUTH_TIMEOUT_MS)
   });
@@ -41,7 +40,7 @@ export default async ({ req, res, log = () => {}, error = () => {} }) => {
   const env = process.env;
   const configured = Boolean(
     env.OPENAI_API_KEY && env.OPENAI_MODEL &&
-    env.APPWRITE_ENDPOINT && env.APPWRITE_PROJECT_ID
+    env.NHOST_SUBDOMAIN && env.NHOST_REGION
   );
 
   if (req.method === "GET") {
@@ -55,13 +54,13 @@ export default async ({ req, res, log = () => {}, error = () => {} }) => {
     return res.json({ error: "AI service is not configured yet." }, 503);
   }
 
-  const jwt = getHeader(req.headers, "x-appwrite-user-jwt");
+  const jwt = getHeader(req.headers, "authorization").replace(/^Bearer\\s+/i, "");
   try {
     if (!(await verifyUser(jwt, env))) {
       return res.json({ error: "Sign in to use the ConnectHub learning assistant." }, 401);
     }
   } catch (authError) {
-    error(`Appwrite user-token verification failed: ${authError?.message || "unknown error"}`);
+    error(`Nhost user-token verification failed: ${authError?.message || "unknown error"}`);
     return res.json({ error: "Your session could not be verified. Please sign in again." }, 401);
   }
 
