@@ -10,8 +10,10 @@ const aiFunction = fs.readFileSync('functions/connecthub-ai.js', 'utf8');
 const tenantMigration = fs.readFileSync('nhost/migrations/default/20261221000000_university_multitenancy/up.sql', 'utf8');
 const tenantTables = ['university_memberships','courses','learning_materials','announcements','discussions','discussion_posts','timetable_events'];
 for (const table of tenantTables) {
-  const tableBlock = tenantMigration.match(new RegExp('CREATE TABLE IF NOT EXISTS public\\\\.' + table + ' \\(\\\\s*([\\\\s\\\\S]*?)\\\\n\\\\);'));
-  if (!tableBlock || !/university_id uuid NOT NULL/.test(tableBlock[1])) fail('Tenant table must require university_id: ' + table);
+  const tableStart = tenantMigration.indexOf('CREATE TABLE IF NOT EXISTS public.' + table + ' (');
+  const tableEnd = tableStart < 0 ? -1 : tenantMigration.indexOf('\n);', tableStart);
+  const tableBlock = tableStart < 0 || tableEnd < 0 ? '' : tenantMigration.slice(tableStart, tableEnd);
+  if (!tableBlock || !/university_id uuid NOT NULL/.test(tableBlock)) fail('Tenant table must require university_id: ' + table);
 }
 if (!tenantMigration.includes('FOREIGN KEY (course_id, university_id)') || !tenantMigration.includes('FOREIGN KEY (discussion_id, university_id)')) fail('Cross-university references must be blocked by composite foreign keys.');
 if (!tenantMigration.includes('UNIQUE (university_id, user_id)') || !tenantMigration.includes("status IN ('pending','approved','rejected','suspended')")) fail('University memberships must be unique per user and require explicit approval.');
