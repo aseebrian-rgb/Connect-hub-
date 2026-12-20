@@ -8,19 +8,27 @@ const nhost = createClient({
   region: NHOST_REGION
 });
 
-function unwrapUser(response) {
+function unwrapUser(response, fallback = {}) {
   const body = response?.body || response || {};
   const session = body.session || nhost.getUserSession?.();
   const user = session?.user || body.user;
   if (!session || !user?.id) {
-    throw new Error("Your account was created. Check your email for the Nhost verification link, then sign in.");
+    return {
+      $id: "",
+      name: String(fallback.name || "").trim() || "ConnectHub user",
+      email: String(fallback.email || "").trim(),
+      emailVerified: false,
+      prefs: {},
+      pendingVerification: true
+    };
   }
   return {
     $id: user.id,
     name: user.displayName || user.email?.split("@")[0] || "ConnectHub user",
-    email: user.email || "",
+    email: user.email || fallback.email || "",
     emailVerified: !!user.emailVerified,
-    prefs: user.metadata || {}
+    prefs: user.metadata || {},
+    pendingVerification: false
   };
 }
 
@@ -51,12 +59,14 @@ export const ConnectHubBackend = {
         redirectTo: window.location.origin
       }
     });
-    return unwrapUser(response);
+    return unwrapUser(response, { name, email });
   },
 
   async login({ email, password }) {
     const response = await nhost.auth.signInEmailPassword({ email, password });
-    return unwrapUser(response);
+    const user = unwrapUser(response, { email });
+    if (user.pendingVerification) throw new Error("Sign-in did not create an active session. Verify your email or complete any additional sign-in step, then try again.");
+    return user;
   },
 
   async currentUser() {
@@ -80,8 +90,9 @@ export const ConnectHubBackend = {
   async logout() {
     const session = nhost.getUserSession?.();
     try {
-      if (session?.refreshToken) {
-        await nhost.auth.signOut({ refreshToken: session.refreshToken });
+      const refreshToken = session?.refreshTokenId || session?.refreshToken;
+      if (refreshToken) {
+        await nhost.auth.signOut({ refreshToken });
       }
       return true;
     } finally {
