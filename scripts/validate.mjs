@@ -12,6 +12,17 @@ if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain u
 if (!backend.includes('async checkTableAccess(') || !backend.includes('tableChecks') || !backend.includes('accessibleTables')) fail('Appwrite backend must report per-table read access diagnostics without exposing records.');
 if (!backend.includes('Academic cloud reads are disabled until university-scoped access rules are implemented and verified.') || !backend.includes('Academic cloud writes are disabled until university-scoped access rules are implemented and verified.')) fail('Unscoped academic database reads and writes must fail closed until university isolation is verified.');
 
+
+if (!html.includes('JSON.parse(localStorage.getItem("ch_profile")||"{}")')) fail('Saved profile details must be restored from the saved profile object.');
+if (!html.includes('Profile saved on this device.')) fail('Profile save confirmation must accurately describe device-only storage.');
+if (!html.includes('id="settingsDisplayName"') || !html.includes('const settingsName=document.getElementById("settingsDisplayName")')) fail('Settings must show the current signed-in account name.');
+if (!html.includes('author:document.getElementById("authUserLabel")?.textContent')) fail('Discussion posts must use the signed-in user identity.');
+if (!html.includes('Support draft saved on this device. It has not been sent to university support.')) fail('Support drafts must clearly disclose that they are not sent.');
+if (!html.includes('Institutional details must be checked and approved by authorized university staff.')) fail('Registration must disclose that local form submission does not verify identity.');
+if (html.includes('data-status="Approved (preview only)"') || html.includes('data-status="Rejected (preview only)"')) fail('Device-local review must not imitate real university approval.');
+if (!html.includes('Practice attempt saved on this device')) fail('Practice examination attempts must be described as device-only saves.');
+if (!html.includes('dictionaries={') || !html.includes('const observer=new MutationObserver')) fail('Language switching must translate both initial and dynamically rendered interface content.');
+if (html.includes('Full translations will follow in a later language pass.')) fail('Language preference feedback must not claim translations are missing when dictionaries are present.');
 if (html.includes('ConnectHubBackend.saveFeature(')) fail('Academic content must not be uploaded to cloud storage.');
 if (html.includes('ConnectHubBackend.listFeature(')) fail('Academic content must not be read from cloud storage.');
 if (!html.includes('Cloud backup is disabled')) fail('Device-only saves must clearly confirm that cloud backup is disabled.');
