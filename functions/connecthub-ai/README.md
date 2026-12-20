@@ -1,34 +1,26 @@
-# ConnectHub AI Appwrite Function
+# ConnectHub AI handler
 
-This function keeps the OpenAI API key on the server and verifies the caller's Appwrite user session before making a billable OpenAI request. Never place API keys in website JavaScript or commit them to GitHub.
+The handler keeps the OpenAI API key on the server and verifies a caller's Nhost access token against the Nhost Auth user endpoint before making a billable OpenAI request.
 
-## Appwrite configuration
+## Required server environment variables
 
-- Root directory: `functions/connecthub-ai`
-- Runtime: Node.js 22 (or the newest Node.js runtime offered by your Appwrite project)
-- Entrypoint: `src/main.js`
-- Build command: `npm install`
+- `NHOST_SUBDOMAIN`
+- `NHOST_REGION` (currently `eu-central-1`)
+- `OPENAI_API_KEY`
+- `OPENAI_MODEL`
 
-## Required function environment variables
+Never place secrets in website JavaScript or commit them to GitHub.
 
-Set these in the Appwrite Function's Environment variables:
+## HTTP contract
 
-- `OPENAI_API_KEY`: your private OpenAI API key
-- `OPENAI_MODEL`: an API model enabled for your OpenAI account
-- `APPWRITE_ENDPOINT`: `https://fra.cloud.appwrite.io/v1`
-- `APPWRITE_PROJECT_ID`: `6b05a3a3001963e322ab`
+- `GET` reports whether required server configuration exists.
+- `POST` expects JSON containing a non-empty `message` field.
+- The request must include `Authorization: Bearer <Nhost access token>`.
+- The token is verified with `GET https://<subdomain>.auth.<region>.nhost.run/v1/user`.
+- Invalid or missing sessions receive HTTP 401.
+- Messages over 8,000 characters are rejected.
+- The OpenAI request has a 30-second timeout.
 
-Do not send secret values in chat or commit them to GitHub.
+## Deployment status
 
-## HTTP interface
-
-- `GET /`: reports service status and whether required server configuration exists. It does not expose secret values.
-- `POST /`: expects JSON such as `{"message":"Explain Newton's second law."}` and returns `{"answer":"..."}`.
-- Every POST must include the signed-in user's short-lived Appwrite JWT in the `X-Appwrite-User-JWT` header. The function verifies that token against the configured Appwrite project's `/account` endpoint before using the OpenAI API.
-- Anonymous, expired or invalid sessions receive HTTP 401. Messages over 8,000 characters are rejected. The upstream OpenAI request has a 30-second timeout.
-
-## Frontend integration requirement
-
-After a user signs in, obtain a fresh Appwrite JWT from the authenticated account session and pass it as `X-Appwrite-User-JWT` when invoking this function. Do not send an Appwrite API key or the OpenAI API key from the browser.
-
-The function does not access Appwrite databases and must not be used to retrieve private academic records. Academic database reads and writes remain disabled until university-scoped authorization is implemented and verified.
+The authentication verifier and automated tests have been migrated to Nhost. Deployment as an Nhost Function and frontend invocation are not yet complete. Do not treat this handler as a live feature until both steps have been completed and tested.
