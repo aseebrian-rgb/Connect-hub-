@@ -5,6 +5,13 @@ import vm from 'node:vm';
 const fail = message => { console.error('FAIL:', message); process.exitCode = 1; };
 const html = fs.readFileSync('index.html', 'utf8');
 const backend = fs.readFileSync('appwrite-backend.js', 'utf8');
+const aiFunction = fs.readFileSync('functions/connecthub-ai/src/main.js', 'utf8');
+if (!aiFunction.includes('function verifyUser(jwt') || !aiFunction.includes('"X-Appwrite-JWT": jwt')) fail('ConnectHub AI must verify the signed-in Appwrite user JWT server-side.');
+if (!aiFunction.includes('x-appwrite-user-jwt') || !aiFunction.includes('APPWRITE_ENDPOINT') || !aiFunction.includes('APPWRITE_PROJECT_ID')) fail('ConnectHub AI must require the configured Appwrite project and user JWT.');
+if (!aiFunction.includes('AUTH_TIMEOUT_MS = 10000') || !aiFunction.includes('OPENAI_TIMEOUT_MS = 30000') || !aiFunction.includes('AbortSignal.timeout(AUTH_TIMEOUT_MS)') || !aiFunction.includes('AbortSignal.timeout(OPENAI_TIMEOUT_MS)')) fail('ConnectHub AI upstream requests must have bounded timeouts.');
+if (!aiFunction.includes('Sign in to use the ConnectHub learning assistant.')) fail('Anonymous AI requests must be rejected.');
+try { new Function(aiFunction.replace('export async function verifyUser', 'async function verifyUser').replace('export default async', 'return async')); }
+catch (error) { fail('ConnectHub AI function has a JavaScript syntax error: ' + error.message); }
 if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !backend.includes('meetingLink:')) {
   fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
 }
