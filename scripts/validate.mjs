@@ -6,6 +6,18 @@ const fail = message => { console.error('FAIL:', message); process.exitCode = 1;
 const html = fs.readFileSync('index.html', 'utf8');
 const backend = fs.readFileSync('nhost-backend.js', 'utf8');
 const aiFunction = fs.readFileSync('functions/connecthub-ai.js', 'utf8');
+
+const tenantMigration = fs.readFileSync('nhost/migrations/default/20261221000000_university_multitenancy/up.sql', 'utf8');
+const tenantTables = ['university_memberships','courses','learning_materials','announcements','discussions','discussion_posts','timetable_events'];
+for (const table of tenantTables) {
+  const tableBlock = tenantMigration.match(new RegExp('CREATE TABLE IF NOT EXISTS public\\\\.' + table + ' \\(\\\\s*([\\\\s\\\\S]*?)\\\\n\\\\);'));
+  if (!tableBlock || !/university_id uuid NOT NULL/.test(tableBlock[1])) fail('Tenant table must require university_id: ' + table);
+}
+if (!tenantMigration.includes('FOREIGN KEY (course_id, university_id)') || !tenantMigration.includes('FOREIGN KEY (discussion_id, university_id)')) fail('Cross-university references must be blocked by composite foreign keys.');
+if (!tenantMigration.includes('UNIQUE (university_id, user_id)') || !tenantMigration.includes("status IN ('pending','approved','rejected','suspended')")) fail('University memberships must be unique per user and require explicit approval.');
+if (!tenantMigration.includes("published boolean NOT NULL DEFAULT false")) fail('Learning materials and announcements must default to unpublished.');
+if (!fs.existsSync('nhost/migrations/default/20261221000000_university_multitenancy/down.sql')) fail('The university schema migration must include a rollback script.');
+
 if (!aiFunction.includes('function verifyUser(jwt') || !aiFunction.includes('Authorization: `Bearer ${jwt}`')) fail('ConnectHub AI must verify Nhost bearer tokens server-side.');
 if (!aiFunction.includes('authorization') || !aiFunction.includes('NHOST_SUBDOMAIN') || !aiFunction.includes('NHOST_REGION')) fail('ConnectHub AI must require the configured Nhost project and region.');
 if (!aiFunction.includes('AUTH_TIMEOUT_MS = 10000') || !aiFunction.includes('OPENAI_TIMEOUT_MS = 30000') || !aiFunction.includes('AbortSignal.timeout(AUTH_TIMEOUT_MS)') || !aiFunction.includes('AbortSignal.timeout(OPENAI_TIMEOUT_MS)')) fail('ConnectHub AI upstream requests must have bounded timeouts.');
