@@ -15,6 +15,7 @@ catch (error) { fail('ConnectHub AI function has a JavaScript syntax error: ' + 
 if (!backend.includes('createClient') || !backend.includes('signUpEmailPassword') || !backend.includes('signInEmailPassword')) fail('Nhost backend must use the official Nhost SDK for account creation and sign-in.');
 if (!backend.includes('NHOST_SUBDOMAIN') || !backend.includes('eu-central-1') || !backend.includes('getUserSession')) fail('Nhost backend must use the configured project, Frankfurt region and persisted sessions.');
 if (!backend.includes('nhost.graphql.request') || !backend.includes('ConnectHubBackendHealth')) fail('Nhost backend must verify GraphQL service reachability.');
+if (!backend.includes('nhost.functions.post("/connecthub-ai"') || !backend.includes('async askAssistant(')) fail('Authenticated ConnectHub AI function must be callable from the Nhost backend adapter.');
 if (!backend.includes('nhost.auth.signOut({ refreshToken: session.refreshToken })') || !backend.includes('nhost.clearSession()')) fail('Nhost sign-out must revoke the refresh token and clear the local session.');
 if (!backend.includes('Academic records remain saved on this device only.')) fail('Nhost status must preserve device-only academic data storage.');
 
