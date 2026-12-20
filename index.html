@@ -254,7 +254,7 @@
   document.getElementById('roleSelect').value='Student';
   setRole('Student');refresh();
 
-  // Academic content is intentionally device-only. No Appwrite reads or writes.
+  // Academic content is intentionally device-only. No cloud academic reads or writes.
 
 
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
@@ -766,7 +766,7 @@ body.large-text{font-size:18px}
       status.style.background = "#eaf8f1";
       status.style.color = "#176344";
     } else {
-      status.textContent = "Nhost connection not confirmed: " + (detail?.message || "Please check the Appwrite project and database settings.");
+      status.textContent = "Nhost connection not confirmed: " + (detail?.message || "Please check the Nhost project settings.");
       status.style.background = "#fff5df";
       status.style.color = "#805900";
     }
