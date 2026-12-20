@@ -98,7 +98,10 @@ test("authenticated request returns AI text and keeps API key server-side", asyn
   assert.equal(result.status, 200);
   assert.equal(result.body.answer, "Plants convert light energy.");
   assert.equal(openAiRequest.options.headers.Authorization, "Bearer test-secret");
-  assert.equal(JSON.parse(openAiRequest.options.body).input, "Explain photosynthesis.");
+  const requestBody = JSON.parse(openAiRequest.options.body);
+  assert.equal(requestBody.input, "Explain photosynthesis.");
+  assert.equal(requestBody.store, false);
+  assert.equal(requestBody.max_output_tokens, 1200);
 });
 
 test("OpenAI errors are converted to safe responses", async () => {
