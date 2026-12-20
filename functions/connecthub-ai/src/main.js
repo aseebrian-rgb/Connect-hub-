@@ -54,7 +54,7 @@ export default async ({ req, res, log = () => {}, error = () => {} }) => {
     return res.json({ error: "AI service is not configured yet." }, 503);
   }
 
-  const jwt = getHeader(req.headers, "authorization").replace(/^Bearer\\s+/i, "");
+  const jwt = getHeader(req.headers, "authorization").replace(/^Bearer\s+/i, "");
   try {
     if (!(await verifyUser(jwt, env))) {
       return res.json({ error: "Sign in to use the ConnectHub learning assistant." }, 401);
