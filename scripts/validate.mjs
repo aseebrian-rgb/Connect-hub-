@@ -4,20 +4,20 @@ import vm from 'node:vm';
 
 const fail = message => { console.error('FAIL:', message); process.exitCode = 1; };
 const html = fs.readFileSync('index.html', 'utf8');
-const backend = fs.readFileSync('appwrite-backend.js', 'utf8');
+const backend = fs.readFileSync('nhost-backend.js', 'utf8');
 const aiFunction = fs.readFileSync('functions/connecthub-ai/src/main.js', 'utf8');
-if (!aiFunction.includes('function verifyUser(jwt') || !aiFunction.includes('"X-Appwrite-JWT": jwt')) fail('ConnectHub AI must verify the signed-in Appwrite user JWT server-side.');
+if (!aiFunction.includes('function verifyUser(jwt') || !aiFunction.includes('"X-Nhost-JWT": jwt')) fail('ConnectHub AI must verify the signed-in Appwrite user JWT server-side.');
 if (!aiFunction.includes('x-appwrite-user-jwt') || !aiFunction.includes('APPWRITE_ENDPOINT') || !aiFunction.includes('APPWRITE_PROJECT_ID')) fail('ConnectHub AI must require the configured Appwrite project and user JWT.');
 if (!aiFunction.includes('AUTH_TIMEOUT_MS = 10000') || !aiFunction.includes('OPENAI_TIMEOUT_MS = 30000') || !aiFunction.includes('AbortSignal.timeout(AUTH_TIMEOUT_MS)') || !aiFunction.includes('AbortSignal.timeout(OPENAI_TIMEOUT_MS)')) fail('ConnectHub AI upstream requests must have bounded timeouts.');
 if (!aiFunction.includes('Sign in to use the ConnectHub learning assistant.')) fail('Anonymous AI requests must be rejected.');
 try { new Function(aiFunction.replace('export async function verifyUser', 'async function verifyUser').replace('export default async', 'return async')); }
 catch (error) { fail('ConnectHub AI function has a JavaScript syntax error: ' + error.message); }
-if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !backend.includes('meetingLink:')) {
-  fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
-}
-if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
-if (!backend.includes('async checkTableAccess(') || !backend.includes('tableChecks') || !backend.includes('accessibleTables')) fail('Appwrite backend must report per-table read access diagnostics without exposing records.');
-if (!backend.includes('Academic cloud reads are disabled until university-scoped access rules are implemented and verified.') || !backend.includes('Academic cloud writes are disabled until university-scoped access rules are implemented and verified.')) fail('Unscoped academic database reads and writes must fail closed until university isolation is verified.');
+if (!backend.includes('createClient') || !backend.includes('signUpEmailPassword') || !backend.includes('signInEmailPassword')) fail('Nhost backend must use the official Nhost SDK for account creation and sign-in.');
+if (!backend.includes('NHOST_SUBDOMAIN') || !backend.includes('eu-central-1') || !backend.includes('getUserSession')) fail('Nhost backend must use the configured project, Frankfurt region and persisted sessions.');
+if (!backend.includes('nhost.graphql.request') || !backend.includes('ConnectHubBackendHealth')) fail('Nhost backend must verify GraphQL service reachability.');
+if (!backend.includes('nhost.clearSession()')) fail('Nhost sign-out must clear the local Nhost session.');
+if (!backend.includes('Academic records remain saved on this device only.')) fail('Nhost status must preserve device-only academic data storage.');
+
 
 if (html.includes('ConnectHubBackend.saveFeature(')) fail('Academic content must not be uploaded to cloud storage.');
 if (html.includes('ConnectHubBackend.listFeature(')) fail('Academic content must not be read from cloud storage.');
