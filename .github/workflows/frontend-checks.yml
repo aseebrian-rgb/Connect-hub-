@@ -18,11 +18,11 @@ jobs:
           node-version: 22
       - name: Validate frontend
         run: npm test
-      - name: Test authenticated ConnectHub AI backend
-        run: npm --prefix functions/connecthub-ai test
-      - name: Validate Appwrite backend module syntax
-        run: node --check --input-type=module < appwrite-backend.js
+      - name: Validate Nhost backend module syntax
+        run: node --check --input-type=module < nhost-backend.js
+      - name: Validate Nhost AI function syntax
+        run: node --check --input-type=module < functions/connecthub-ai.js
       - name: Build production frontend
         run: npm run build
       - name: Verify build output
-        run: test -s dist/index.html && test -s dist/manifest.json && test -s dist/sw.js && test -s dist/icon.svg
+        run: test -s dist/index.html && test -s dist/manifest.json && test -s dist/sw.js && test -s dist/icon.svg && test -s dist/nhost-backend.js

@@ -4,20 +4,36 @@ import vm from 'node:vm';
 
 const fail = message => { console.error('FAIL:', message); process.exitCode = 1; };
 const html = fs.readFileSync('index.html', 'utf8');
-const backend = fs.readFileSync('appwrite-backend.js', 'utf8');
-const aiFunction = fs.readFileSync('functions/connecthub-ai/src/main.js', 'utf8');
-if (!aiFunction.includes('function verifyUser(jwt') || !aiFunction.includes('"X-Appwrite-JWT": jwt')) fail('ConnectHub AI must verify the signed-in Appwrite user JWT server-side.');
-if (!aiFunction.includes('x-appwrite-user-jwt') || !aiFunction.includes('APPWRITE_ENDPOINT') || !aiFunction.includes('APPWRITE_PROJECT_ID')) fail('ConnectHub AI must require the configured Appwrite project and user JWT.');
+const backend = fs.readFileSync('nhost-backend.js', 'utf8');
+const aiFunction = fs.readFileSync('functions/connecthub-ai.js', 'utf8');
+
+const tenantMigration = fs.readFileSync('nhost/migrations/default/20261221000000_university_multitenancy/up.sql', 'utf8');
+const tenantTables = ['university_memberships','courses','learning_materials','announcements','discussions','discussion_posts','timetable_events'];
+for (const table of tenantTables) {
+  const tableStart = tenantMigration.indexOf('CREATE TABLE IF NOT EXISTS public.' + table + ' (');
+  const tableEnd = tableStart < 0 ? -1 : tenantMigration.indexOf('\n);', tableStart);
+  const tableBlock = tableStart < 0 || tableEnd < 0 ? '' : tenantMigration.slice(tableStart, tableEnd);
+  if (!tableBlock || !/university_id uuid NOT NULL/.test(tableBlock)) fail('Tenant table must require university_id: ' + table);
+}
+if (!tenantMigration.includes('FOREIGN KEY (course_id, university_id)') || !tenantMigration.includes('FOREIGN KEY (discussion_id, university_id)')) fail('Cross-university references must be blocked by composite foreign keys.');
+if (!tenantMigration.includes('UNIQUE (university_id, user_id)') || !tenantMigration.includes("status IN ('pending','approved','rejected','suspended')")) fail('University memberships must be unique per user and require explicit approval.');
+if (!tenantMigration.includes("published boolean NOT NULL DEFAULT false")) fail('Learning materials and announcements must default to unpublished.');
+if (!fs.existsSync('nhost/migrations/default/20261221000000_university_multitenancy/down.sql')) fail('The university schema migration must include a rollback script.');
+
+if (!aiFunction.includes('function verifyUser(jwt') || !aiFunction.includes('Authorization: `Bearer ${jwt}`')) fail('ConnectHub AI must verify Nhost bearer tokens server-side.');
+if (!aiFunction.includes('authorization') || !aiFunction.includes('NHOST_SUBDOMAIN') || !aiFunction.includes('NHOST_REGION')) fail('ConnectHub AI must require the configured Nhost project and region.');
 if (!aiFunction.includes('AUTH_TIMEOUT_MS = 10000') || !aiFunction.includes('OPENAI_TIMEOUT_MS = 30000') || !aiFunction.includes('AbortSignal.timeout(AUTH_TIMEOUT_MS)') || !aiFunction.includes('AbortSignal.timeout(OPENAI_TIMEOUT_MS)')) fail('ConnectHub AI upstream requests must have bounded timeouts.');
 if (!aiFunction.includes('Sign in to use the ConnectHub learning assistant.')) fail('Anonymous AI requests must be rejected.');
 try { new Function(aiFunction.replace('export async function verifyUser', 'async function verifyUser').replace('export default async', 'return async')); }
 catch (error) { fail('ConnectHub AI function has a JavaScript syntax error: ' + error.message); }
-if (!backend.includes('Lecture_id:') || !backend.includes('Lecturer_id:') || !backend.includes('meetingLink:')) {
-  fail('Appwrite lecture writes must use the existing case-sensitive Lectures table columns.');
-}
-if (!/supportTickets:\s*null/.test(backend)) fail('Support Tickets must remain unconfigured until its table exists.');
-if (!backend.includes('async checkTableAccess(') || !backend.includes('tableChecks') || !backend.includes('accessibleTables')) fail('Appwrite backend must report per-table read access diagnostics without exposing records.');
-if (!backend.includes('Academic cloud reads are disabled until university-scoped access rules are implemented and verified.') || !backend.includes('Academic cloud writes are disabled until university-scoped access rules are implemented and verified.')) fail('Unscoped academic database reads and writes must fail closed until university isolation is verified.');
+if (!backend.includes('createClient') || !backend.includes('signUpEmailPassword') || !backend.includes('signInEmailPassword')) fail('Nhost backend must use the official Nhost SDK for account creation and sign-in.');
+if (!backend.includes('NHOST_SUBDOMAIN') || !backend.includes('eu-central-1') || !backend.includes('getUserSession')) fail('Nhost backend must use the configured project, Frankfurt region and persisted sessions.');
+if (!backend.includes('nhost.graphql.request') || !backend.includes('ConnectHubBackendHealth')) fail('Nhost backend must verify GraphQL service reachability.');
+if (!backend.includes('nhost.functions.post("/connecthub-ai"') || !backend.includes('async askAssistant(')) fail('Authenticated ConnectHub AI function must be callable from the Nhost backend adapter.');
+if (!backend.includes('session?.refreshTokenId || session?.refreshToken') || !backend.includes('nhost.auth.signOut({ refreshToken })') || !backend.includes('nhost.clearSession()')) fail('Nhost sign-out must revoke the stored refresh-token ID and clear the local session.');
+if (!backend.includes('pendingVerification: true') || !html.includes('if(user.pendingVerification)')) fail('Email-verification sign-ups must not enter the authenticated workspace before a session exists.');
+if (!backend.includes('Academic records remain saved on this device only.')) fail('Nhost status must preserve device-only academic data storage.');
+
 
 if (html.includes('ConnectHubBackend.saveFeature(')) fail('Academic content must not be uploaded to cloud storage.');
 if (html.includes('ConnectHubBackend.listFeature(')) fail('Academic content must not be read from cloud storage.');
