@@ -254,7 +254,7 @@
   document.getElementById('roleSelect').value='Student';
   setRole('Student');refresh();
 
-  // Academic content is intentionally device-only. No Appwrite reads or writes.
+  // Academic content is intentionally device-only. No cloud reads or writes; academic records stay on this device.
 
 
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
@@ -753,20 +753,20 @@ body.large-text{font-size:18px}
   const status = document.getElementById("backendStatus");
   const showStatus = detail => {
     if (!status) return;
-    if (detail?.connected && detail?.authenticated && detail?.databaseVerified) {
-      status.textContent = "Appwrite connection and database read test successful.";
+    if (detail?.connected && detail?.authenticated) {
+      status.textContent = "Nhost account and service connection successful.";
       status.style.background = "#eaf8f1";
       status.style.color = "#176344";
     } else if (detail?.connected && detail?.authenticated) {
-      status.textContent = detail?.message || "Signed in, but the database read test failed.";
+      status.textContent = detail?.message || "Signed in to Nhost. Academic cloud sync remains disabled.";
       status.style.background = "#fff5df";
       status.style.color = "#805900";
     } else if (detail?.connected) {
-      status.textContent = "Nhost is reachable. Sign in to test your database permissions.";
+      status.textContent = "Nhost services are reachable. Sign in to continue.";
       status.style.background = "#eaf8f1";
       status.style.color = "#176344";
     } else {
-      status.textContent = "Appwrite connection not confirmed: " + (detail?.message || "Please check the Appwrite project and database settings.");
+      status.textContent = "Nhost connection not confirmed: " + (detail?.message || "Please check the Nhost project and region settings.");
       status.style.background = "#fff5df";
       status.style.color = "#805900";
     }
