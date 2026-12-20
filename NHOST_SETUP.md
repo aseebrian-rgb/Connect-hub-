@@ -26,4 +26,4 @@ The frontend calls a harmless GraphQL `__typename` query to confirm the Nhost Gr
 
 ## AI function
 
-The AI handler verifies the bearer token against the Nhost Auth `/v1/user` endpoint. It still requires deployment as an Nhost Function and a frontend integration before it can be considered operational. Set `NHOST_SUBDOMAIN`, `NHOST_REGION`, `OPENAI_API_KEY`, and `OPENAI_MODEL` as server-side environment variables only.
+The AI handler verifies the bearer token against the Nhost Auth `/v1/user` endpoint. The frontend adapter invokes it at `/connecthub-ai`. It still requires deployment through the Nhost-connected Git branch and server-side `OPENAI_API_KEY` plus `OPENAI_MODEL` configuration before it can be considered operational. Set `NHOST_SUBDOMAIN`, `NHOST_REGION`, `OPENAI_API_KEY`, and `OPENAI_MODEL` as server-side environment variables only.
