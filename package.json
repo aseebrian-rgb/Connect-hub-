@@ -4,6 +4,6 @@
   "private": true,
   "scripts": {
     "build": "mkdir -p dist && cp index.html nhost-backend.js manifest.json sw.js icon.svg dist/",
-    "test": "node scripts/validate.mjs"
+    "test": "node scripts/validate.mjs && node --test scripts/connecthub-ai.test.mjs"
   }
 }
