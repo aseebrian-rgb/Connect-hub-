@@ -68,6 +68,8 @@ export default async (req, res) => {
       },
       body: JSON.stringify({
         model: env.OPENAI_MODEL,
+        store: false,
+        max_output_tokens: 1200,
         instructions: "You are ConnectHub's academic learning assistant. Help students understand concepts clearly. Do not invent university records, timetables, grades, or official notices. If a question depends on a student's private university records, explain that you cannot access those records.",
         input: message.trim()
       }),
