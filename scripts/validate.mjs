@@ -22,6 +22,14 @@ if (!backend.includes('Academic cloud reads are disabled until university-scoped
 if (!html.includes('JSON.parse(localStorage.getItem("ch_profile")||"{}")')) fail('Saved profile details must be restored from the profile object, not parsed as a list.');
 if (html.includes("getElementById('quickAction').addEventListener('click',()=>go('learning'))")) fail('Dashboard quick action must not have a competing hard-coded navigation handler.');
 if (!html.includes('Profile saved on this device.')) fail('Profile save confirmation must accurately describe device-only storage.');
+if (!html.includes('id="settingsDisplayName"')) fail('Settings must display the current signed-in account name instead of a hard-coded name.');
+if (!html.includes('const settingsName=document.getElementById("settingsDisplayName")')) fail('The signed-in name must populate the settings profile field.');
+if (!html.includes('author:document.getElementById("authUserLabel")?.textContent')) fail('Discussion posts must use the signed-in user identity instead of a generic preview author.');
+if (!html.includes('Support draft saved on this device. It has not been sent to university support.')) fail('Support form must disclose that local drafts are not sent to support.');
+if (!html.includes('Institutional details must be checked and approved by authorized university staff.')) fail('Registration must clearly disclose that local form submission does not verify staff identity.');
+if (html.includes('data-status="Approved (preview only)"') || html.includes('data-status="Rejected (preview only)"')) fail('Browser-local review actions must not imitate real university approval.');
+if (!html.includes('Practice attempt saved on this device')) fail('Practice exam attempts must be described as device-only saves.');
+
 if (html.includes('ConnectHubBackend.saveFeature(')) fail('Academic content must not be uploaded to cloud storage.');
 if (html.includes('ConnectHubBackend.listFeature(')) fail('Academic content must not be read from cloud storage.');
 if (!html.includes('Cloud backup is disabled')) fail('Device-only saves must clearly confirm that cloud backup is disabled.');
