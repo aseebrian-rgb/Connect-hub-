@@ -378,16 +378,21 @@
     submit.disabled=true;submit.textContent="Creating account…";say("Creating your secure ConnectHub account…");
     try{
       const user=await backend.register({name,email,password});
-      localStorage.removeItem("ch_logged_out");
-      // Switch to the new account's local workspace before recording its request.
-      enter(user,"Student");
-      localStorage.setItem("ch_requested_role",role);
-      localStorage.setItem("ch_account_role","Student");
       const university=document.getElementById("registerUniversity")?.value.trim()||"";
       const identifier=role==="Student"?document.getElementById("registerStudentId")?.value.trim():document.getElementById("registerStaffId")?.value.trim();
+      localStorage.setItem("ch_requested_role",role);
       let requests=[];try{requests=JSON.parse(localStorage.getItem("ch_verification_requests")||"[]");}catch{}
       requests.unshift({name,email,role,university,identifier:identifier||"",status:"Pending university approval",date:new Date().toLocaleString()});
       localStorage.setItem("ch_verification_requests",JSON.stringify(requests));
+      if(user.pendingVerification){
+        show("login");
+        say("Account created. Check your email for the Nhost verification link, then sign in. Your university verification request is saved on this device.",true);
+        return;
+      }
+      localStorage.removeItem("ch_logged_out");
+      // Switch to the new account's local workspace only after Nhost has created an active session.
+      enter(user,"Student");
+      localStorage.setItem("ch_account_role","Student");
       backend.checkConnection().then(detail=>window.dispatchEvent(new CustomEvent("connecthub-backend-status",{detail})));
       say("Account created. Your "+role.toLowerCase()+" verification request is pending university approval. Student-level workspace access only is enabled until approval.",true);
     }catch(error){say(authError(error));}
