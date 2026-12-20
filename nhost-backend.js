@@ -1,0 +1,110 @@
+import { createClient } from "https://esm.sh/@nhost/nhost-js@4.10.0?bundle";
+
+const NHOST_SUBDOMAIN = "nnbjevwiokgzihjeeibp";
+const NHOST_REGION = "eu-central-1";
+
+const nhost = createClient({
+  subdomain: NHOST_SUBDOMAIN,
+  region: NHOST_REGION
+});
+
+function unwrapUser(response) {
+  const body = response?.body || response || {};
+  const session = body.session || nhost.getUserSession?.();
+  const user = body.user || session?.user;
+  if (!user?.id) {
+    throw new Error("Your account was created, but no active session is available. Verify your email, then sign in.");
+  }
+  return {
+    $id: user.id,
+    name: user.displayName || user.email?.split("@")[0] || "ConnectHub user",
+    email: user.email || "",
+    emailVerified: !!user.emailVerified,
+    prefs: user.metadata || {}
+  };
+}
+
+function currentSessionUser() {
+  const session = nhost.getUserSession?.();
+  if (!session?.user?.id) throw new Error("No active Nhost session. Please sign in.");
+  const user = session.user;
+  return {
+    $id: user.id,
+    name: user.displayName || user.email?.split("@")[0] || "ConnectHub user",
+    email: user.email || "",
+    emailVerified: !!user.emailVerified,
+    prefs: user.metadata || {}
+  };
+}
+
+export const ConnectHubBackend = {
+  provider: "Nhost",
+  subdomain: NHOST_SUBDOMAIN,
+  region: NHOST_REGION,
+
+  async register({ name, email, password }) {
+    const response = await nhost.auth.signUpEmailPassword({
+      email,
+      password,
+      options: {
+        displayName: String(name || "").trim().slice(0, 32),
+        redirectTo: window.location.origin
+      }
+    });
+    return unwrapUser(response);
+  },
+
+  async login({ email, password }) {
+    const response = await nhost.auth.signInEmailPassword({ email, password });
+    return unwrapUser(response);
+  },
+
+  async currentUser() {
+    return currentSessionUser();
+  },
+
+  async logout() {
+    nhost.clearSession();
+    return true;
+  },
+
+  async checkConnection() {
+    try {
+      const response = await nhost.graphql.request({
+        query: "query ConnectHubBackendHealth { __typename }"
+      });
+      const body = response?.body || response || {};
+      if (body.errors?.length) {
+        throw new Error(body.errors.map(item => item.message).join("; "));
+      }
+      const authenticated = !!nhost.getUserSession?.()?.user?.id;
+      return {
+        connected: true,
+        authenticated,
+        databaseVerified: false,
+        provider: "Nhost",
+        region: NHOST_REGION,
+        message: authenticated
+          ? "Nhost authentication and GraphQL endpoint are reachable. Academic records remain saved on this device only."
+          : "Nhost services are reachable. Sign in to verify your account. Academic records remain saved on this device only."
+      };
+    } catch (error) {
+      return {
+        connected: false,
+        authenticated: !!nhost.getUserSession?.()?.user?.id,
+        databaseVerified: false,
+        provider: "Nhost",
+        region: NHOST_REGION,
+        message: error?.message || "Could not reach Nhost. Check the project and region settings."
+      };
+    }
+  }
+};
+
+window.ConnectHubBackend = ConnectHubBackend;
+window.dispatchEvent(new CustomEvent("connecthub-backend-ready"));
+ConnectHubBackend.checkConnection()
+  .then(detail => window.dispatchEvent(new CustomEvent("connecthub-backend-status", { detail })))
+  .catch(error => window.dispatchEvent(new CustomEvent("connecthub-backend-status", {
+    detail: { connected: false, authenticated: false, provider: "Nhost", message: error?.message || "Nhost connection failed." }
+  })));
