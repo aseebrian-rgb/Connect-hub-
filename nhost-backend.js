@@ -64,8 +64,15 @@ export const ConnectHubBackend = {
   },
 
   async logout() {
-    nhost.clearSession();
-    return true;
+    const session = nhost.getUserSession?.();
+    try {
+      if (session?.refreshToken) {
+        await nhost.auth.signOut({ refreshToken: session.refreshToken });
+      }
+      return true;
+    } finally {
+      nhost.clearSession();
+    }
   },
 
   async checkConnection() {
