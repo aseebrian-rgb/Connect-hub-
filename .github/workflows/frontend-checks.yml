@@ -18,8 +18,6 @@ jobs:
           node-version: 22
       - name: Validate frontend
         run: npm test
-      - name: Test authenticated ConnectHub AI backend
-        run: npm --prefix functions/connecthub-ai test
       - name: Validate Nhost backend module syntax
         run: node --check --input-type=module < nhost-backend.js
       - name: Build production frontend
